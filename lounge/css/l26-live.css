@@ -294,25 +294,55 @@ html[data-theme="light"] .l26-live {
 .l26-live [data-live-sign-in] { justify-self: start; border: 1px solid color-mix(in srgb, var(--l26-live-muted) 25%, transparent); }
 .l26-live :is(button, a, summary):focus-visible { outline-color: var(--l26-live-brand); outline-offset: -3px; }
 
-/* 🔥 DJ 하입 (2026-11-28) */
-.l26-hype { display: grid; justify-items: center; gap: 6px; padding: 14px 12px 18px; text-align: center; min-width: 0; }
+/* DJ 하입 — 리디자인 (2026-11-29): 층 색 캡슐 + SVG 불꽃 + 누적 숫자 */
+.l26-hype { display: grid; justify-items: stretch; gap: 8px; padding: 14px 12px 18px; text-align: center; min-width: 0; container-type: inline-size; }
 .l26-hype > * { max-width: 100%; }
+.l26-hype[data-live-hype="2F"] { --hype-a: #FF8A1F; --hype-b: #FF2D6F; --hype-glow: rgba(255, 106, 40, .45); --hype-tint: #FF8A1F; }
+.l26-hype[data-live-hype="3F"] { --hype-a: #A15BFF; --hype-b: #FF2D95; --hype-glow: rgba(161, 91, 255, .45); --hype-tint: #B98AFF; }
 .l26-hype-btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; max-width: 220px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 999px;
-  background: linear-gradient(135deg, #FF7A1A, #FF2D55); color: #fff; font: inherit; font-size: 20px; font-weight: 800;
-  letter-spacing: .02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 6px 22px rgba(255, 74, 40, .38); overflow: visible;
+  position: relative; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px;
+  width: 100%; min-height: 64px; padding: 8px 14px 8px 10px; border: 0; border-radius: 20px;
+  background: linear-gradient(120deg, var(--hype-a, #FF8A1F), var(--hype-b, #FF2D6F)); color: #fff; font: inherit;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  box-shadow: 0 8px 26px var(--hype-glow, rgba(255, 74, 40, .38)), inset 0 1px 0 rgba(255,255,255,.28); overflow: visible; isolation: isolate;
 }
-.l26-live-card[data-l26-floor="3F"] .l26-hype-btn { background: linear-gradient(135deg, #9B5CFF, #FF2D95); box-shadow: 0 6px 22px rgba(155, 92, 255, .4); }
-.l26-hype-btn span { font-size: 24px; line-height: 1; }
-.l26-hype-btn:disabled { background: var(--l26-live-card, #17171C); color: var(--l26-live-ink, #A1A1AA); box-shadow: none; outline: 1px solid rgba(255,255,255,.14); cursor: default; }
+.l26-hype-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(255,255,255,.22), transparent 55%); }
+.l26-hype-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: rgba(0,0,0,.18); }
+.l26-hype-flame, .l26-hype-lock { width: 26px; height: 26px; color: #FFE7A8; }
+.l26-hype-word { justify-self: start; font-size: 22px; font-weight: 900; letter-spacing: .06em; line-height: 1; }
+.l26-hype-count { display: grid; justify-items: end; line-height: 1.05; }
+.l26-hype-count small { font-size: 10px; font-weight: 700; opacity: .82; letter-spacing: .02em; white-space: nowrap; }
+.l26-hype-count strong { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.l26-hype-count strong.is-bump { animation: l26-hype-bump .28s ease-out; }
+.l26-hype-ring { position: absolute; inset: -2px; border-radius: 22px; pointer-events: none; border: 2px solid var(--hype-tint, #FF8A1F); opacity: 0; }
+.l26-hype-ring.is-on { animation: l26-hype-ring .5s ease-out; }
+.l26-hype-btn:disabled {
+  background: color-mix(in srgb, var(--hype-tint, #FF8A1F) 9%, #141418); color: color-mix(in srgb, #fff 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hype-tint, #FF8A1F) 38%, transparent); cursor: default;
+}
+.l26-hype-btn:disabled::before { display: none; }
+.l26-hype-btn:disabled .l26-hype-icon { background: rgba(255,255,255,.06); }
+.l26-hype-btn:disabled .l26-hype-lock { color: color-mix(in srgb, var(--hype-tint, #FF8A1F) 70%, #fff); width: 20px; height: 20px; }
 .l26-hype-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .l26-hype-btn.is-pop { animation: l26-hype-pop .18s ease-out; }
-.l26-hype-n { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.l26-hype-msg { margin: 0; font-size: 13px; }
+.l26-hype-msg { margin: 0; font-size: 12.5px; line-height: 1.45; }
 .l26-hype-link { font-size: 14px; font-weight: 700; }
-.l26-hype-fire { position: absolute; left: 50%; top: 0; font-size: 22px; pointer-events: none; animation: l26-hype-fly .9s ease-out forwards; }
-@keyframes l26-hype-pop { 50% { transform: scale(.93); } }
-@keyframes l26-hype-fly { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -70px) scale(1.4); } }
-@media (prefers-reduced-motion: reduce) { .l26-hype-btn.is-pop, .l26-hype-fire { animation: none; } .l26-hype-fire { display: none; } }
+.l26-hype-fire { position: absolute; left: 30px; top: 6px; width: 26px; height: 26px; color: var(--hype-tint, #FF8A1F); pointer-events: none;
+  animation: l26-hype-fly .9s ease-out forwards; filter: drop-shadow(0 0 6px var(--hype-glow)); }
+.l26-hype-fire svg { width: 100%; height: 100%; }
+/* 2열 카드처럼 좁을 때: 위 [불꽃 HYPE], 아래 [오늘 밤 하입 N] */
+@container (max-width: 250px) {
+  .l26-hype-btn { grid-template-columns: auto auto; grid-template-areas: "icon word" "count count"; justify-content: center; column-gap: 8px; row-gap: 6px; padding: 12px 10px; min-height: 0; }
+  .l26-hype-icon { grid-area: icon; width: 34px; height: 34px; border-radius: 12px; }
+  .l26-hype-flame { width: 22px; height: 22px; }
+  .l26-hype-word { grid-area: word; font-size: 21px; white-space: nowrap; }
+  .l26-hype-count { grid-area: count; grid-auto-flow: column; justify-content: center; align-items: baseline; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.22); }
+  .l26-hype-btn:disabled .l26-hype-count { border-top-color: rgba(255,255,255,.1); }
+  .l26-hype-count strong { font-size: 18px; }
+}
+@keyframes l26-hype-pop { 50% { transform: scale(.96); } }
+@keyframes l26-hype-bump { 40% { transform: scale(1.18); } }
+@keyframes l26-hype-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.08); } }
+@keyframes l26-hype-fly { from { opacity: 1; transform: translate(0, 0) scale(var(--s, 1)); } to { opacity: 0; transform: translate(var(--dx, 0px), -78px) scale(calc(var(--s, 1) * 1.3)); } }
+@media (prefers-reduced-motion: reduce) { .l26-hype-btn.is-pop, .l26-hype-fire, .l26-hype-ring.is-on, .l26-hype-count strong.is-bump { animation: none; } .l26-hype-fire { display: none; } }

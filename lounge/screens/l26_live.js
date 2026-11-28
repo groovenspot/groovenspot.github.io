@@ -22,7 +22,8 @@
     showError: ['공연 정보를 불러오지 못했어요.', 'Show info is unavailable.', '公演情報を取得できませんでした。', '无法获取演出信息。'],
     hype: ['HYPE', 'HYPE', 'HYPE', 'HYPE'],
     hypeAria: ['{floor} DJ에게 하입 보내기', 'Send hype to the {floor} DJ', '{floor}のDJにHYPEを送る', '为{floor} DJ打call'],
-    hypeCount: ['오늘 밤 🔥 {n}', 'Tonight 🔥 {n}', '今夜 🔥 {n}', '今晚 🔥 {n}'],
+    hypeCount: ['오늘 밤 하입', 'Tonight’s hype', '今夜のHYPE', '今晚打call'],
+    hypeTap: ['연타할수록 더 크게 전달돼요', 'Tap fast — the DJ feels every one', '連打するほどDJに届きます', '连点越多，DJ越能感受到'],
     hypeSignIn: ['로그인하면 DJ에게 하입을 보낼 수 있어요.', 'Sign in to send hype to the DJ.', 'ログインするとDJにHYPEを送れます。', '登录后可为DJ打call。'],
     hypeEntry: ['입장 QR 인증을 하면 하입을 보낼 수 있어요.', 'Verify your entry QR to send hype.', '入場QR認証をするとHYPEを送れます。', '完成入场二维码验证后即可打call。'],
     hypeStaff: ['직원 계정의 하입은 집계되지 않아요.', 'Hype from staff accounts isn’t counted.', 'スタッフアカウントのHYPEは集計されません。', '员工账号的打call不计入统计。'],
@@ -415,6 +416,8 @@
   }
 
   // 🔥 DJ 하입 (2026-11-28): 영업 중 층마다 🔥 버튼. 누른 만큼 바로 올리고 1.2초마다 모아서 보냄(서버가 1분 30번·하룻밤 600번까지만 셈)
+  const FLAME = '<svg class="l26-hype-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.4 3-1.2 4.6-2.7 6.1C8.4 9.8 7 11.2 7 13.7a5 5 0 0 0 10 0c0-1.6-.6-2.8-1.4-3.8-.2 1.2-.9 2-1.9 2.3.6-3.2-.3-6.6-1.1-10Z" fill="currentColor"/><path d="M12 21.8a3.4 3.4 0 0 1-3.4-3.4c0-1.9 1.4-2.8 2.4-4.2.3 1 .9 1.6 1.7 1.8-.1-.9.1-1.8.6-2.6.9 1.3 2.1 2.6 2.1 4.6A3.4 3.4 0 0 1 12 21.8Z" fill="#fff" fill-opacity=".85"/></svg>';
+  const LOCK = '<svg class="l26-hype-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/></svg>';
   function mountHype(root, active) {
     const boxes = Object.fromEntries(floors.map(([floor]) => [floor, root.querySelector('[data-live-hype="' + floor + '"]')]).filter(([, box]) => box));
     const pending = { '2F': 0, '3F': 0 };
@@ -434,15 +437,19 @@
         box.dataset.key = key;
         const button = box.querySelector('button');
         if (button && box.dataset.can === String(can)) {
-          box.querySelector('[data-hype-n]').textContent = t('hypeCount', { n: fmt(total) });
-          box.querySelector('[data-hype-msg]').textContent = msg;
-          box.querySelector('[data-hype-msg]').hidden = !msg;
+          const n = box.querySelector('[data-hype-n]');
+          if (n.textContent !== fmt(total)) { n.textContent = fmt(total); n.classList.remove('is-bump'); void n.offsetWidth; n.classList.add('is-bump'); }
+          const m = box.querySelector('[data-hype-msg]');
+          m.textContent = msg || (can ? t('hypeTap') : '');
+          m.hidden = !m.textContent;
         } else {
           box.dataset.can = String(can);
+          // 리디자인 (2026-11-29): 층 색 캡슐, 왼쪽 불꽃 아이콘(SVG, 이모지 없음), 오른쪽 오늘 밤 누적 숫자. 못 누를 땐 자물쇠 + 흐린 층 색 테두리.
           box.innerHTML = '<button type="button" class="l26-hype-btn" data-hype="' + floor + '"' + (can ? '' : ' disabled') +
-            ' aria-label="' + L.esc(t('hypeAria', { floor })) + '"><span aria-hidden="true">🔥</span><b>' + t('hype') + '</b></button>' +
-            '<p class="l26-hype-n" data-hype-n aria-live="polite">' + L.esc(t('hypeCount', { n: fmt(total) })) + '</p>' +
-            '<p class="muted l26-hype-msg" data-hype-msg' + (msg ? '' : ' hidden') + '>' + L.esc(msg) + '</p>' +
+            ' aria-label="' + L.esc(t('hypeAria', { floor })) + '"><span class="l26-hype-icon">' + (can ? FLAME : LOCK) + '</span>' +
+            '<b class="l26-hype-word">' + t('hype') + '</b><span class="l26-hype-count"><small>' + L.esc(t('hypeCount')) + '</small>' +
+            '<strong data-hype-n aria-live="polite">' + fmt(total) + '</strong></span><i class="l26-hype-ring" aria-hidden="true"></i></button>' +
+            '<p class="muted l26-hype-msg" data-hype-msg' + (msg || can ? '' : ' hidden') + '>' + L.esc(msg || (can ? t('hypeTap') : '')) + '</p>' +
             (status === 'sign_in' ? '<a class="l26-hype-link" href="#/login">' + L.esc(L.t('core.login')) + '</a>' : '');
           const b = box.querySelector('button');
           if (can) b.onclick = event => tap(floor, b, event);
@@ -453,11 +460,14 @@
     function burst(button) {
       const fire = document.createElement('span');
       fire.className = 'l26-hype-fire';
-      fire.textContent = '🔥';
+      fire.innerHTML = FLAME;
+      fire.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
       fire.style.setProperty('--dx', (Math.random() * 60 - 30).toFixed(0) + 'px');
       button.append(fire);
       setTimeout(() => fire.remove(), 900);
       button.classList.remove('is-pop'); void button.offsetWidth; button.classList.add('is-pop');
+      const ring = button.querySelector('.l26-hype-ring');
+      if (ring) { ring.classList.remove('is-on'); void ring.offsetWidth; ring.classList.add('is-on'); }
     }
     function tap(floor, button) {
       if (data?.hype_status !== 'ready') return;
