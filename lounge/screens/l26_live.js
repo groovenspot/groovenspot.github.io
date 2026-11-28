@@ -428,27 +428,29 @@
       const status = data?.hype_status;
       for (const [floor, box] of Object.entries(boxes)) {
         if (!data || !data.ok || status === 'closed') { box.hidden = true; continue; }
-        const total = (data.counts?.[floor] || 0) + pending[floor];
+        const showN = !!data.counts;   // 하입 합계는 대표만 (2026-11-29) — 다른 사람은 서버가 counts: null
+        const total = showN ? (data.counts[floor] || 0) + pending[floor] : 0;
         const can = status === 'ready';
         const msg = note[floor] || (status === 'sign_in' ? t('hypeSignIn') : status === 'entry_required' ? t('hypeEntry') :
           status === 'staff' ? t('hypeStaff') : '');
-        const key = [status, total, msg].join('|');
+        const key = [status, showN, total, msg].join('|');
         if (box.dataset.key === key) continue;
         box.dataset.key = key;
         const button = box.querySelector('button');
-        if (button && box.dataset.can === String(can)) {
+        if (button && box.dataset.can === String(can) && box.dataset.showN === String(showN)) {
           const n = box.querySelector('[data-hype-n]');
-          if (n.textContent !== fmt(total)) { n.textContent = fmt(total); n.classList.remove('is-bump'); void n.offsetWidth; n.classList.add('is-bump'); }
+          if (n && n.textContent !== fmt(total)) { n.textContent = fmt(total); n.classList.remove('is-bump'); void n.offsetWidth; n.classList.add('is-bump'); }
           const m = box.querySelector('[data-hype-msg]');
           m.textContent = msg || (can ? t('hypeTap') : '');
           m.hidden = !m.textContent;
         } else {
           box.dataset.can = String(can);
+          box.dataset.showN = String(showN);
           // 리디자인 (2026-11-29): 층 색 캡슐, 왼쪽 불꽃 아이콘(SVG, 이모지 없음), 오른쪽 오늘 밤 누적 숫자. 못 누를 땐 자물쇠 + 흐린 층 색 테두리.
-          box.innerHTML = '<button type="button" class="l26-hype-btn" data-hype="' + floor + '"' + (can ? '' : ' disabled') +
+          box.innerHTML = '<button type="button" class="l26-hype-btn' + (showN ? '' : ' is-solo') + '" data-hype="' + floor + '"' + (can ? '' : ' disabled') +
             ' aria-label="' + L.esc(t('hypeAria', { floor })) + '"><span class="l26-hype-icon">' + (can ? FLAME : LOCK) + '</span>' +
-            '<b class="l26-hype-word">' + t('hype') + '</b><span class="l26-hype-count"><small>' + L.esc(t('hypeCount')) + '</small>' +
-            '<strong data-hype-n aria-live="polite">' + fmt(total) + '</strong></span><i class="l26-hype-ring" aria-hidden="true"></i></button>' +
+            '<b class="l26-hype-word">' + t('hype') + '</b>' + (showN ? '<span class="l26-hype-count"><small>' + L.esc(t('hypeCount')) + '</small>' +
+            '<strong data-hype-n aria-live="polite">' + fmt(total) + '</strong></span>' : '') + '<i class="l26-hype-ring" aria-hidden="true"></i></button>' +
             '<p class="muted l26-hype-msg" data-hype-msg' + (msg || can ? '' : ' hidden') + '>' + L.esc(msg || (can ? t('hypeTap') : '')) + '</p>' +
             (status === 'sign_in' ? '<a class="l26-hype-link" href="#/login">' + L.esc(L.t('core.login')) + '</a>' : '');
           const b = box.querySelector('button');

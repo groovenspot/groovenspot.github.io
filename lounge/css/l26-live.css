@@ -331,6 +331,8 @@ html[data-theme="light"] .l26-live {
 .l26-hype-fire { position: absolute; left: 30px; top: 6px; width: 26px; height: 26px; color: var(--hype-tint, #FF8A1F); pointer-events: none;
   animation: l26-hype-fly .9s ease-out forwards; filter: drop-shadow(0 0 6px var(--hype-glow)); }
 .l26-hype-fire svg { width: 100%; height: 100%; }
+/* 합계가 없는 손님 화면: 불꽃 + HYPE 가운데 */
+.l26-hype-btn.is-solo { grid-template-columns: auto auto; justify-content: center; }
 /* 2열 카드처럼 좁을 때: 위 [불꽃 HYPE], 아래 [오늘 밤 하입 N] */
 @container (max-width: 250px) {
   .l26-hype-btn { grid-template-columns: auto auto; grid-template-areas: "icon word" "count count"; justify-content: center; column-gap: 8px; row-gap: 6px; padding: 12px 10px; min-height: 0; }
@@ -340,6 +342,7 @@ html[data-theme="light"] .l26-live {
   .l26-hype-count { grid-area: count; grid-auto-flow: column; justify-content: center; align-items: baseline; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.22); }
   .l26-hype-btn:disabled .l26-hype-count { border-top-color: rgba(255,255,255,.1); }
   .l26-hype-count strong { font-size: 18px; }
+  .l26-hype-btn.is-solo { grid-template-areas: "icon word"; padding: 14px 10px; }
 }
 @keyframes l26-hype-pop { 50% { transform: scale(.96); } }
 @keyframes l26-hype-bump { 40% { transform: scale(1.18); } }
