@@ -4,7 +4,7 @@
     perksVVIP: ["VVIP 혜택", "VVIP benefits", "VVIP特典", "VVIP 权益"],
     perksHelp: ["혜택은 매장 직원이 확인한 뒤 제공돼요. 궁금한 점은 담당 직원에게 물어보세요.", "Benefits are provided after staff confirm them. Ask your host for details.", "特典はスタッフの確認後に提供されます。詳しくは担当スタッフへ。", "权益经店内员工确认后提供，详情请咨询负责员工。"],
     vip1: ["실버 카드 발급", "Silver member card", "シルバーカード発行", "银卡发放"],
-    vip2: ["빠른 입장 · 입구 프리패스", "Fast entry · door free pass", "優先入場・入口フリーパス", "快速入场 · 门口免排队"],
+    vip2: ["바 프리 · 입구 프리패스", "Bar free · door free pass", "バーフリー・入口フリーパス", "吧台免费 · 门口免排队"],
     vip3: ["나만의 전용 영상 제작", "Your own custom video", "専用映像の制作", "专属视频制作"],
     vip4: ["VIP 파티 당일 방문 시 웰컴 서비스", "Welcome service on VIP party nights", "VIPパーティー当日のウェルカムサービス", "VIP 派对当天到店欢迎服务"],
     vip5: ["굿즈 자택 발송", "Merch delivered to your home", "グッズのご自宅配送", "周边寄送到家"],
