@@ -405,20 +405,27 @@
 }
 
 .l26-my-pass[data-membership-tier="VIP"] {
-  --tier-edge: #c9a45ca8;
-  --tier-metal: #c9a45c;
+  /* VIP = 실버 카드 (대표 공유 기존 혜택 2026-11-29) */
+  --tier-edge: #d9dde4b0;
+  --tier-metal: #e6e9ee;
   --tier-surface:
-    repeating-linear-gradient(0deg, #f3d89d12 0 1px, transparent 1px 4px, #c9a45c15 4px 5px, transparent 5px 8px),
-    linear-gradient(122deg, #543b1c, #241b12 36%, #412e18 77%, #1b150f);
+    repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 3px, #ffffff08 3px 4px, transparent 4px 7px),
+    linear-gradient(122deg, #6b7078, #3a3d43 34%, #8a8f98 62%, #2e3136 88%);
 }
 
 .l26-my-pass[data-membership-tier="VVIP"] {
-  --tier-edge: #ac99f5a8;
-  --tier-metal: #e7e5ff;
+  /* VVIP = 블랙 카드: 무광 블랙 + 플래티넘 테두리, 은은한 보랏빛 반사 */
+  --tier-edge: #e7e5ffb8;
+  --tier-metal: #f2f1ff;
   --tier-surface:
-    conic-gradient(from 32deg at 86% 21%, #ac99f52e, transparent 13%, #e7e5ff20 24%, #08081044 25% 41%, #ac99f54a 42%, transparent 59%),
-    linear-gradient(148deg, #211d38, #0f0e17 38%, #171426 68%, #0a090e);
+    conic-gradient(from 32deg at 86% 21%, #ac99f51f, transparent 13%, #e7e5ff14 24%, #00000055 25% 41%, #ac99f526 42%, transparent 59%),
+    linear-gradient(148deg, #121216, #050506 40%, #0d0d11 70%, #020203);
 }
+
+.l26-my-perks ul { margin: 8px 0 10px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.l26-my-perks li { position: relative; padding-left: 18px; font-weight: 600; }
+.l26-my-perks li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--perk-dot, #d9dde4); }
+.l26-my-perks[data-tier-perks="VVIP"] { --perk-dot: #ac99f5; }
 
 .l26-my-tier {
   grid-area: brand;

@@ -1,5 +1,22 @@
 (function (L) {
   const copy = {
+    perksVIP: ["VIP 혜택", "VIP benefits", "VIP特典", "VIP 权益"],
+    perksVVIP: ["VVIP 혜택", "VVIP benefits", "VVIP特典", "VVIP 权益"],
+    perksHelp: ["혜택은 매장 직원이 확인한 뒤 제공돼요. 궁금한 점은 담당 직원에게 물어보세요.", "Benefits are provided after staff confirm them. Ask your host for details.", "特典はスタッフの確認後に提供されます。詳しくは担当スタッフへ。", "权益经店内员工确认后提供，详情请咨询负责员工。"],
+    vip1: ["실버 카드 발급", "Silver member card", "シルバーカード発行", "银卡发放"],
+    vip2: ["빠른 입장 · 입구 프리패스", "Fast entry · door free pass", "優先入場・入口フリーパス", "快速入场 · 门口免排队"],
+    vip3: ["나만의 전용 영상 제작", "Your own custom video", "専用映像の制作", "专属视频制作"],
+    vip4: ["VIP 파티 당일 방문 시 웰컴 서비스", "Welcome service on VIP party nights", "VIPパーティー当日のウェルカムサービス", "VIP 派对当天到店欢迎服务"],
+    vip5: ["굿즈 자택 발송", "Merch delivered to your home", "グッズのご自宅配送", "周边寄送到家"],
+    vip6: ["입장 시 경호팀 안내", "Security escort at entry", "入場時セキュリティ案内", "入场时安保引导"],
+    vvip1: ["블랙 카드 발급", "Black member card", "ブラックカード発行", "黑卡发放"],
+    vvip2: ["전용 영상 · 피켓 제작", "Custom video and sign", "専用映像・ピケット制作", "专属视频 · 应援牌制作"],
+    vvip3: ["월 1회 호텔 식사권", "Hotel dining voucher once a month", "月1回ホテル食事券", "每月 1 次酒店餐券"],
+    vvip4: ["월 1회 개인 가드 무료", "Free personal guard once a month", "月1回パーソナルガード無料", "每月 1 次免费私人保镖"],
+    vvip5: ["입장 시 전광판 입장 문구", "Your welcome message on the LED screen", "入場時に電光掲示板でお迎え", "入场时大屏显示欢迎语"],
+    vvip6: ["테이블 우선 지정권", "Priority table choice", "テーブル優先指定", "优先指定桌位"],
+    vvip7: ["테이블 전용 미니 피켓", "Mini sign for your table", "テーブル用ミニピケット", "桌面专属迷你应援牌"],
+    vvip8: ["입장 시 경호팀 안내", "Security escort at entry", "入場時セキュリティ案内", "入场时安保引导"],
     entry: ['입장 QR', 'Entry QR', '入場QR', '入场二维码'],
     entryHelp: ['입구 직원에게 QR을 보여 주세요.', 'Show the QR to staff at the entrance.', '入口でスタッフにQRを提示してください。', '请在入口向员工出示二维码。'],
     vip_only: ['VIP·VVIP 전용', 'VIP & VVIP only', 'VIP・VVIP限定', 'VIP・VVIP 专享'],
@@ -63,6 +80,14 @@
   ])));
 
   const text = (key, vars) => L.esc(L.t('l26my.' + key, vars));
+  // VIP·VVIP 기존 혜택 (대표 공유 2026-11-29). 본인 등급 혜택만 MY 에 보여 준다.
+  const tierPerks = tier => {
+    const keys = tier === 'VIP' ? ['vip1', 'vip2', 'vip3', 'vip4', 'vip5', 'vip6']
+      : tier === 'VVIP' ? ['vvip1', 'vvip2', 'vvip3', 'vvip4', 'vvip5', 'vvip6', 'vvip7', 'vvip8'] : null;
+    if (!keys) return '';
+    return '<section class="l26-my-card l26-my-perks" data-tier-perks="' + tier + '"><h2>' + text('perks' + tier) + '</h2><ul>' +
+      keys.map(key => '<li>' + text(key) + '</li>').join('') + '</ul><p class="muted">' + text('perksHelp') + '</p></section>';
+  };
   const link = (path, key) => '<a class="btn" href="#/' + path + '">' + text(key) + '</a>';
   const button = (key, attr, hot = false) => '<button type="button" class="btn' + (hot ? ' btn-hot' : '') +
     '" ' + attr + '>' + text(key) + '</button>';
@@ -346,6 +371,7 @@
       '</h2><strong>' + formatPoints(result.points) + '</strong></section>' +
       '<div class="l26-my-awards"><h3>' + text('badges') + '</h3>' +
       (badges ? '<ul class="l26-my-badges">' + badges + '</ul>' : '<p>' + text('noBadges') + '</p>') + '</div></section>' +
+      tierPerks(tier) +
       '<section class="l26-my-card"><h2>' + text('history') + '</h2><p class="muted">' + text('selfCheckinHelp') + '</p>' +
       visitHistory('verified', 'visits', result.entries, 'empty', result.next_before) +
       (Array.isArray(result.legacy_checkins)

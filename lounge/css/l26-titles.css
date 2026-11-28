@@ -175,9 +175,10 @@
 .l26-title-name { display: inline; overflow-wrap: anywhere; }
 
 [data-title-effect="vip"] {
-  --title-color: #ffd166;
-  --title-shine: rgba(255, 209, 102, .65);
-  box-shadow: 0 0 7px #ffd16666;
+  /* VIP = 실버 (2026-11-29) */
+  --title-color: #e6e9ee;
+  --title-shine: rgba(255, 255, 255, .75);
+  box-shadow: 0 0 7px #d9dde466;
 }
 [data-title-effect="vvip"] {
   --title-color: #d5b5fd;
