@@ -158,7 +158,7 @@ export const ARTICLES = [
         ['6. 몇 시에 가면 되나요?', `<p>일–목 21:30, 금·토와 공휴일 전날은 21:00에 문을 엽니다. 2층 DJ는 보통 21:00–22:00, 3층 DJ는 23:00부터 시작해 새벽 4–7시까지 이어집니다. 그날 타임테이블은 매일 오후 <a href="%%events%%">이벤트 페이지</a>와 인스타그램 @groovenspot 스토리에 올라와요.</p>`],
         ['7. 혼자 가도 되나요?', `<p>네. 2층에는 혼자 와도 편한 혼술바 H석이 있습니다.</p>`],
         ['8. 예약해야 하나요?', `<p>예약 없이 가도 됩니다. 다만 금·토요일이나 게스트 DJ 날은 게스트리스트나 테이블 예약을 추천해요. <a href="%%reserve%%">예약 페이지</a>, WhatsApp, 인스타그램 DM, 전화(0507-1301-5970) 모두 가능합니다.</p>`],
-        ['9. 담배는 어디서 피우나요?', `<p>3층 흡연실에서만 가능합니다.</p>`],
+        ['9. 담배는 어디서 피우나요?', `<p>2층과 3층에 각각 흡연실이 있습니다. 흡연은 흡연실에서만 가능해요.</p>`],
         ['10. 끝나고 어떻게 가나요?', `<p>부산 지하철은 자정 무렵 끊기니 택시(카카오T)를 추천합니다. 클럽은 서면역 3번 출구에서 도보 3분, 주소는 부산 부산진구 중앙대로680번가길 52입니다. 전용 주차장은 없어요.</p>`],
         ['11. 나갔다가 다시 들어올 수 있나요?', `<p>네. 입구에서 도장이나 팔찌를 받으면 그날 밤 다시 들어올 수 있어요.</p>`],
         ['12. 짐 맡길 곳이 있나요?', `<p>유료 락커가 있습니다. 큰 가방이나 외투는 락커에 넣고 가볍게 노세요.</p>`],
@@ -178,7 +178,7 @@ export const ARTICLES = [
         ['6. What time should I go?', `<p>Doors open at 9:30 PM Sunday to Thursday and 9 PM on Fridays, Saturdays and nights before holidays. DJs usually start around 9–10 PM on 2F and at 11 PM on 3F, and play until 4–7 AM. Tonight's timetable goes up every afternoon on our <a href="%%events%%">events page</a> and Instagram stories (@groovenspot).</p>`],
         ['7. Can I go alone?', `<p>Yes. 2F has a solo bar (H seats) made for people who come on their own.</p>`],
         ['8. Do I need a reservation?', `<p>Walk-ins are fine. On Fridays, Saturdays and guest DJ nights we recommend a guest list or table booking — via our <a href="%%reserve%%">booking page</a>, WhatsApp, Instagram DM or phone (+82-507-1301-5970).</p>`],
-        ['9. Where can I smoke?', `<p>Only in the 3F smoking room.</p>`],
+        ['9. Where can I smoke?', `<p>There is a smoking room on each floor (2F and 3F). Smoking is allowed only inside the smoking rooms.</p>`],
         ['10. How do I get home?', `<p>The Busan metro stops running around midnight, so plan on a taxi (the Kakao T app works well). The club is a 3-minute walk from Seomyeon Station Exit 3 — show drivers the Korean address <b>부산 부산진구 중앙대로680번가길 52</b>. There is no private parking.</p>`],
         ['11. Can I leave and come back in?', `<p>Yes. Get a stamp or wristband at the door and you can re-enter the same night.</p>`],
         ['12. Is there somewhere to leave my bag?', `<p>Yes — paid lockers are available, so you can leave bags and jackets and dance hands-free.</p>`],
@@ -198,7 +198,7 @@ export const ARTICLES = [
         ['6. 何時に行けばいいですか？', `<p>日〜木曜は21:30、金・土曜と祝前日は21:00オープン。DJは2階が21〜22時ごろ、3階が23時から始まり、明け方4〜7時まで続きます。その日のタイムテーブルは毎日午後に<a href="%%events%%">イベントページ</a>とInstagram（@groovenspot）のストーリーで公開します。</p>`],
         ['7. 一人でも大丈夫？', `<p>はい。2階には一人でも気軽なソロバー（H席）があります。</p>`],
         ['8. 予約は必要？', `<p>予約なしでも入れます。金・土曜やゲストDJの日はゲストリストやテーブル予約がおすすめです。<a href="%%reserve%%">予約ページ</a>、WhatsApp、InstagramのDM、電話（+82-507-1301-5970）で受け付けています。</p>`],
-        ['9. タバコはどこで吸えますか？', `<p>3階の喫煙室のみです。</p>`],
+        ['9. タバコはどこで吸えますか？', `<p>2階と3階にそれぞれ喫煙室があります。喫煙は喫煙室のみです。</p>`],
         ['10. 帰りはどうすれば？', `<p>釜山の地下鉄は深夜0時ごろ終わるので、タクシー（Kakao Tアプリ）がおすすめです。クラブは西面駅3番出口から徒歩3分。運転手には韓国語住所<b>「부산 부산진구 중앙대로680번가길 52」</b>を見せてください。専用駐車場はありません。</p>`],
         ['11. 一度外に出て、また入れますか？', `<p>はい。入口でスタンプかリストバンドをもらえば、その夜は再入場できます。</p>`],
         ['12. 荷物を預けられますか？', `<p>はい。有料ロッカーがあるので、バッグや上着を預けて身軽に楽しめます。</p>`],
@@ -218,7 +218,7 @@ export const ARTICLES = [
         ['6. 几点去比较好？', `<p>周日至周四21:30开门，周五、周六及节假日前夜21:00开门。2楼DJ一般21–22点开始，3楼DJ 23点开始，一直到凌晨4–7点。当晚的DJ时间表每天下午发布在<a href="%%events%%">活动页面</a>和Instagram（@groovenspot）快拍。</p>`],
         ['7. 一个人可以去吗？', `<p>可以。2楼有一个人来也很自在的单人吧台（H座）。</p>`],
         ['8. 需要预约吗？', `<p>不预约也可以直接来。周五、周六和客座DJ之夜建议预约宾客名单或卡座，可通过<a href="%%reserve%%">预约页面</a>、WhatsApp、Instagram私信或电话（+82-507-1301-5970）。</p>`],
-        ['9. 哪里可以抽烟？', `<p>只能在3楼吸烟室。</p>`],
+        ['9. 哪里可以抽烟？', `<p>2楼和3楼各有一个吸烟室，只能在吸烟室内吸烟。</p>`],
         ['10. 结束后怎么回去？', `<p>釜山地铁大约午夜停运，建议打车（Kakao T）。夜店在西面站3号出口步行3分钟，给司机看韩文地址<b>「부산 부산진구 중앙대로680번가길 52」</b>即可。没有专用停车场。</p>`],
         ['11. 出去后还能再进来吗？', `<p>可以。在门口盖章或领手环，当晚可以再次入场。</p>`],
         ['12. 有地方存包吗？', `<p>有收费储物柜，包和外套可以存起来，轻松玩。</p>`],
@@ -234,9 +234,9 @@ export const ARTICLES = [
       h1: '2층 힙합 vs 3층 EDM, 어느 층이 나에게 맞을까',
       lede: '서면 그루브앤스팟은 입장 한 번으로 두 층을 만날 수 있는 클럽이에요. 2층과 3층은 음악도, 자리도, 가격도 다릅니다. 오늘 밤 어디서 놀지 고르는 데 필요한 것만 모았어요.',
       secs: [
-        ['한눈에 비교', `<ul><li><b>2층 GROOVE</b>: 힙합·R&B · 혼술바 H석(H1–H32) · 스테이지석 · 테이블 · 다트</li><li><b>3층 SPOT</b>: EDM · 대형 사운드 시스템 · 메인 스테이지 앞 L석 · 포토존 · 흡연실</li><li>입장료: 두 층 모두 무료</li><li>두 층은 건물 안 계단으로 이어져 있어요.</li></ul>`],
+        ['한눈에 비교', `<ul><li><b>2층 GROOVE</b>: 힙합·R&B · 혼술바 H석(H1–H32) · 스테이지석 · 테이블 · 다트 · 흡연실</li><li><b>3층 SPOT</b>: EDM · 대형 사운드 시스템 · 메인 스테이지 앞 L석 · 포토존 · 흡연실</li><li>입장료: 두 층 모두 무료</li><li>두 층은 건물 안 계단으로 이어져 있어요.</li></ul>`],
         ['2층 GROOVE가 맞는 사람', `<ul><li>힙합·R&B를 좋아한다</li><li>혼자 왔다 — 혼술바 H석이 32석 있어요</li><li>무대 앞 스테이지석이나 일행과 테이블에 앉고 싶다</li><li>음악 사이사이 다트도 즐기고 싶다</li></ul>`],
-        ['3층 SPOT이 맞는 사람', `<ul><li>EDM과 큰 사운드를 좋아한다</li><li>메인 스테이지를 바로 앞에서 보고 싶다(L석)</li><li>포토존에서 사진을 남기고 싶다</li><li>흡연자다 — 흡연은 3층 흡연실에서만 가능해요</li></ul>`],
+        ['3층 SPOT이 맞는 사람', `<ul><li>EDM과 큰 사운드를 좋아한다</li><li>메인 스테이지를 바로 앞에서 보고 싶다(L석)</li><li>포토존에서 사진을 남기고 싶다</li></ul>`],
         ['DJ는 언제 시작하나요', `<p>문은 일–목 21:30, 금·토·공휴일 전날 21:00에 엽니다. 2층 DJ는 보통 21:00–22:00, 3층 DJ는 23:00부터 시작해 새벽 4–7시까지 이어져요. 그날 층별 타임테이블은 매일 오후 <a href="%%events%%">이벤트 페이지</a>와 <a href="%%floors%%">플로어 안내</a>에서 볼 수 있어요.</p>`],
         ['층마다 가격이 달라요', `<p>같은 술이라도 층마다 가격이 다릅니다. 예를 들어(원, 부가세 포함):</p><ul><li>예거마이스터: 2층 140,000 · 3층 200,000</li><li>잭다니엘스: 2층 170,000 · 3층 200,000</li><li>모엣 샹동: 2층 200,000 · 3층 250,000</li></ul><p>전체 가격은 <a href="%%menu%%">메뉴 페이지</a>, 세트 구성은 <a href="%%a:busan-club-table-bottle-price%%">테이블·바틀 세트 가격 가이드</a>를 보세요.</p>`],
         ['입장 규칙은 두 층 같아요', `<ul><li>연 나이 19세 이상 — ${BY}년생까지</li><li>실물 신분증 필수, 외국인은 여권 원본</li><li>트레이닝복·슬리퍼·과도한 캐주얼은 제한될 수 있어요</li></ul><p>자세한 내용은 <a href="%%a:seomyeon-club-dress-code-id%%">드레스코드·신분증 정리</a>에 있어요.</p>`],
@@ -249,9 +249,9 @@ export const ARTICLES = [
       h1: 'Hip-hop or EDM? Choosing your floor at a Seomyeon club',
       lede: 'One free entry, two very different nights. At Groove & Spot in Seomyeon, Busan, the 2nd and 3rd floors have different music, seats and prices. Here is what you need to pick the right one.',
       secs: [
-        ['The short version', `<ul><li><b>2F GROOVE</b>: hip-hop & R&B · solo bar (seats H1–H32) · stage seats · tables · darts</li><li><b>3F SPOT</b>: EDM on a big-room sound system · L seats facing the main stage · photo zone · smoking room</li><li>Entry: free for both floors</li><li>The floors are connected by stairs inside the building.</li></ul>`],
+        ['The short version', `<ul><li><b>2F GROOVE</b>: hip-hop & R&B · solo bar (seats H1–H32) · stage seats · tables · darts · smoking room</li><li><b>3F SPOT</b>: EDM on a big-room sound system · L seats facing the main stage · photo zone · smoking room</li><li>Entry: free for both floors</li><li>The floors are connected by stairs inside the building.</li></ul>`],
         ['Go to 2F GROOVE if…', `<ul><li>you want hip-hop and R&B</li><li>you came solo — there are 32 solo-bar seats (H seats)</li><li>you want stage seats or a table with your group</li><li>you like a game of darts between songs</li></ul>`],
-        ['Go to 3F SPOT if…', `<ul><li>you want EDM and a big sound</li><li>you want to be right in front of the main stage (L seats)</li><li>you want photos at the photo zone</li><li>you smoke — smoking is only allowed in the 3F smoking room</li></ul>`],
+        ['Go to 3F SPOT if…', `<ul><li>you want EDM and a big sound</li><li>you want to be right in front of the main stage (L seats)</li><li>you want photos at the photo zone</li></ul>`],
         ['When do the DJs start?', `<p>Doors open at 9:30 PM Sunday–Thursday and 9 PM on Fridays, Saturdays and nights before holidays. DJs usually start around 9–10 PM on 2F and at 11 PM on 3F, playing until 4–7 AM. Each floor's timetable goes up every afternoon on our <a href="%%events%%">events page</a> and <a href="%%floors%%">floors page</a>.</p>`],
         ['Prices differ by floor', `<p>The same bottle costs a different amount on each floor. A few examples (Korean won, VAT included):</p><ul><li>Jägermeister: 2F ₩140,000 · 3F ₩200,000</li><li>Jack Daniel's: 2F ₩170,000 · 3F ₩200,000</li><li>Moët & Chandon: 2F ₩200,000 · 3F ₩250,000</li></ul><p>See the full list on our <a href="%%menu%%">menu page</a>, or read our <a href="%%a:busan-club-table-bottle-price%%">table & bottle price guide</a>.</p>`],
         ['Same entry rules on both floors', `<ul><li>19+ by Korean year-age — born in ${BY} or earlier</li><li>Physical ID required; foreigners need an original passport</li><li>Tracksuits, slippers and overly casual outfits may be refused</li></ul><p>Details in our <a href="%%a:seomyeon-club-dress-code-id%%">dress code & ID guide</a>.</p>`],
@@ -264,9 +264,9 @@ export const ARTICLES = [
       h1: '2階ヒップホップと3階EDM、どっちのフロアが合う？',
       lede: '入場は一度、楽しみ方は二通り。釜山・西面のGroove & Spotは、2階と3階で音楽も席も料金も違います。今夜どちらで遊ぶか決めるためのポイントをまとめました。',
       secs: [
-        ['ひと目で比較', `<ul><li><b>2階 GROOVE</b>：ヒップホップ・R&B／一人飲みバーH席（H1–H32）／ステージ席／テーブル／ダーツ</li><li><b>3階 SPOT</b>：大型サウンドシステムのEDM／メインステージ前のL席／フォトゾーン／喫煙室</li><li>入場料：どちらのフロアも無料</li><li>2つのフロアは館内の階段でつながっています。</li></ul>`],
+        ['ひと目で比較', `<ul><li><b>2階 GROOVE</b>：ヒップホップ・R&B／一人飲みバーH席（H1–H32）／ステージ席／テーブル／ダーツ／喫煙ルーム</li><li><b>3階 SPOT</b>：大型サウンドシステムのEDM／メインステージ前のL席／フォトゾーン／喫煙室</li><li>入場料：どちらのフロアも無料</li><li>2つのフロアは館内の階段でつながっています。</li></ul>`],
         ['2階GROOVEがおすすめの人', `<ul><li>ヒップホップやR&Bが好き</li><li>一人で来た — 一人飲みのH席が32席あります</li><li>ステージ前の席や、仲間とテーブルで楽しみたい</li><li>曲の合間にダーツもしたい</li></ul>`],
-        ['3階SPOTがおすすめの人', `<ul><li>EDMと大音量が好き</li><li>メインステージを目の前で見たい（L席）</li><li>フォトゾーンで写真を残したい</li><li>タバコを吸う — 喫煙は3階の喫煙室のみです</li></ul>`],
+        ['3階SPOTがおすすめの人', `<ul><li>EDMと大音量が好き</li><li>メインステージを目の前で見たい（L席）</li><li>フォトゾーンで写真を残したい</li></ul>`],
         ['DJは何時から？', `<p>日〜木曜は21:30、金・土曜と祝前日は21:00オープン。DJは2階が21〜22時ごろ、3階が23時から始まり、明け方4〜7時まで続きます。フロア別のタイムテーブルは毎日午後に<a href="%%events%%">イベントページ</a>と<a href="%%floors%%">フロア案内</a>で公開しています。</p>`],
         ['フロアによって料金が違います', `<p>同じお酒でもフロアごとに料金が異なります。例（韓国ウォン・税込）：</p><ul><li>イエーガーマイスター：2階 140,000／3階 200,000</li><li>ジャックダニエル：2階 170,000／3階 200,000</li><li>モエ・エ・シャンドン：2階 200,000／3階 250,000</li></ul><p>全料金は<a href="%%menu%%">メニューページ</a>、セット内容は<a href="%%a:busan-club-table-bottle-price%%">テーブル・ボトルセット料金ガイド</a>をご覧ください。</p>`],
         ['入場ルールはどちらも同じ', `<ul><li>韓国の数え方で19歳以上 — ${BY}年生まれまで</li><li>実物の身分証が必須、外国人はパスポート原本</li><li>ジャージ・スリッパ・カジュアルすぎる服装はお断りする場合があります</li></ul><p>詳しくは<a href="%%a:seomyeon-club-dress-code-id%%">ドレスコード・身分証まとめ</a>へ。</p>`],
@@ -279,9 +279,9 @@ export const ARTICLES = [
       h1: '嘻哈还是EDM？西面夜店楼层怎么选',
       lede: '免费入场一次，两种完全不同的夜晚。釜山西面Groove & Spot的2楼和3楼，音乐、座位和价格都不一样。想好今晚去哪层，看这篇就够了。',
       secs: [
-        ['一眼看懂', `<ul><li><b>2楼 GROOVE</b>：嘻哈、R&B · 单人吧台H座（H1–H32）· 舞台座 · 卡座 · 飞镖</li><li><b>3楼 SPOT</b>：大型音响的EDM · 主舞台前L座 · 拍照区 · 吸烟室</li><li>门票：两层都免费</li><li>两层之间有楼内楼梯相通。</li></ul>`],
+        ['一眼看懂', `<ul><li><b>2楼 GROOVE</b>：嘻哈、R&B · 单人吧台H座（H1–H32）· 舞台座 · 卡座 · 飞镖 · 吸烟室</li><li><b>3楼 SPOT</b>：大型音响的EDM · 主舞台前L座 · 拍照区 · 吸烟室</li><li>门票：两层都免费</li><li>两层之间有楼内楼梯相通。</li></ul>`],
         ['适合去2楼GROOVE的人', `<ul><li>喜欢嘻哈和R&B</li><li>一个人来 —— 有32个单人吧台座位（H座）</li><li>想坐舞台前，或和朋友订卡座</li><li>想在歌与歌之间玩两把飞镖</li></ul>`],
-        ['适合去3楼SPOT的人', `<ul><li>喜欢EDM和震撼音响</li><li>想在主舞台正前方（L座）</li><li>想在拍照区留影</li><li>抽烟 —— 只能在3楼吸烟室吸烟</li></ul>`],
+        ['适合去3楼SPOT的人', `<ul><li>喜欢EDM和震撼音响</li><li>想在主舞台正前方（L座）</li><li>想在拍照区留影</li></ul>`],
         ['DJ几点开始？', `<p>周日至周四21:30开门，周五、周六及节假日前夜21:00开门。2楼DJ一般21–22点开始，3楼DJ 23点开始，一直到凌晨4–7点。每层当晚的时间表每天下午发布在<a href="%%events%%">活动页面</a>和<a href="%%floors%%">楼层介绍</a>。</p>`],
         ['每层价格不同', `<p>同一款酒在不同楼层价格不一样。举例（韩元，含增值税）：</p><ul><li>野格：2楼 140,000 · 3楼 200,000</li><li>杰克丹尼：2楼 170,000 · 3楼 200,000</li><li>酩悦香槟：2楼 200,000 · 3楼 250,000</li></ul><p>完整价格见<a href="%%menu%%">酒水单页面</a>，套餐内容见<a href="%%a:busan-club-table-bottle-price%%">卡座与酒套餐价格攻略</a>。</p>`],
         ['两层入场规定相同', `<ul><li>按韩国年份计算19岁以上 —— ${BY}年及以前出生</li><li>必须携带实体证件，外国人请带护照原件</li><li>运动服、拖鞋和过于随意的穿着可能被拒绝入场</li></ul><p>详情见<a href="%%a:seomyeon-club-dress-code-id%%">着装与证件攻略</a>。</p>`],
@@ -468,8 +468,8 @@ export const ARTICLES = [
 <ul><li>칵테일: 보드카토닉·진토닉·럼콕 6,000원, 잭콕·제임슨 진저엘 8,000원, 롱아일랜드 아이스티 10,000원</li><li>샷·밤: 예거샷·예거밤·보드카샷 6,000원, 잭샷 7,000원</li><li>병맥주: 호가든 8,000원, 버드와이저·코로나 9,000원, 스텔라·기네스 10,000원</li><li>무알콜: 자몽주스 7,000원, 신데렐라 8,000원, 카스 제로 9,000원</li></ul>
 <p>메뉴에 없는 칵테일·슈터·밤은 직원에게 물어보고, 주문지는 바텐더에게 주면 돼요. 전체 가격은 <a href="%%menu%%">메뉴 페이지</a>에 있어요.</p>`],
         ['혼자서 두 층 다 즐기기', `<p>입장료 없이 두 층을 모두 오갈 수 있어요. 두 층은 건물 안 계단으로 이어져 있습니다.</p>
-<ul><li><b>2층 GROOVE</b>: 힙합·R&B · 혼술바존 H석 · 다트</li><li><b>3층 SPOT</b>: 대형 사운드의 EDM · 메인 스테이지 앞 L석 · 포토존 · 흡연실</li></ul>
-<p>흡연은 3층 흡연실에서만 가능해요. 어느 층이 맞을지 고민된다면 <a href="%%a:busan-club-hiphop-vs-edm-floor%%">2층 힙합 vs 3층 EDM 비교</a>를 참고하세요.</p>`],
+<ul><li><b>2층 GROOVE</b>: 힙합·R&B · 혼술바존 H석 · 다트 · 흡연실</li><li><b>3층 SPOT</b>: 대형 사운드의 EDM · 메인 스테이지 앞 L석 · 포토존 · 흡연실</li></ul>
+<p>흡연실은 2층·3층에 하나씩 있어요. 어느 층이 맞을지 고민된다면 <a href="%%a:busan-club-hiphop-vs-edm-floor%%">2층 힙합 vs 3층 EDM 비교</a>를 참고하세요.</p>`],
         ['몇 시에 갈까', `<p>문은 일–목 21:30, 금·토·공휴일 전날 21:00에 열어요. 그날 어떤 DJ가 몇 시에 나오는지는 매일 오후 <a href="%%events%%">이벤트 페이지</a>와 인스타그램 @groovenspot 스토리에 올라와요. 좋아하는 DJ 시간에 맞춰 오면 혼자서도 지루할 틈이 없어요.</p>`],
         ['혼자여도 안심하고 놀려면', `<ul><li>서로 존중하는 플로어예요. 불쾌한 일이 생기면 바로 직원에게 알려 주세요.</li><li>물건을 잃어버렸다면 홈페이지 분실물 페이지를 확인하세요. 클럽에서 찾은 물건을 날짜별로 사진과 함께 올려요. 본인 물건이 보이면 전화나 인스타그램 DM으로 날짜와 사진을 알려 주세요. 본인 확인 후 매장에서 돌려드려요.</li><li>부산 지하철은 자정 무렵 끊기니, 늦게까지 논다면 귀가는 택시(카카오T)로 생각해 두세요. 오는 길은 <a href="%%a:how-to-get-to-seomyeon-club%%">부산역·해운대·김해공항에서 서면 가는 법</a>에 정리했어요.</li></ul>`],
       ],
@@ -490,8 +490,8 @@ export const ARTICLES = [
 <ul><li>Cocktails: vodka tonic, gin tonic, rum & coke ₩6,000 · Jack & coke, Jameson ginger ale ₩8,000 · Long Island iced tea ₩10,000</li><li>Shots & bombs: Jäger shot, Jäger bomb, vodka shot ₩6,000 · Jack shot ₩7,000</li><li>Bottled beer: Hoegaarden ₩8,000 · Budweiser, Corona ₩9,000 · Stella, Guinness ₩10,000</li><li>Non-alcoholic: grapefruit juice ₩7,000 · Cinderella ₩8,000 · Cass Zero ₩9,000</li></ul>
 <p>Want a cocktail, shooter or bomb that isn't listed? Ask the staff, and hand your order slip to the bartender. Full prices are on our <a href="%%menu%%">menu page</a>.</p>`],
         ['Two floors, one free entry', `<p>You can move between both floors at no extra cost — they're connected by stairs inside the building.</p>
-<ul><li><b>2F GROOVE</b>: hip-hop & R&B · solo bar (H seats) · darts</li><li><b>3F SPOT</b>: EDM on a big-room sound system · L seats facing the main stage · photo zone · smoking room</li></ul>
-<p>Smoking is only allowed in the 3F smoking room. Not sure which floor is for you? Read <a href="%%a:busan-club-hiphop-vs-edm-floor%%">hip-hop (2F) vs EDM (3F)</a>.</p>`],
+<ul><li><b>2F GROOVE</b>: hip-hop & R&B · solo bar (H seats) · darts · smoking room</li><li><b>3F SPOT</b>: EDM on a big-room sound system · L seats facing the main stage · photo zone · smoking room</li></ul>
+<p>There is a smoking room on each floor. Not sure which floor is for you? Read <a href="%%a:busan-club-hiphop-vs-edm-floor%%">hip-hop (2F) vs EDM (3F)</a>.</p>`],
         ['When to go', `<p>Doors open at 9:30 PM Sunday to Thursday and 9 PM on Fridays, Saturdays and nights before holidays. Every afternoon, the night's DJ timetable goes up on our <a href="%%events%%">events page</a> and Instagram stories (@groovenspot) — pick a DJ you like and time your arrival to their set.</p>`],
         ['Feeling at ease on your own', `<ul><li>Respect each other on the floor. If anything feels wrong, tell our staff right away.</li><li>Lost something? Items found at the club are posted by date, with photos, on our Lost & Found page. If you see yours, send us the date and the photo by phone or Instagram DM — we return it at the club after checking your ID.</li><li>The metro stops around midnight, so if you're out late, plan on a taxi (Kakao T) back to your hotel. Getting here: <a href="%%a:how-to-get-to-seomyeon-club%%">how to get to Seomyeon from Busan Station, Haeundae and Gimhae Airport</a>.</li></ul>`],
       ],
@@ -512,8 +512,8 @@ export const ARTICLES = [
 <ul><li>カクテル：ウォッカトニック・ジントニック・ラムコーク6,000ウォン、ジャックコーク・ジェムソンジンジャーエール8,000ウォン、ロングアイランドアイスティー10,000ウォン</li><li>ショット・ボム：イエーガーショット・イエーガーボム・ウォッカショット6,000ウォン、ジャックショット7,000ウォン</li><li>瓶ビール：ヒューガルデン8,000ウォン、バドワイザー・コロナ9,000ウォン、ステラ・ギネス10,000ウォン</li><li>ノンアルコール：グレープフルーツジュース7,000ウォン、シンデレラ8,000ウォン、カスゼロ9,000ウォン</li></ul>
 <p>メニューにないカクテル・ショット・ボムはスタッフにお尋ねください。注文用紙はバーテンダーに渡します。全料金は<a href="%%menu%%">メニューページ</a>にあります。</p>`],
         ['一人で2フロアを楽しむ', `<p>入場料なしで2つのフロアを行き来できます。フロアは館内の階段でつながっています。</p>
-<ul><li><b>2階 GROOVE</b>：ヒップホップ・R&B／一人飲みバー（H席）／ダーツ</li><li><b>3階 SPOT</b>：大型サウンドのEDM／メインステージ前のL席／フォトゾーン／喫煙室</li></ul>
-<p>喫煙は3階の喫煙室のみです。どちらのフロアが合うか迷ったら<a href="%%a:busan-club-hiphop-vs-edm-floor%%">2階ヒップホップ vs 3階EDM</a>もどうぞ。</p>`],
+<ul><li><b>2階 GROOVE</b>：ヒップホップ・R&B／一人飲みバー（H席）／ダーツ／喫煙ルーム</li><li><b>3階 SPOT</b>：大型サウンドのEDM／メインステージ前のL席／フォトゾーン／喫煙室</li></ul>
+<p>喫煙室は2階と3階にあります。どちらのフロアが合うか迷ったら<a href="%%a:busan-club-hiphop-vs-edm-floor%%">2階ヒップホップ vs 3階EDM</a>もどうぞ。</p>`],
         ['何時に行く？', `<p>日〜木曜は21:30、金・土曜と祝前日は21:00オープン。その日のDJと出演時間は毎日午後に<a href="%%events%%">イベントページ</a>とInstagram（@groovenspot）のストーリーで公開します。好きなDJの時間に合わせて行けば、一人でも退屈しません。</p>`],
         ['一人でも安心して遊ぶために', `<ul><li>お互いを尊重するフロアです。何かあればすぐスタッフへ。</li><li>忘れ物をしたら、サイトの忘れ物ページを確認してください。クラブで見つかった物を日付ごとに写真で掲載しています。ご自身の物があれば、電話またはInstagramのDMで日付と写真をお知らせください。本人確認のうえ店舗でお返しします。</li><li>釜山の地下鉄は深夜0時ごろ終わるので、遅くなったら帰りはタクシー（Kakao T）で。来るときのルートは<a href="%%a:how-to-get-to-seomyeon-club%%">釜山駅・海雲台・金海空港から西面への行き方</a>にまとめています。</li></ul>`],
       ],
@@ -534,8 +534,8 @@ export const ARTICLES = [
 <ul><li>鸡尾酒：伏特加汤力、金汤力、朗姆可乐6,000韩元；杰克可乐、尊美醇姜汁汽水8,000韩元；长岛冰茶10,000韩元</li><li>子弹杯·炸弹酒：野格子弹杯、野格炸弹、伏特加子弹杯6,000韩元；杰克丹尼子弹杯7,000韩元</li><li>瓶装啤酒：福佳白8,000韩元；百威、科罗娜9,000韩元；时代、健力士10,000韩元</li><li>无酒精：西柚汁7,000韩元；灰姑娘（Cinderella）8,000韩元；Cass Zero 9,000韩元</li></ul>
 <p>菜单上没有的鸡尾酒、子弹杯、炸弹酒可以问工作人员，点单纸请交给调酒师。完整价格见<a href="%%menu%%">酒水单页面</a>。</p>`],
         ['一个人玩转两层', `<p>不用另付门票，两层都可以随意去，楼内有楼梯相通。</p>
-<ul><li><b>2楼 GROOVE</b>：嘻哈、R&B · 单人吧台（H座）· 飞镖</li><li><b>3楼 SPOT</b>：大型音响的EDM · 主舞台前L座 · 拍照区 · 吸烟室</li></ul>
-<p>只能在3楼吸烟室吸烟。不知道哪层适合自己？看看<a href="%%a:busan-club-hiphop-vs-edm-floor%%">2楼嘻哈 vs 3楼EDM</a>。</p>`],
+<ul><li><b>2楼 GROOVE</b>：嘻哈、R&B · 单人吧台（H座）· 飞镖 · 吸烟室</li><li><b>3楼 SPOT</b>：大型音响的EDM · 主舞台前L座 · 拍照区 · 吸烟室</li></ul>
+<p>2楼和3楼各有吸烟室。不知道哪层适合自己？看看<a href="%%a:busan-club-hiphop-vs-edm-floor%%">2楼嘻哈 vs 3楼EDM</a>。</p>`],
         ['几点去？', `<p>周日至周四21:30开门，周五、周六及节假日前夜21:00开门。当晚哪位DJ几点上场，每天下午会发布在<a href="%%events%%">活动页面</a>和Instagram（@groovenspot）快拍。挑一位喜欢的DJ按时间过来，一个人也不会无聊。</p>`],
         ['一个人也玩得安心', `<ul><li>请彼此尊重。遇到任何不舒服的情况，请马上告诉工作人员。</li><li>丢了东西，请看网站的失物招领页面：在店里捡到的失物会按日期附照片公布。看到自己的东西，请通过电话或Instagram私信告诉我们日期和照片，核实身份后在店内归还。</li><li>釜山地铁大约午夜停运，玩到很晚的话回程请打车（Kakao T）。怎么过来请看<a href="%%a:how-to-get-to-seomyeon-club%%">从釜山站、海云台、金海机场去西面的交通攻略</a>。</li></ul>`],
       ],

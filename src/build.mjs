@@ -372,7 +372,7 @@ const BODIES = {
 </section>`;
     };
     return `<section class="phead wrap cx-head"><p class="cx-kick">TWO FLOORS</p><h1>${L('page.floors.t')}</h1><p class="lede">${L('page.floors.s')}</p></section>
-${block('2F', ['dj', 'bar', 'h', 'stage', 'table', 'dart'], 1)}
+${block('2F', ['dj', 'bar', 'h', 'stage', 'table', 'dart', 'smk'], 1)}
 <section class="wrap fx-bldg" aria-labelledby="fx-bldg-h">
   <div class="fx-bldg-txt"><p class="cx-kick">ONE BUILDING · TWO STAGES</p><h2 id="fx-bldg-h">${L('fl.bldg.t')}</h2><p>${L('fl.bldg.s')}</p></div>
   <div class="fx-bldg-fig">
