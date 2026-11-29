@@ -250,7 +250,7 @@
     mediaSrc: function (value) {
       if (!viewerMedia || !L.me) return value;
       var url = URL.parse(value, location.href);
-      if (url?.origin === new URL(API, location.href).origin && /^\/img\/p\/[\w:-]+\/[\w-]+\.(?:jpg|webp)$/.test(url.pathname) &&
+      if (url?.origin === new URL(API, location.href).origin && /^\/img\/p\/[^/\s]{1,240}\/[\w-]+\.(?:jpg|webp)$/.test(url.pathname) &&
           !url.searchParams.has('media') && !url.searchParams.has('admin') && !url.searchParams.has('token')) {
         url.searchParams.set('viewer_media', viewerMedia);
         return url.href;

@@ -744,7 +744,7 @@ const LoungePostUI = (() => {
     const takeKey = photo => {
       if (album) return typeof photo.key === 'string' ? photo.key : '';
       if (!member) return '';
-      try { return new URL(photo.src).pathname.match(/^\/img\/(p\/[\w:-]+\/[\w-]+\.(?:jpg|webp))$/)?.[1] || ''; } catch { return ''; }
+      try { return decodeURIComponent(new URL(photo.src).pathname.match(/^\/img\/(p\/[^/\s]{1,240}\/[\w-]+\.(?:jpg|webp))$/)?.[1] || ''); } catch { return ''; }
     };
     function takeDown(index) {
       const photo = images[index], key = photo && takeKey(photo);
