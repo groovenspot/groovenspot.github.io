@@ -36,7 +36,7 @@
 
   function product(good, i) {
     const key = good.photo || '';
-    const src = /^p\/staff:[\w:-]+\/[\w-]+\.(?:webp|jpg)$/.test(key) ? L.img(key).replace(/%3A/gi, ':') : '';
+    const src = /^p\/staff:[^/\s]{1,60}\/[\w-]+\.(?:webp|jpg)$/u.test(key) ? L.img(key).replace(/%3A/gi, ':') : '';
     const name = L.esc(good.name);
     return R.panel((src ? '<img src="' + L.esc(src) + '" alt="" loading="lazy" style="' + U.media +
       ';max-height:200px;object-fit:cover">' : '') + '<h2>' + name + '</h2><strong>' + L.esc(money(good.price)) +
@@ -57,7 +57,7 @@
   const ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>';
   function card(good, mine) {
     const key = good.photo || '';
-    const src = /^p\/staff:[\w:-]+\/[\w-]+\.(?:webp|jpg)$/.test(key) ? L.img(key).replace(/%3A/gi, ':') : '';
+    const src = /^p\/staff:[^/\s]{1,60}\/[\w-]+\.(?:webp|jpg)$/u.test(key) ? L.img(key).replace(/%3A/gi, ':') : '';
     const lack = Math.max(0, good.price - mine);
     const ready = L.me && good.stock && !lack;
     return '<button type="button" class="pshop-card" data-swap="' + L.esc(good.sku) + '"' + (good.stock ? '' : ' disabled') + '>' +
