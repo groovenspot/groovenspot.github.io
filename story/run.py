@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# 실시간 스토리 편집 러너 (2026-12-01) — .github/workflows/story.yml 에서 실행
+# 약속(스태프 API 작업창과): 작업 받기 POST /story/next → 원본 GET /story/src/<id> → 편집(story.py)
+#   → 결과 POST /story/done/<id>?dj=&start=&len= (mp4 바이트) / 실패 POST /story/fail/<id> {why}
+# 인증: GitHub OIDC 토큰(audience=groove-staff-api)을 매 요청마다 새로 받아 Authorization: Bearer 로 보낸다. 시크릿 없음.
+# 한 번 실행 최대 8분 — 작업이 없으면 바로 끝. 새 작업은 시작 후 6분 안에만 꺼낸다(꺼낸 작업은 10분 안에 끝내야 함).
+# 로컬 시험: STORY_API=http://127.0.0.1:8787 STORY_TOKEN=test python3 story/run.py
+import json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+API = os.environ.get('STORY_API', 'https://groove-staff-api.groovenspotbusan.workers.dev').rstrip('/')
+AUD = 'groove-staff-api'
+MAX_RUN = float(os.environ.get('STORY_MAX_RUN', 8 * 60))
+NEW_JOB_UNTIL = float(os.environ.get('STORY_NEW_JOB_UNTIL', 6 * 60))
+EDIT_TIMEOUT = 240
+T0 = time.time()
+FLOOR_NAME = {'2F': '2F Groove', '3F': '3F Spot'}
+HOUSE = {'GROOVE DJ', 'SPOT DJ'}
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+# ── 인증 ──
+def token():
+    if os.environ.get('STORY_TOKEN'):
+        return os.environ['STORY_TOKEN']
+    url, rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'), os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
+    if not url or not rt:
+        raise SystemExit('OIDC 환경변수가 없음 — 워크플로에 permissions: id-token: write 필요')
+    sep = '&' if '?' in url else '?'
+    req = urllib.request.Request(url + sep + 'audience=' + urllib.parse.quote(AUD), headers={'Authorization': 'Bearer ' + rt})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)['value']
+
+
+def call(method, path, body=None, ctype=None, timeout=60, raw=False):
+    h = {'Authorization': 'Bearer ' + token(), 'User-Agent': 'groove-story-runner'}
+    if body is not None:
+        if not isinstance(body, (bytes, bytearray)):
+            body, ctype = json.dumps(body).encode(), 'application/json'
+        h['Content-Type'] = ctype or 'application/octet-stream'
+    req = urllib.request.Request(API + path, data=body, method=method, headers=h)
+    last = None
+    for i in range(3):   # 네트워크·5xx 는 짧게 재시도
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+                return (data, r.headers.get('Content-Type', '')) if raw else json.loads(data or b'{}')
+        except urllib.error.HTTPError as e:
+            if e.code < 500: raise
+            last = e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            last = e
+        time.sleep(2 + 3 * i)
+    raise last
+
+
+# ── 타임테이블 → DJ ──
+def load_timetable():
+    # checkout 이후 바뀐 타임테이블도 쓰도록 origin/main 의 최신 파일을 먼저 시도, 안 되면 checkout 된 파일
+    try:
+        subprocess.run(['git', '-C', ROOT, 'fetch', '-q', '--depth=1', 'origin', 'main'], timeout=30, check=True, capture_output=True)
+        out = subprocess.run(['git', '-C', ROOT, 'show', 'FETCH_HEAD:data/timetable.json'], timeout=15, check=True, capture_output=True).stdout
+        return json.loads(out)
+    except Exception as e:
+        log('타임테이블 최신 받기 실패 → checkout 파일 사용:', str(e)[:120])
+    with open(os.path.join(ROOT, 'data', 'timetable.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def mins(hhmm):
+    """영업일 기준 분 — 정오 이전(00~11시)은 자정 넘은 새벽이라 +24시간."""
+    h, m = (int(x) for x in hhmm.strip().split(':')[:2])
+    return (h + 24 if h < 12 else h) * 60 + m
+
+
+def find_dj(tt, day, floor, at):
+    slots = ((tt or {}).get(day) or {}).get(floor) or []
+    try:
+        now = mins(at.split(' ')[1][:5])
+    except Exception:
+        return ''
+    cur = ''
+    for s in sorted(slots, key=lambda s: mins(s.get('t', '0:00'))):
+        if mins(s.get('t', '0:00')) <= now:
+            cur = (s.get('n') or '').strip()
+    return cur
+
+
+def dj_info(name, djs):
+    """(handle, logo 경로) — 'GROOVE DJ'·'SPOT DJ' 는 둘 다 없음. 'UZI × KUPA' 같은 합동은 로고 없이 핸들만 이어서."""
+    if not name or name.upper() in HOUSE: return '', ''
+    d = djs.get(name) or djs.get(name.upper())
+    if d:
+        logo = os.path.join(HERE, d['logo']) if d.get('logo') else ''
+        return d.get('handle', ''), (logo if logo and os.path.exists(logo) else '')
+    parts = [p for p in re.split(r'\s*(?:×|\bx\b|\bX\b)\s*|\s+', name) if p]
+    hs = [(djs.get(p) or {}).get('handle', '') for p in parts]
+    return ' '.join(h for h in hs if h), ''
+
+
+def clock(at):
+    try:
+        h, m = at.split(' ')[1].split(':')[:2]
+        return f'{int(h)}:{m}'
+    except Exception:
+        return ''
+
+
+# ── 작업 하나 ──
+def do_job(job, tt, djs):
+    jid = job['id']
+    floor = (job.get('floor') or '').strip()
+    at = job.get('at') or ''
+    day = job.get('day') or ''
+    dj = find_dj(tt, day, floor, at) if floor else ''
+    handle, logo = dj_info(dj, djs)
+    log(f'작업 {jid} 층={floor or "-"} 시각={at} 영업일={day} DJ={dj or "-"} 핸들={handle or "-"} 로고={"있음" if logo else "없음"}')
+    with tempfile.TemporaryDirectory(prefix='story_') as tmp:
+        data, ctype = call('GET', job.get('src') or f'/story/src/{jid}', raw=True, timeout=120)
+        if len(data) < 1000: raise RuntimeError(f'원본이 비었거나 너무 작음({len(data)}B, {ctype})')
+        ext = '.mov' if 'quicktime' in ctype else '.webm' if 'webm' in ctype else '.mp4'
+        src, out, meta = os.path.join(tmp, 'src' + ext), os.path.join(tmp, 'out.mp4'), os.path.join(tmp, 'meta.json')
+        open(src, 'wb').write(data)
+        log(f'원본 {len(data) / 1e6:.1f}MB {ctype}')
+        cmd = [sys.executable, os.path.join(HERE, 'story.py'), src, out, '--floor', FLOOR_NAME.get(floor, floor), '--time', clock(at), '--meta', meta]
+        if floor:
+            cmd += ['--dj', dj, '--handle', handle] + (['--logo', logo] if logo else [])
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=EDIT_TIMEOUT)
+        sys.stdout.write(r.stdout)
+        if r.returncode != 0 or not os.path.exists(out):
+            raise RuntimeError('편집 실패: ' + (r.stderr or r.stdout).strip()[-300:])
+        m = json.load(open(meta))
+        body = open(out, 'rb').read()
+        if len(body) > 50 * 1024 * 1024: raise RuntimeError(f'결과가 50MB 초과({len(body) / 1e6:.0f}MB)')
+        q = urllib.parse.urlencode({'dj': dj, 'start': f"{m['start']:.2f}", 'len': f"{m['len']:.2f}"})
+        res = call('POST', f'/story/done/{jid}?{q}', body, 'video/mp4', timeout=120)
+        if not res.get('ok'): raise RuntimeError('done 거부: ' + json.dumps(res, ensure_ascii=False)[:200])
+        log(f'완료 {jid} {len(body) / 1e6:.1f}MB start={m["start"]} len={m["len"]}')
+
+
+def main():
+    djs = json.load(open(os.path.join(HERE, 'djs.json'), encoding='utf-8'))
+    tt = None
+    n = fails = 0
+    while time.time() - T0 < NEW_JOB_UNTIL:
+        try:
+            res = call('POST', '/story/next', {})
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and n == 0:
+                log('스태프 API 에 /story/next 가 아직 없음(404) — 끝'); return 0
+            log('작업 받기 실패', e.code, e.read()[:200]); return 1
+        job = res.get('job') if res.get('ok') else None
+        if not res.get('ok'):
+            log('작업 받기 거부', json.dumps(res, ensure_ascii=False)[:200]); return 1
+        if not job:
+            log(f'남은 작업 없음 — 끝 (처리 {n}개, 실패 {fails}개)'); return 0
+        if tt is None: tt = load_timetable()
+        n += 1
+        try:
+            do_job(job, tt, djs)
+        except Exception as e:
+            fails += 1
+            why = f'{type(e).__name__}: {e}'[:500]
+            log('실패', job.get('id'), why)
+            try: call('POST', f"/story/fail/{job['id']}", {'why': why})
+            except Exception as e2: log('fail 보고도 실패', e2)
+    log(f'시간 한도 — 끝 (처리 {n}개, 실패 {fails}개, 남은 작업은 다음 실행에서)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

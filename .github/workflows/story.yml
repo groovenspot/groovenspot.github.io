@@ -1,0 +1,41 @@
+name: Live story editor
+
+# 실시간 스토리 자동 편집 (2026-12-01)
+# 스태프앱 🎬 실시간에 올라온 영상을 스태프 API 에서 받아 @groovenspot 스토리 형식(1080×1920, 8초)으로 편집해 돌려준다.
+# 게시(인스타)는 스태프 API 가 한다. 이 워크플로는 편집만. 시크릿 없음 — GitHub OIDC 토큰으로 스태프 API 인증.
+#  - 스태프 API 가 작업을 만들면 workflow_dispatch 로 바로 깨우고, 못 깨우면 영업 시간(KST 21:00~06:59) 5분마다 확인
+#  - 한 번 실행 최대 8분, 작업이 없으면 바로 끝 (story/run.py)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 12-21 * * *"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: story
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 기다리는 동안 들어온 타임테이블까지 포함한 최신 main (run.py 가 작업마다 한 번 더 최신을 받음)
+          sparse-checkout: |
+            story
+            data/timetable.json
+          sparse-checkout-cone-mode: false
+      - name: ffmpeg · numpy
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          fi
+          ffmpeg -hide_banner -version | head -1
+          python3 -c "import numpy" 2>/dev/null || python3 -m pip install -q --break-system-packages numpy || python3 -m pip install -q numpy
+      - name: Edit stories
+        run: python3 story/run.py
