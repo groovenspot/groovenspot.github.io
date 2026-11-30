@@ -9,19 +9,19 @@
  },
  "BILL": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/bill.png"
  },
  "BINU": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/binu.png"
  },
  "BRIXX": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/brixx.png"
  },
  "BUCKY": {
   "handle": "@dj_bucky",
-  "logo": ""
+  "logo": "logos/bucky.png"
  },
  "CANTAR": {
   "handle": "",
@@ -33,7 +33,7 @@
  },
  "DIA": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/dia.png"
  },
  "EZZY": {
   "handle": "@ezzyxuna",
@@ -41,7 +41,7 @@
  },
  "GIO": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/gio.png"
  },
  "HARIN": {
   "handle": "@harin_vibe",
@@ -49,11 +49,11 @@
  },
  "HENDORPHIN": {
   "handle": "@hyen22222",
-  "logo": ""
+  "logo": "logos/hendorphin.png"
  },
  "HERMIT": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/hermit.png"
  },
  "HUNO": {
   "handle": "@hunohunohuno",
@@ -61,15 +61,15 @@
  },
  "JOHNY RIGHT HERE": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/johny_right_here.png"
  },
  "JONGLONG": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/jonglong.png"
  },
  "JUNTARO": {
   "handle": "@juntaromusic",
-  "logo": ""
+  "logo": "logos/juntaro.png"
  },
  "JUYA": {
   "handle": "",
@@ -81,11 +81,11 @@
  },
  "KEYNA": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/keyna.png"
  },
  "KUPA": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/kupa.png"
  },
  "LANCER": {
   "handle": "",
@@ -101,7 +101,7 @@
  },
  "MAD": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/mad.png"
  },
  "MUMU": {
   "handle": "@mumuishere_",
@@ -109,19 +109,19 @@
  },
  "MUTE": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/mute.png"
  },
  "N": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/n.png"
  },
  "NEO": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/neo.png"
  },
  "PAD": {
   "handle": "@iamdjpadd",
-  "logo": ""
+  "logo": "logos/pad.png"
  },
  "PEACE:BLUR": {
   "handle": "",
@@ -129,15 +129,15 @@
  },
  "POTAITO": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/potaito.png"
  },
  "RIYA": {
   "handle": "",
   "logo": ""
  },
  "ROAD": {
-  "handle": "",
-  "logo": ""
+  "handle": "@iamroadboy",
+  "logo": "logos/road.png"
  },
  "ROREN": {
   "handle": "",
@@ -145,7 +145,7 @@
  },
  "SENDOW": {
   "handle": "@sendwoo",
-  "logo": ""
+  "logo": "logos/sendow.png"
  },
  "SWEENY": {
   "handle": "",
@@ -153,27 +153,27 @@
  },
  "TARO": {
   "handle": "@tarodasa",
-  "logo": ""
+  "logo": "logos/taro.png"
  },
  "UZI": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/uzi.png"
  },
  "VANDALROCK": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/vandalrock.png"
  },
  "WOOK2": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/wook2.png"
  },
  "WOOSCAR": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/wooscar.png"
  },
  "ZET": {
   "handle": "",
-  "logo": ""
+  "logo": "logos/zet.png"
  },
  "ZINO": {
   "handle": "",

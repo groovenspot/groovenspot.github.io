@@ -103,23 +103,27 @@ def main(argv=None):
     sh = 'shadowcolor=black@0.8:shadowx=2:shadowy=2'
     dt = [f"drawtext=fontfile='{fontq}':textfile='{tf('LIVE')}':fontsize=44:fontcolor=white:x=58:y={y0}",
           f"drawtext=fontfile='{fontq}':textfile='{tf(line1)}':fontsize=34:fontcolor=white:{sh}:x=24:y={FG_Y + 14}"]
-    if show_dj and a.handle:
-        dt.append(f"drawtext=fontfile='{fontq}':textfile='{tf(a.handle)}':fontsize=32:fontcolor=white:{sh}:x=24:y={FG_Y + 56}")
+    if show_dj and a.handle:   # 인스타그램 로고(흰색) + '@' 뺀 아이디 (2026-12-01, 맥미니 템플릿과 같음). 합동은 'aaa · bbb'
+        hs = ' · '.join(h.lstrip('@') for h in a.handle.split() if h.strip('@'))
+        dt.append(f"drawtext=fontfile='{fontq}':textfile='{tf(hs)}':fontsize=32:fontcolor=white:{sh}:x=72:y={FG_Y + 56}")
     if show_dj and not logo and a.dj:
         fs = 130 if len(a.dj) <= 8 else max(60, int(130 * 8 / len(a.dj)))
         dt.append(f"drawtext=fontfile='{fontq}':textfile='{tf(a.dj)}':fontsize={fs}:fontcolor=white:x=(w-tw)/2:y={(below + (90 if land else 50) + ty - 30) // 2}-th/2")
     mdd = tf('Music · Drink · Dance')
     dt += [f"drawtext=fontfile='{fontq}':textfile='{mdd}':fontsize=58:fontcolor=0xFFB0A0@0.55:x=(w-tw)/2-2:y={ty}-2:borderw=10:bordercolor=0xFF5A3C@0.25",
            f"drawtext=fontfile='{fontq}':textfile='{mdd}':fontsize=58:fontcolor=white:x=(w-tw)/2:y={ty}"]
+    if show_dj and a.handle:
+        layers += [f"[{4 if logo else 3}:v]format=rgba[ig]", f"[{cur}][ig]overlay=24:{FG_Y + 54}[m4]"]; cur = 'm4'
     layers.append(f"[{cur}]" + ','.join(dt) + f",fade=t=in:st=0:d=0.15,fade=t=out:st={max(0, L - 0.3):.3f}:d=0.3,format=yuv420p[v]")
 
     inp = ['-i', a.inp, '-loop', '1', '-i', os.path.join(H, 'groove_logo_600.png'), '-loop', '1', '-i', os.path.join(H, 'live_dot.png')]
     if logo: inp += ['-loop', '1', '-i', logo]
+    if show_dj and a.handle: inp += ['-loop', '1', '-i', os.path.join(H, 'ig_glyph.png')]
     if has_a:
         am = ['-map', '0:a:0', '-af', f'atrim=start={st:.3f}:duration={L:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.1,afade=t=out:st={max(0, L - 0.3):.3f}:d=0.3',
               '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2']
     else:   # 소리 없는 영상 → 무음 트랙(인스타 호환)
-        n_in = 3 + (1 if logo else 0)   # 입력 번호: 0 원본, 1 그루브 로고, 2 LIVE 점, (3 DJ 로고), 마지막 무음
+        n_in = 3 + (1 if logo else 0) + (1 if (show_dj and a.handle) else 0)   # 입력: 0 원본, 1 그루브 로고, 2 LIVE 점, (DJ 로고), (인스타 로고), 마지막 무음
         inp += ['-f', 'lavfi', '-t', f'{L:.3f}', '-i', 'anullsrc=r=48000:cl=stereo']
         am = ['-map', f'{n_in}:a', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000']
     cmd = ['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(layers), '-map', '[v]', *am, '-t', f'{L:.3f}',
