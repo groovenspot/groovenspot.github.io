@@ -3161,5 +3161,22 @@
       "en": "MY OTT SERIES VOL.2 · The Groove Spot's Plan — game chip at the door, mini games across both floors"
     },
     "ig": "https://www.instagram.com/p/DgH38UHTmfL/"
+  },
+  {
+    "date": "2026-12-12",
+    "title": "VIP PARTY with LXX HOWL",
+    "floor": "2F+3F",
+    "open": "21:00",
+    "flyer": "/assets/flyers/2026-12-12.webp",
+    "desc": {
+      "ko": "VIP PARTY · 스페셜 게스트 DJ LXX HOWL — 올 한 해 그루브를 사랑해 준 VIP를 위한 밤",
+      "en": "VIP PARTY · special guest DJ LXX HOWL — a night for our VIPs"
+    },
+    "ig": "https://www.instagram.com/p/DgXoykmE3gr/",
+    "lineup": {
+      "GUEST": [
+        "LXX HOWL"
+      ]
+    }
   }
 ]
