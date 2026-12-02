@@ -2,6 +2,8 @@ PODS:
   - Capacitor (9.0.0)
   - CapacitorApp (9.0.2):
     - Capacitor
+  - CapacitorCommunityAppleSignIn (7.1.0):
+    - Capacitor
   - CapacitorHaptics (9.0.0):
     - Capacitor
   - CapacitorMlkitBarcodeScanning (8.2.2):
@@ -63,6 +65,7 @@ PODS:
 DEPENDENCIES:
   - "Capacitor (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorApp (from `../../node_modules/@capacitor/app`)"
+  - "CapacitorCommunityAppleSignIn (from `../../node_modules/@capacitor-community/apple-sign-in`)"
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
   - "CapacitorMlkitBarcodeScanning (from `../../node_modules/@capacitor-mlkit/barcode-scanning`)"
   - "CapacitorPushNotifications (from `../../node_modules/@capacitor/push-notifications`)"
@@ -88,6 +91,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorApp:
     :path: "../../node_modules/@capacitor/app"
+  CapacitorCommunityAppleSignIn:
+    :path: "../../node_modules/@capacitor-community/apple-sign-in"
   CapacitorHaptics:
     :path: "../../node_modules/@capacitor/haptics"
   CapacitorMlkitBarcodeScanning:
@@ -102,6 +107,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
   CapacitorApp: 4b00545c6136b0e07fcee4ed6fb4181c43c441c4
+  CapacitorCommunityAppleSignIn: 59bc8ade5677e6ea60a14bdca8d3f4bdc91069e2
   CapacitorHaptics: afc8e4ab1abaedc8365a1cb689ce2f91d80df4bd
   CapacitorMlkitBarcodeScanning: 8209125077e851d131cf848621ceed9791460fa3
   CapacitorPushNotifications: 20033502d459f54eb4a21f30d4ac3e6d48f5d71a
@@ -119,6 +125,6 @@ SPEC CHECKSUMS:
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
 
-PODFILE CHECKSUM: e6c0373aa8c6a208ba46425e15c1c326034f330e
+PODFILE CHECKSUM: 46272452c3cf31877e0bada83f5243de32eb452e
 
 COCOAPODS: 1.17.0

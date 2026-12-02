@@ -17,7 +17,11 @@
       "youtu.be",
       "*.youtube-nocookie.com",
       "*.ytimg.com",
-      "*.googlevideo.com"
+      "*.googlevideo.com",
+      "groove-lounge-api.groovenspotbusan.workers.dev",
+      "kauth.kakao.com",
+      "accounts.kakao.com",
+      "nid.naver.com"
     ]
   },
   "ios": {

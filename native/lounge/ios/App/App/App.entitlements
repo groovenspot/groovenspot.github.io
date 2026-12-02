@@ -8,5 +8,9 @@
 	<array>
 		<string>applinks:xn--2i0bl1s25d.site</string>
 	</array>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>
