@@ -3,6 +3,7 @@
   const storage = 'gl_kakao_browser';
   const resultRoute = '#/kakao-result';
   const copy = {
+    social_last: ['비밀번호 없이 가입한 계정이라 마지막 로그인 방법은 끊을 수 없어요. 탈퇴는 MY 설정에서 할 수 있어요.', 'This is your only way to sign in, so it can’t be disconnected. You can delete your account in MY settings.', '唯一のログイン方法のため解除できません。退会はMY設定からできます。', '这是唯一的登录方式，无法断开。可在“我的”设置中注销账号。'],
     login: ['카카오 로그인', 'Login with Kakao', 'Kakaoでログイン', '使用 Kakao 登录'],
     recover: ['카카오 가입 계정 복구 로그인', 'Recovery login for Kakao sign-ups', 'Kakao登録アカウントの復旧ログイン', 'Kakao 注册账号的恢复登录'],
     signup: ['카카오로 가입', 'Join with Kakao', 'Kakaoで登録', '使用 Kakao 注册'],
@@ -136,10 +137,11 @@
     container.className = 'shell-card';
     container.innerHTML = '<h2>' + text(status.linked ? 'linked' : 'link') + '</h2>' +
       (status.linked ? '<p class="muted">' + text('unlinkHelp') + '</p>' : '') +
-      '<form class="shell-form" data-kakao-' + action + '>' + password() + alert + submit(action) + '</form>';
+      '<form class="shell-form" data-kakao-' + action + '>' + (L.me?.pw_set === false ? '' : password()) + alert + submit(action) + '</form>';
     formHandler(container.querySelector('form'), async data => {
-      if (action === 'link') return start('link', { pw: data.get('pw') }, container);
-      const result = await L.api('l26_kakao_unlink', { pw: data.get('pw') });
+      const pw = data.has('pw') ? { pw: data.get('pw') } : {};
+      if (action === 'link') return start('link', pw, container);
+      const result = await L.api('l26_kakao_unlink', pw);
       if (result.ok && result.disconnected) {
         L.setToken('');
         L.me = null;

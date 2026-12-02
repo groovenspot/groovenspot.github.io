@@ -28,6 +28,7 @@
     currentPw: ['현재 비밀번호', 'Current password', '現在のパスワード', '当前密码'],
     age: ['만 19세 이상만 가입할 수 있어요. 생년월일을 확인해 주세요.', 'Only guests 19 or older can join. Check your date of birth.', '19歳以上のみ登録できます。生年月日をご確認ください。', '仅限19岁及以上注册。请检查出生日期。'],
     phoneBad: ['010으로 시작하는 휴대폰 번호 11자리를 입력해 주세요.', 'Enter an 11-digit mobile number starting with 010.', '010から始まる11桁の番号を入力してください。', '请输入以 010 开头的 11 位手机号码。'],
+    social_last: ['비밀번호 없이 가입한 계정이라 마지막 로그인 방법은 끊을 수 없어요. 탈퇴는 MY 설정에서 할 수 있어요.', 'This is your only way to sign in, so it can’t be disconnected. You can delete your account in MY settings.', '唯一のログイン方法のため解除できません。退会はMY設定からできます。', '这是唯一的登录方式，无法断开。可在“我的”设置中注销账号。'],
     social_linked: ['이미 다른 계정에 연결된 로그인이에요. 그 계정으로 로그인해 주세요.', 'This sign-in is already connected to another account.', 'このログインは別のアカウントに連携済みです。', '此登录方式已关联到其他账号。'],
     social_expired: ['시간이 지났어요. 로그인 화면에서 다시 시도해 주세요.', 'This took too long. Try again from the login screen.', '時間切れです。ログイン画面からやり直してください。', '已超时，请从登录页面重试。'],
     naver_denied: ['네이버 동의가 취소됐어요.', 'NAVER consent was cancelled.', 'NAVERでの同意が取り消されました。', 'NAVER 授权已取消。'],
@@ -86,7 +87,6 @@
     root.innerHTML = '<section class="shell-auth l26-kakao-result l26-social-signup"><h1>' + text('signup') + '</h1><p>' + text('door') + '</p>' +
       '<form class="shell-form" data-social-signup>' +
       field('nick', '<input name="nick" type="text" autocomplete="username" minlength="2" maxlength="12" required>') +
-      field('pw', '<input name="pw" type="password" autocomplete="new-password" minlength="8" maxlength="256" required>') +
       field('phone', '<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13" required>') +
       field('birth', '<input name="birth_date" type="date" min="1900-01-01" max="' + today + '" required>') +
       '<fieldset class="shell-consent">' +
@@ -99,7 +99,7 @@
     bind(form, async data => {
       const phone = String(data.get('phone') || '').replace(/\D/g, '');
       const result = await L.api('l26_social_signup', {
-        ticket: pending.ticket, terms_version: pending.terms_version, nick: data.get('nick'), pw: data.get('pw'),
+        ticket: pending.ticket, terms_version: pending.terms_version, nick: data.get('nick'),
         phone, birth_date: data.get('birth_date'), age19: data.has('age19'), terms: data.has('terms'),
         privacy: data.has('privacy'), lang: L.lang
       });
@@ -235,11 +235,11 @@
       const card = document.createElement('section');
       card.className = 'shell-card';
       card.innerHTML = '<h2>' + text('name_' + provider) + ' · ' + text('linked') + '</h2><p class="muted">' + text('unlinkHelp') + '</p>' +
-        '<form class="shell-form">' + field('currentPw', '<input type="password" name="pw" autocomplete="current-password" maxlength="256" required>') +
+        '<form class="shell-form">' + (L.me?.pw_set === false ? '' : field('currentPw', '<input type="password" name="pw" autocomplete="current-password" maxlength="256" required>')) +
         alert + '<button class="btn" type="submit">' + text('unlink') + '</button></form>';
       container.after(card);
       bind(card.querySelector('form'), async data => {
-        const result = await L.api('l26_social_unlink', { provider, pw: data.get('pw') });
+        const result = await L.api('l26_social_unlink', { provider, ...(data.has('pw') && { pw: data.get('pw') }) });
         if (result.ok && result.disconnected) {
           L.setToken('');
           L.me = null;

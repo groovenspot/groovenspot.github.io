@@ -317,13 +317,13 @@
     };
     root.querySelector('[data-withdraw]').onclick = () => {
       const panel = L.sheet('<h2>' + t('withdraw') + '</h2><p>' + t('withdrawHelp') + '</p>' +
-        '<form class="shell-form"><label class="shell-field">' + a('pw') +
-        '<input name="pw" type="password" autocomplete="current-password" required></label>' +
+        '<form class="shell-form">' + (me.pw_set === false ? '' : '<label class="shell-field">' + a('pw') +
+        '<input name="pw" type="password" autocomplete="current-password" required></label>') +
         '<div class="shell-actions">' + submit('withdraw') + '<button type="button" class="btn">' +
         L.esc(L.t('core.close')) + '</button></div></form>');
       panel.querySelector('[type=button]').onclick = L.closeSheet;
       formResult(panel.querySelector('form'), async data => {
-        const result = await L.api('withdraw', { pw: data.get('pw') });
+        const result = await L.api('withdraw', me.pw_set === false ? { confirm: true } : { pw: data.get('pw') });
         if (!result.ok) throw new Error(result.error);
         if (L.me?.id !== me.id || !L.me) return;
         await exit();
