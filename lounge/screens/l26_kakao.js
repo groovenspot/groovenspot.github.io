@@ -162,6 +162,13 @@
   async function handleResult(root) {
     const receipt = receiptOnce;
     receiptOnce = '';
+    // 2026-12-03 소셜 공통: 애플 가입표(메모리) · 네이버 결과(?provider=naver)도 이 화면에서 처리 (screens/l26_social.js)
+    const social = L.takeSocialPending?.();
+    if (social) return L.socialOutcome(root, social);
+    if (providerOnce === 'naver' && L.naverResult) {
+      providerOnce = '';
+      return L.naverResult(root, receipt);
+    }
     let browser;
     try {
       browser = sessionStorage.getItem(storage);
@@ -174,24 +181,8 @@
     if (result.token && result.me) return signedIn(result);
     if (result.linked) return L.go('me/settings');
     if (!result.signup) return errorScreen(root, result);
-    root.innerHTML = '<section class="shell-auth l26-kakao-result"><h1>' + text('signup') + '</h1><p>' + text('door') +
-      '</p><form class="shell-form" data-kakao-signup>' + nickInput() + password(true) +
-      '<p class="muted">' + text('recoveryHelp') + '</p>' +
-      '<fieldset class="shell-consent">' + ['terms', 'privacy'].map(key =>
-        '<label class="shell-choice"><input type="checkbox" name="' + key + '" required>' + policyLink(key) + '</label>').join('') +
-      '</fieldset>' + alert + submit('signup') + '</form>' + back('login', text('login')) + '</section>';
-    const form = root.querySelector('form');
-    if (/^[가-힣A-Za-z0-9._]{2,12}$/.test(result.nickname)) form.elements.nick.value = result.nickname;
-    formHandler(form, async data => {
-      const complete = await L.api('l26_kakao_finish', {
-        receipt, browser, complete: true, terms_version: result.terms_version,
-        nick: data.get('nick'), pw: data.get('pw'), terms: data.has('terms'), privacy: data.has('privacy')
-      });
-      if (!form.isConnected) return;
-      if (complete.token && complete.me) return signedIn(complete);
-      if (complete.error?.startsWith('kakao_')) return errorScreen(root, complete);
-      return complete;
-    });
+    // 처음 가입: 공통 가입 화면(전화번호·생년월일·약관) — 카카오는 회원번호만 받는다
+    L.socialSignupForm(root, result);
   }
 
   function renderRecovery(root) {
@@ -207,9 +198,11 @@
   }
 
   // Keep the short-lived callback handle out of the visible URL and browser history.
-  let receiptOnce = '';
+  let receiptOnce = '', providerOnce = '';
   if (location.hash.startsWith(resultRoute + '?')) {
-    receiptOnce = new URLSearchParams(location.hash.slice(resultRoute.length + 1)).get('receipt') || '';
+    const query = new URLSearchParams(location.hash.slice(resultRoute.length + 1));
+    receiptOnce = query.get('receipt') || '';
+    providerOnce = query.get('provider') || '';
     history.replaceState(history.state, '', resultRoute);
   }
   L.screen('kakao-result', { title: 'auth.login', render: handleResult });
