@@ -1,0 +1,26 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# iOS
+ios/App/Pods/
+ios/App/Podfile.lock.bak
+ios/DerivedData/
+*.xcarchive
+*.ipa
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+
+# Firebase config (대표가 직접 넣음)
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
