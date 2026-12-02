@@ -506,7 +506,10 @@
     const hint = key => '<small class="muted">' + t(key) + '</small>';
     root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header><h1>' + t(title) + '</h1>' +
       (joining && qr ? '<p class="muted" data-inviter hidden></p>' : '') +
-      (!loggingIn && !qr ? '<p role="alert">' + t('scan') + '</p></section>' :
+      (!loggingIn && !qr ? '<p role="alert">' + t('scan') + '</p>' +
+        (joining ? (L.canScan?.() ? '<button type="button" class="btn btn-hot" data-scan-qr>' + L.esc(L.t('core.scan')) + '</button>' : '') +
+          '<a class="btn" data-self-signup href="#/signup" hidden>' + signupText('직원 QR 없이 가입하기', 'Sign up without a staff QR', 'スタッフQRなしで登録', '无需员工二维码注册') + '</a>' +
+          '<a class="shell-link" href="#/login">' + t('login') + '</a>' : '') + '</section>' :
         '<form class="shell-form">' +
         (joining ? input('nick', 'text', 'nickname', hint('nickHint')) : '') +
         input('phone', 'tel', loggingIn ? 'username' : 'tel', joining ? hint('phoneHint') : '') +
@@ -517,7 +520,16 @@
         (loggingIn ? '<div class="l26-kakao-login" data-kakao-login-options></div><a class="btn" data-self-signup href="#/signup" hidden>' + signupText('셀프 가입', 'Sign up', 'セルフ登録', '自助注册') + '</a><p class="muted">' + t('resetHelp') + '</p><a class="shell-link" href="#/staff-login">' + t('staffLogin') + '</a>' : '<a class="shell-link" href="#/login">' + t('login') + '</a>') +
         '</section>');
     const form = root.querySelector('form');
-    if (!form) return;
+    if (!form) {
+      // 직원 QR 없이 #/join 으로 온 경우: (앱) QR 스캔 · 셀프 가입이 열려 있으면 가입 버튼
+      const scan = root.querySelector('[data-scan-qr]');
+      if (scan) scan.onclick = () => L.scanQr();
+      if (joining) L.api('l26_signup_status').then(result => {
+        const link = root.querySelector('[data-self-signup]');
+        if (link?.isConnected) link.hidden = result.enabled !== true || !!L.me;
+      });
+      return;
+    }
     if (loggingIn) L.kakaoLogin?.(root.querySelector('[data-kakao-login-options]'), params);
     if (loggingIn) L.api('l26_signup_status').then(result => {
       const link = root.querySelector('[data-self-signup]');
@@ -606,6 +618,7 @@
       panel.querySelector('[role=status]').textContent = unavailable;
       return;
     }
+    if (status.sms === false) return quickSignup(panel, status, params, heading, unavailable, login);
     panel.innerHTML = '<h1>' + heading + '</h1><p class="muted">' +
       label('휴대폰 인증 후 임시 계정으로 시작해요. 만 19세 이상 이용 가능하며, 경호팀이 신분증을 확인하고 입장을 인증하면 기능이 열려요.',
         'Verify your phone to create a limited account. You must be 19 or older. A door guard checks your ID and verifies entry to unlock features.', '携帯電話を認証して仮アカウントを作成します。満19歳以上が対象です。入口で警備担当者が身分証と入場を確認すると機能が開放されます。', '验证手机后可创建临时账号。仅限年满19岁的用户，入口安保核验证件并完成入场验证后即可解锁功能。') +
@@ -733,6 +746,84 @@
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);
       L.go('l26_access');
+    };
+  }
+
+  // 문자 인증 없이 가입 (서버 l26_signup_status 가 sms:false 를 줄 때, 대표 결정 2026-12-03)
+  // 전화번호 + 닉네임 + 비밀번호 + 생년월일(만 19세) + 약관 → 잠긴 계정으로 시작, 매장에서 직원 QR로 인증하면 열림.
+  async function quickSignup(panel, status, params, heading, unavailable, login) {
+    const label = signupText;
+    panel.innerHTML = '<h1>' + heading + '</h1><p class="muted">' +
+      label('전화번호로 가입하면 바로 둘러볼 수 있어요. 만 19세 이상 이용 가능하며, 매장에서 직원 QR로 인증하면 글쓰기·HYPE 등 모든 기능이 열려요.',
+        'Sign up with your phone number to start browsing. You must be 19 or older. Verify with a staff QR at the club to unlock posting, HYPE and more.',
+        '電話番号で登録するとすぐに閲覧できます。満19歳以上が対象です。店内でスタッフのQR認証を受けると投稿やHYPEなどすべての機能が使えます。',
+        '用手机号注册即可浏览。仅限年满19岁的用户。在店内通过工作人员二维码验证后，可使用发帖、HYPE 等全部功能。') +
+      '</p><form class="shell-form">' + input('phone', 'tel', 'tel') + input('nick', 'text', 'nickname') + input('pw', 'password', 'new-password') +
+      '<label class="shell-field">' + label('생년월일', 'Date of birth', '生年月日', '出生日期') +
+      '<input type="date" name="birth_date" min="1900-01-01" required></label>' + consent(true) +
+      (status.captcha_site_key ? '<div class="l26-signup-captcha" data-captcha></div>' : '') +
+      '<button type="submit" class="btn btn-hot">' + label('가입하기', 'Sign up', '登録する', '注册') + '</button>' +
+      '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;
+    const form = panel.querySelector('form');
+    const submit = form.querySelector('[type=submit]');
+    const alert = form.querySelector('[role=alert]');
+    const recovery = form.querySelector('[data-recovery]');
+    const messages = {
+      signup_unavailable: unavailable,
+      captcha: label('보안 확인을 다시 완료해 주세요.', 'Complete the security check again.'),
+      age: label('올바른 생년월일을 입력해 주세요. 만 19세 이상만 가입할 수 있어요.', 'Check your date of birth. You must be 19 or older.'),
+      invite_invalid: label('직원 초대 링크가 유효하지 않아요. 새 링크를 요청하거나 로그인 화면에서 가입해 주세요.', 'The staff invitation is invalid. Ask for a new link or start from the login screen.')
+    };
+    function showError(result) {
+      alert.textContent = messages[result.error] || errorText(result);
+      alert.hidden = false;
+      recovery.hidden = result.error !== 'phone_taken';
+    }
+    wireConsent(form);
+    let turnstile, widget, captcha = '';
+    if (status.captcha_site_key) {
+      try {
+        turnstile = await loadTurnstile();
+        if (!panel.isConnected) return;
+        widget = turnstile.render(form.querySelector('[data-captcha]'), {
+          sitekey: status.captcha_site_key, action: 'l26_signup', size: 'flexible',
+          callback: token => { captcha = token; },
+          'expired-callback': () => { captcha = ''; },
+          'error-callback': () => { captcha = ''; showError({ error: 'captcha' }); }
+        });
+        const observer = new MutationObserver(() => {
+          if (panel.isConnected) return;
+          observer.disconnect();
+          turnstile.remove(widget);
+        });
+        observer.observe(panel.parentElement, { childList: true });
+      } catch {
+        showError({ error: 'captcha' });
+      }
+    }
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const body = { lang: L.lang, terms_version: status.terms_version, consent_version: status.promo_version };
+      if (params.i !== undefined) body.invite = params.i;
+      for (const field of ['phone', 'nick', 'pw', 'birth_date']) body[field] = data.get(field);
+      for (const field of ['age19', 'terms', 'privacy', 'ads', 'night']) body[field] = data.has(field);
+      if (!body.age19 || !body.terms || !body.privacy) return showError({ error: 'agree' });
+      if (status.captcha_site_key) {
+        if (!captcha) return showError({ error: 'captcha' });
+        body.captcha = captcha;
+      }
+      submit.disabled = true;
+      alert.hidden = recovery.hidden = true;
+      const result = await L.api('l26_signup_complete', body);
+      if (!panel.isConnected) return;
+      submit.disabled = false;
+      if (widget !== undefined) { captcha = ''; turnstile.reset(widget); }
+      if (!result.token || !result.me) return showError(result);
+      L.setToken(result.token);
+      L.me = result.me;
+      if (result.me.lang) L.setLang(result.me.lang);
+      L.go(result.me.access?.locked ? 'l26_access' : home());
     };
   }
 

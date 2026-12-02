@@ -12,7 +12,10 @@
   var legacyRoutes = {
     l26_home: 'tonight', l26_live: 'tonight', l26_lounge: 'feed', l26_my: 'me', l26_play: 'play'
   };
-  var lockedScreens = new Set(['l26_access', 'login', 'kakao-result', 'kakao-recover', 'reset', 'terms', 'privacy', 'djs', 'dj', 'cup']);
+  // 잠긴 계정(직원 QR·입구 인증 전)도 둘러보기는 된다: 오늘 밤·LIVE·피드·DJ·프로필 (대표 결정 2026-12-03)
+  var lockedScreens = new Set(['l26_access', 'login', 'kakao-result', 'kakao-recover', 'reset', 'terms', 'privacy', 'djs', 'dj', 'cup',
+    'tonight', 'l26_home', 'l26_live', 'feed', 'user', 'p']);
+  var lastGesture = 0, lockedHintAt = 0;
   var followerScreens = ['l26_my', 'l26_lounge', 'dj', 'user', 'followers', 'following'];
   var shellTabs = { tonight: 'l26_live', l26_lounge: 'feed', rooms: 'feed', me: 'l26_my' };
   // 오픈채팅이 켜진 회원에게만 탭 이름이 '오픈채팅'. 지난번 값을 기억해 첫 화면부터 맞는 이름을 그린다.
@@ -199,6 +202,11 @@
               refreshVisible();
             }
           }
+          // 잠긴 계정이 HYPE·글쓰기 등을 누르면 한 줄 안내 (화면이 혼자 부른 요청에는 띄우지 않음)
+          if (j?.error === 'entry_required' && L.me?.access?.locked && Date.now() - lastGesture < 3000 && Date.now() - lockedHintAt > 4000) {
+            lockedHintAt = Date.now();
+            L.toast(L.t('core.lockedHint'));
+          }
           return j && typeof j === 'object' ? j : { error: 'server' };
         }).catch(function () { return { error: 'network' }; })
         .finally(() => { if (timeout !== undefined) clearTimeout(timeout); });
@@ -335,7 +343,69 @@
       if (t === session && result.me) L.me = result.me;
       return L.me;
     },
+    // ── 스토어 앱(Capacitor) 판별·플러그인 (lounge-app CONTRACT). 웹 브라우저에서는 isApp() 이 false 라 아무것도 바뀌지 않는다. ──
+    isApp: function () {
+      try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); }
+      catch (e) { return false; }
+    },
+    appPlatform: function () {
+      if (!L.isApp()) return '';
+      try { var p = window.Capacitor.getPlatform(); return p === 'ios' || p === 'android' ? p : ''; } catch (e) { return ''; }
+    },
+    appPlugin: function (name) {
+      if (!L.isApp()) return null;
+      return (window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+    },
+    // 그루브.site/lounge 주소면 앱 안의 해시(#/…)를 돌려준다. 아니면 ''.
+    loungeHash: function (raw) {
+      var u;
+      try { u = new URL(String(raw || ''), location.href); } catch (e) { return ''; }
+      if (!/^https?:$/.test(u.protocol) || !/^(?:www\.)?xn--2i0bl1s25d\.site$/.test(u.hostname) || !/^\/lounge(?:\/|$)/.test(u.pathname)) return '';
+      var hash = u.hash && u.hash !== '#' && u.hash !== '#/' ? u.hash : '#/' + defaultRoute();
+      return /^#\/[A-Za-z0-9_-]+(?:[/?][^\u0000-\u001f\u007f]*)?$/.test(hash) ? hash : '';
+    },
+    appOpenUrl: function (raw) {
+      var hash = L.loungeHash(raw);
+      if (!hash) return false;
+      if (location.hash === hash) L.route(null, true); else location.hash = hash;
+      return true;
+    },
+    // 공유: 앱이면 Share 플러그인, 아니면 navigator.share (기존 그대로). 닫으면 조용히 끝.
+    canShare: function () { return !!L.appPlugin('Share') || typeof navigator.share === 'function'; },
+    share: function (data) {
+      var plugin = L.appPlugin('Share');
+      if (plugin) return plugin.share({ title: data.title, text: data.text, url: data.url, dialogTitle: data.title }).catch(function (error) {
+        // 앱 공유 창을 닫은 것은 웹의 AbortError 와 똑같이 다룬다
+        if (/cancel/i.test(String(error && (error.message || error.code || error)))) throw new DOMException('Share canceled', 'AbortError');
+        throw error;
+      });
+      return navigator.share(data);
+    },
+    haptic: function () {
+      var plugin = L.appPlugin('Haptics');
+      if (plugin) { try { plugin.impact({ style: 'LIGHT' })?.catch?.(function () {}); } catch (e) {} return; }
+      try { navigator.vibrate?.(8); } catch (e) {}
+    },
+    // 앱: [QR 스캔] → 그루브.site/lounge 주소만 앱 안에서 연다. 다른 QR 은 무시.
+    canScan: function () { return !!L.appPlugin('BarcodeScanner'); },
+    scanQr: async function () {
+      var scanner = L.appPlugin('BarcodeScanner');
+      if (!scanner) return false;
+      try {
+        var perm = await scanner.checkPermissions?.();
+        if (perm && perm.camera !== 'granted' && perm.camera !== 'limited') perm = await scanner.requestPermissions?.();
+        if (perm && perm.camera === 'denied') { L.toast(L.t('core.scanDenied')); return false; }
+        var result = await scanner.scan({ formats: ['QR_CODE'] });
+        var codes = (result && result.barcodes) || [];
+        for (var i = 0; i < codes.length; i++) {
+          if (L.appOpenUrl(codes[i].rawValue || codes[i].displayValue)) { L.closeSheet?.(); return true; }
+        }
+        if (codes.length) L.toast(L.t('core.scanOther'));
+      } catch (e) { /* 사용자가 닫음 */ }
+      return false;
+    },
     canInstall: function () {
+      if (L.isApp()) return false;   // 앱에는 '홈 화면에 추가' 안내가 필요 없다
       return (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
         !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
@@ -373,6 +443,7 @@
       }
       if (name === 'u') name = 'user';
       if (L.me?.access?.locked && !lockedScreens.has(name) && path !== 'me/settings') {
+        if (Date.now() - lastGesture < 3000) L.toast(L.t('core.lockedHint'));
         history.replaceState(history.state, '', '#/l26_access');
         return L.route(null, configReady);
       }
@@ -496,8 +567,10 @@
         : [['tonight', 'nav.tonight'], ['feed', 'nav.feed'], ['play', 'nav.play'], ['rooms', ocNav ? 'nav.openchat' : 'nav.rooms'], ['me', 'nav.me']];
       app.classList.toggle('l26-account-locked', !!L.me?.access?.locked);
       if (L.me?.access?.locked) {
-        items = [['djs', 'l26Access.djs', 6], ['cup', 'nav.l26_play', 2], ['l26_access', 'nav.me', 4]];
+        items = [[shell ? 'l26_home' : 'tonight', 'nav.tonight', 5], ['feed', 'nav.feed', 1], ['djs', 'l26Access.djs', 6],
+          ['cup', 'nav.l26_play', 2], ['l26_access', 'nav.me', 4]];
         if (on === 'dj') on = 'djs';
+        if (on === 'l26_live') on = shell ? 'l26_home' : 'tonight';
         if (on === 'me') on = 'l26_access';
         document.querySelector('.shell-brand').href = '#/l26_access';
       }
@@ -549,6 +622,9 @@
           (e.shiftKey ? last : first)?.focus();
         }
       });
+      ['pointerdown', 'keydown'].forEach(function (type) {
+        document.addEventListener(type, function () { lastGesture = Date.now(); }, true);
+      });
       try { history.scrollRestoration = 'manual'; } catch (e) {}   // 보던 자리는 keepScroll 화면이 직접 되돌린다
       document.getElementById('tabbar').addEventListener('click', function (e) {
         var link = e.target.closest('a');
@@ -558,7 +634,18 @@
         L.retap();
       });
       navigator.serviceWorker?.register('/lounge/sw.js').catch(() => {});
+      var appLink = L.appPlugin('App');
+      if (appLink) {
+        // 유니버설 링크·앱 링크 (그루브.site/lounge/…) → 앱 안의 같은 해시로
+        try { appLink.addListener('appUrlOpen', function (event) { L.appOpenUrl(event && event.url); }); } catch (e) {}
+        try {
+          var launch = await appLink.getLaunchUrl?.();
+          var launchHash = launch && L.loungeHash(launch.url);
+          if (launchHash && launchHash !== location.hash) history.replaceState(history.state, '', launchHash);
+        } catch (e) {}
+      }
       await L.refreshMe();
+      if (L.isApp()) L.appPushSync?.();   // 앱: 알림 권한이 이미 있으면 조용히 토큰 갱신 (alerts.js)
       previewRequested = storedPreviewRequest();
       window.addEventListener('hashchange', L.route);
       document.addEventListener('visibilitychange', () => {
@@ -817,11 +904,19 @@
     ko: { 'core.nav': '아래 메뉴', 'core.close': '닫기', 'core.soon': '준비 중이에요',
       'core.unavailable': '화면을 열 수 없어요. 다시 시도해 주세요.', 'core.offline': '오프라인이에요',
       'core.install': '홈 화면에 추가', 'core.installBody': 'Safari에서 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 고르세요.',
-      'core.alerts': '알림', 'core.dm': '메시지', 'core.unread': '{label}, 읽지 않은 항목 {count}개' },
+      'core.alerts': '알림', 'core.dm': '메시지', 'core.unread': '{label}, 읽지 않은 항목 {count}개',
+      'core.scan': 'QR 스캔', 'core.scanOther': '그루브 라운지 QR이 아니에요.', 'core.scanDenied': '설정에서 카메라 접근을 허용해 주세요.',
+      'core.lockedHint': '매장에서 직원 QR로 인증하면 열려요.' },
     en: { 'core.nav': 'Main navigation', 'core.close': 'Close', 'core.soon': 'Coming soon',
       'core.unavailable': 'Could not open this screen. Please try again.', 'core.offline': 'You’re offline',
       'core.install': 'Add to Home Screen', 'core.installBody': 'In Safari, tap Share, then choose Add to Home Screen.',
-      'core.alerts': 'Notifications', 'core.dm': 'Messages', 'core.unread': '{label}, {count} unread' }
+      'core.alerts': 'Notifications', 'core.dm': 'Messages', 'core.unread': '{label}, {count} unread',
+      'core.scan': 'Scan QR', 'core.scanOther': 'That’s not a GROOVE LOUNGE QR.', 'core.scanDenied': 'Allow camera access in Settings.',
+      'core.lockedHint': 'Verify with a staff QR at the club to unlock this.' },
+    ja: { 'core.scan': 'QRスキャン', 'core.scanOther': 'GROOVE LOUNGEのQRではありません。', 'core.scanDenied': '設定でカメラへのアクセスを許可してください。',
+      'core.lockedHint': '店内でスタッフのQR認証を受けると利用できます。' },
+    zh: { 'core.scan': '扫描二维码', 'core.scanOther': '这不是 GROOVE LOUNGE 的二维码。', 'core.scanDenied': '请在设置中允许访问相机。',
+      'core.lockedHint': '在店内通过工作人员二维码验证后即可使用。' }
   });
   L.i18n({
     ko: { 'l26Access.djs': 'DJ', 'nav.l26_home': 'HOME', 'nav.l26_live': 'LIVE', 'nav.l26_lounge': '라운지', 'nav.l26_my': 'MY', 'nav.l26_play': '놀거리' },

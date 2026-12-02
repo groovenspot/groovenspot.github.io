@@ -92,9 +92,9 @@
     const text = (round.clues || []).map(clue => label(clue.kind) + ': ' + clueText(clue))
       .concat(label('shareText')).join('\n');
     const url = location.origin + '/lounge/#/guess';
-    if (typeof navigator.share === 'function') {
+    if (L.canShare()) {
       try {
-        await navigator.share({ title: label('title'), text, url });
+        await L.share({ title: label('title'), text, url });
         return;
       } catch (error) {
         if (error?.name === 'AbortError') return;

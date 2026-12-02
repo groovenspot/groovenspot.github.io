@@ -104,7 +104,7 @@
     const status = await L.api('l26_kakao_status');
     if (!container.isConnected || L.me) return;
     const recovery = back('kakao-recover', text('recover'));
-    if (!status.login) {
+    if (!status.login || L.isApp?.()) {   // 앱(스토어)에서는 카카오 로그인 버튼을 숨김 — 기존 카카오 회원은 비밀번호 복구로
       container.innerHTML = recovery;
       return;
     }
@@ -132,6 +132,7 @@
   L.kakaoSettings = async function (container) {
     const status = await L.api('l26_kakao_status');
     if (!container.isConnected || !status.ok || L.isPreview() || (!status.linked && !status.enroll)) return;
+    if (!status.linked && L.isApp?.()) return;   // 앱에서는 카카오 연결(로그인 창)을 열지 않음. 연결 해제는 그대로
     const action = status.linked ? 'unlink' : 'link';
     container.className = 'shell-card';
     container.innerHTML = '<h2>' + text(status.linked ? 'linked' : 'link') + '</h2>' +

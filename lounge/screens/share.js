@@ -459,8 +459,8 @@
         link.textContent = t('download');
         output.replaceChildren(canvas, link);
       }));
-      if (typeof navigator.share === 'function') action('external', () => checked(current =>
-        navigator.share({ title: authorOf(current) + ' · GROOVE LOUNGE', url: href })));
+      if (L.canShare()) action('external', () => checked(current =>
+        L.share({ title: authorOf(current) + ' · GROOVE LOUNGE', url: href })));
       action('copy', () => checked(() => copyLink(href)));
     } else if (profile?.private !== true) {
       const lookup = () => L.api('user', { nick });
@@ -481,8 +481,8 @@
         }
         await work(hrefOf(current.nick || nick), current.nick || nick);
       }
-      if (typeof navigator.share === 'function') action('external', () => checkedProfile((href, name) =>
-        navigator.share({ title: name + ' · GROOVE LOUNGE', url: href })));
+      if (L.canShare()) action('external', () => checkedProfile((href, name) =>
+        L.share({ title: name + ' · GROOVE LOUNGE', url: href })));
       action('copy', () => checkedProfile(href => copyLink(href)));
       action('image', () => checkedProfile((href, name) => {
         if (!Object.hasOwn(canvas.dataset, 'ready')) throw new Error('qr');

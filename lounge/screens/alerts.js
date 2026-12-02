@@ -10,7 +10,7 @@
       hours: '서비스 알림은 오전 7시부터 낮 12시까지 쉬어요.',
       serviceNight: '쉬는 시간(오전 7시~낮 12시)에도 받기', promo: '광고 알림 설정', ad: '광고',
       install: '아이폰·아이패드(16.4 이상)는 Safari에서 공유 → 홈 화면에 추가를 누르세요. 홈 화면에서 라운지를 열고 폰 알림을 켜 주세요.',
-      unsupported: '이 브라우저는 폰 알림을 지원하지 않아요.', denied: '브라우저 설정에서 알림을 허용해 주세요.',
+      unsupported: '이 브라우저는 폰 알림을 지원하지 않아요.', denied: '브라우저 설정에서 알림을 허용해 주세요.', deniedApp: '폰 설정 → GROOVE LOUNGE → 알림에서 허용해 주세요.',
       failed: '알림을 불러오거나 저장하지 못했어요. 다시 시도해 주세요.', retry: '다시 시도',
       lostPage: '분실물 확인', dj: '팔로우한 DJ', lost: '분실물', keep: '킵 만료', dm: '메시지',
       rooms: '오픈 대화방', social: '팔로우와 활동', md: '매장·예약 안내', rewards: '보상',
@@ -25,7 +25,7 @@
       hours: 'Service notifications are quiet from 7 am to noon.',
       serviceNight: 'Also receive during quiet hours (7 am–noon)', promo: 'Promotional notification settings', ad: 'Ad',
       install: 'On iPhone or iPad, use version 16.4 or later. In Safari, tap Share → Add to Home Screen. Open Lounge from your Home Screen and turn on push.',
-      unsupported: 'This browser does not support push notifications.', denied: 'Allow notifications in your browser settings.',
+      unsupported: 'This browser does not support push notifications.', denied: 'Allow notifications in your browser settings.', deniedApp: 'Allow notifications in Settings → GROOVE LOUNGE → Notifications.',
       failed: 'Could not load or save notifications. Please try again.', retry: 'Try again',
       lostPage: 'Check lost and found', dj: 'DJs you follow', lost: 'Lost and found', keep: 'Keep expiry', dm: 'Messages',
       rooms: 'Open Chat', social: 'Follows and activity', md: 'Club and reservation updates', rewards: 'Rewards',
@@ -130,6 +130,111 @@
     if (L.me?.id === member && version === badgeVersion) paintAlertBadge(result.unread);
   });
 
+  // ── 앱(Capacitor) 네이티브 푸시 — CONTRACT: push_native / push_native_off, 알림을 누르면 data.url 화면으로 ──
+  // 이 기기의 상태: { owner, token, on } (on=false 는 사용자가 끈 것 → 조용한 갱신도 안 함)
+  const NATIVE_KEY = 'gl_push_native';
+  const nativeState = () => { try { return JSON.parse(localStorage.getItem(NATIVE_KEY)) || {}; } catch { return {}; } };
+  const saveNative = value => { try { localStorage.setItem(NATIVE_KEY, JSON.stringify(value)); } catch {} };
+  let nativeWaiter = null, nativeWanted = null;
+  const nativePush = () => L.appPlugin('PushNotifications');
+  if (nativePush()) {
+    const push = nativePush();
+    push.addListener('registration', async token => {
+      const value = token && token.value;
+      const owner = nativeWanted;
+      nativeWanted = null;
+      const waiter = nativeWaiter;
+      nativeWaiter = null;
+      if (!value || !owner || L.me?.id !== owner) { waiter?.reject(new Error('push-native')); return; }
+      const result = await L.api('push_native', { platform: L.appPlatform(), token: value });
+      if (result.ok && L.me?.id === owner) {
+        saveNative({ owner, token: value, on: true });
+        waiter?.resolve(value);
+      } else waiter?.reject(new Error(result.error || 'push-native'));
+    });
+    push.addListener('registrationError', () => {
+      nativeWanted = null;
+      nativeWaiter?.reject(new Error('push-native'));
+      nativeWaiter = null;
+    });
+    push.addListener('pushNotificationActionPerformed', event => {
+      const url = event?.notification?.data?.url;
+      location.hash = safeTarget(typeof url === 'string' ? url : '#/alerts');
+    });
+    push.addListener('pushNotificationReceived', async () => {
+      if (!L.me) return;
+      const member = L.me.id;
+      const version = ++badgeVersion;
+      const result = await L.api('notices');
+      if (L.me?.id === member && version === badgeVersion) paintAlertBadge(result.unread);
+    });
+  }
+
+  function registerNative(owner) {
+    const push = nativePush();
+    nativeWaiter?.reject(new Error('push-native'));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { if (nativeWaiter?.timer === timer) { nativeWaiter = null; nativeWanted = null; reject(new Error('push-native')); } }, 15000);
+      nativeWaiter = { timer, resolve: v => { clearTimeout(timer); resolve(v); }, reject: e => { clearTimeout(timer); reject(e); } };
+      nativeWanted = owner;
+      push.register().catch(error => { nativeWaiter?.reject(error); nativeWaiter = null; nativeWanted = null; });
+    });
+  }
+
+  // 앱 시작·로그인 때: 권한이 이미 있고 이 회원이 끄지 않았으면 조용히 register → 토큰 갱신
+  L.appPushSync = async () => {
+    const push = nativePush();
+    const owner = L.me?.id;
+    if (!push || !owner || L.me.access?.locked) return;
+    const state = nativeState();
+    if (state.owner !== owner || state.on !== true) return;   // 이 기기에서 이 회원이 직접 켠 경우만
+    try {
+      const permission = await push.checkPermissions();
+      if (permission.receive === 'granted' && L.me?.id === owner) await registerNative(owner);
+    } catch {}
+  };
+
+  async function nativePushSettings(panel) {
+    const push = nativePush();
+    const owner = L.me.id;
+    const hint = panel.querySelector('[data-push-hint]');
+    const button = panel.querySelector('[data-push]');
+    let permission = 'prompt';
+    try { permission = (await push.checkPermissions()).receive; } catch {}
+    const state = nativeState();
+    let enabled = permission === 'granted' && state.owner === owner && state.on === true && !!state.token;
+    function paint() {
+      button.hidden = false;
+      button.textContent = t(enabled ? 'disable' : 'enable');
+      button.disabled = !enabled && permission === 'denied';
+      hint.textContent = button.disabled ? t('deniedApp') : '';
+    }
+    paint();
+    button.onclick = async () => {
+      if (L.me?.id !== owner) return;
+      button.disabled = true;
+      hint.textContent = '';
+      try {
+        if (enabled) {
+          const current = nativeState();
+          if (current.token) await action('push_native_off', { token: current.token });
+          saveNative({ owner, token: '', on: false });
+          enabled = false;
+        } else {
+          if (permission !== 'granted') permission = (await push.requestPermissions()).receive;
+          if (permission === 'granted') {
+            await registerNative(owner);
+            enabled = true;
+          }
+        }
+        paint();
+      } catch {
+        paint();
+        if (!button.disabled) hint.textContent = t('failed');
+      }
+    };
+  }
+
   function pushSupported() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   }
@@ -166,6 +271,16 @@
 
   L.logoutPush = async () => {
     const owner = L.me?.id;
+    if (owner && nativePush()) {
+      // 앱: 이 기기 토큰을 서버에서 끊고, 다음 회원이 직접 켤 때까지 조용한 갱신을 멈춘다
+      const state = nativeState();
+      try {
+        if (state.token && state.owner === owner) await L.api('push_native_off', { token: state.token });
+      } finally {
+        try { localStorage.removeItem(NATIVE_KEY); } catch {}
+      }
+      return;
+    }
     if (!owner || !pushSupported()) return;
     const registration = await navigator.serviceWorker.getRegistration('/lounge/');
     if (!registration?.active || L.me?.id !== owner) return;
@@ -182,6 +297,7 @@
     const owner = L.me.id;
     const hint = panel.querySelector('[data-push-hint]');
     const button = panel.querySelector('[data-push]');
+    if (nativePush()) return nativePushSettings(panel);
     if (L.canInstall()) {
       hint.textContent = t('install');
       return;

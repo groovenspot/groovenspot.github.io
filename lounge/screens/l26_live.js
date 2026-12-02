@@ -431,7 +431,7 @@
         const showN = !!data.counts;   // 하입 합계는 대표만 (2026-11-29) — 다른 사람은 서버가 counts: null
         const total = showN ? (data.counts[floor] || 0) + pending[floor] : 0;
         const can = status === 'ready';
-        const msg = note[floor] || (status === 'sign_in' ? t('hypeSignIn') : status === 'entry_required' ? t('hypeEntry') :
+        const msg = note[floor] || (status === 'sign_in' ? t('hypeSignIn') : status === 'entry_required' ? (L.me?.access?.locked ? L.t('core.lockedHint') : t('hypeEntry')) :
           status === 'staff' ? t('hypeStaff') : '');
         const key = [status, showN, total, msg].join('|');
         if (box.dataset.key === key) continue;
@@ -475,7 +475,7 @@
       if (data?.hype_status !== 'ready') return;
       pending[floor]++;
       note[floor] = '';
-      try { navigator.vibrate?.(8); } catch (e) {}
+      L.haptic?.();
       burst(button);
       paint();
       clearTimeout(flushTimer);

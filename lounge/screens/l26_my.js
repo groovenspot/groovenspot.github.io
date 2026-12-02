@@ -46,7 +46,7 @@
     following: ['팔로잉', 'Following', 'フォロー中', '关注'],
     legacyRewards: ['기존 보상', 'Rewards', '既存の特典', '奖励'],
     djs: ['DJ 팔로우', 'Follow DJs', 'DJをフォロー', '关注 DJ'],
-    settings: ['알림 설정', 'Notification settings', '通知設定', '通知设置'],
+    settings: ['설정 · 탈퇴', 'Settings · Delete account', '設定・退会', '设置・注销'],
     priority: ['입장 우선', 'Priority entry', '優先入場', '优先入场'],
     upgrade: ['자리 업그레이드', 'Seat upgrade', '座席アップグレード', '座位升级'],
     merch: ['굿즈', 'Merchandise', 'グッズ', '周边'],
@@ -264,9 +264,12 @@
       '<section class="shell-card"><p class="muted">' +
       (member.access.signup_method === 'kakao'
         ? label('카카오로 가입 · 입구에서 신분증 확인', 'Joined with Kakao · ID check at the door', 'Kakaoで登録済み · 入口で身分証確認', '已通过 Kakao 注册 · 入口查验证件')
-        : label('휴대폰 인증 완료 · 성인 여부는 입구에서 확인', 'Phone verified · Age confirmation at the door', '携帯電話認証済み · 年齢は入口で確認します', '手机已验证 · 年龄由入口安保核验')) + '</p><p>' +
-      label('경호팀에 실제 신분증과 입장 QR을 보여 주세요. 인증 후 글쓰기, 메시지, 포인트와 혜택을 이용할 수 있어요.',
-        'Show your ID and Entry QR to a door guard. After verification you can post, message, earn points, and use benefits.', '入口の警備担当者に身分証と入場QRを提示してください。認証後は投稿、メッセージ、ポイント、特典を利用できます。', '请向入口安保出示实体证件和入场二维码。验证后可发帖、发消息、获取积分和使用权益。') +
+        : member.access.phone_verified === false
+          ? label('가입 완료 · 성인 여부는 매장에서 확인', 'Signed up · Age confirmation at the club', '登録済み · 年齢は店内で確認します', '已注册 · 年龄在店内核验')
+          : label('휴대폰 인증 완료 · 성인 여부는 입구에서 확인', 'Phone verified · Age confirmation at the door', '携帯電話認証済み · 年齢は入口で確認します', '手机已验证 · 年龄由入口安保核验')) + '</p><p><strong>' +
+      L.esc(L.t('core.lockedHint')) + '</strong></p><p>' +
+      label('직원이나 경호팀에 실제 신분증과 입장 QR을 보여 주세요. 인증 후 글쓰기, HYPE, 메시지, 포인트와 혜택을 이용할 수 있어요. 인증 전에도 오늘 밤·피드·DJ·프로필은 둘러볼 수 있어요.',
+        'Show your ID and Entry QR to staff or a door guard. After verification you can post, send HYPE, message, earn points, and use benefits. Until then you can still browse Tonight, the feed, DJs and profiles.', 'スタッフまたは入口の警備担当者に身分証と入場QRを提示してください。認証後は投稿、HYPE、メッセージ、ポイント、特典を利用できます。認証前でも今夜・フィード・DJ・プロフィールは閲覧できます。', '请向工作人员或入口安保出示实体证件和入场二维码。验证后可发帖、HYPE、发消息、获取积分和使用权益。验证前也可浏览今晚、动态、DJ 和个人主页。') +
       '</p><div class="l26-access-actions">' +
       (L.open('l26_entry') ? button('entry', 'data-my-qr', true) :
         '<span class="muted">' + label('입장 QR을 지금 발급할 수 없어요.', 'Entry QR is currently unavailable.', '現在、入場QRを発行できません。', '目前无法生成入场二维码。') + '</span>') +

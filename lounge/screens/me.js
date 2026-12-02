@@ -29,7 +29,7 @@
     blocks: ['차단 목록', 'Blocked accounts'],
     rewards: ['생일·초대 코드', 'Birthday and invite code'],
     signout: ['로그아웃', 'Log out'],
-    withdraw: ['탈퇴', 'Delete account'],
+    withdraw: ['탈퇴', 'Delete account', '退会（アカウント削除）', '注销账号'],
     withdrawHelp: ['탈퇴하면 계정과 프로필이 삭제돼요. 비밀번호를 입력해 주세요.', 'Your account and profile will be deleted. Enter your password to continue.'],
     deleted: ['탈퇴했어요.', 'Your account was deleted.'],
     dashboard: ['내 포인트 {points}P · 방문 스탬프 {stamps}/10', 'My points {points}P · Visit stamps {stamps}/10'],

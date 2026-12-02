@@ -41,6 +41,7 @@
     missingDjs: ['현재 공개된 DJ 정보가 없어요.', 'No current DJ information is published.', '現在公開中のDJ情報はありません。', '暂未公布当前 DJ 信息。'],
     qrHelp: ['입장 확인을 위해 직원에게 이 QR을 보여 주세요.', 'Show this QR to staff for entry verification.', '入場認証のため、このQRをスタッフに提示してください。', '请向员工出示此二维码进行入场验证。'],
     checkinHelp: ['매장 직원에게 체크인 QR을 요청한 뒤 카메라로 스캔해 주세요.', 'Ask a staff member for the check-in QR and scan it with your camera.', 'スタッフにチェックインQRを頼み、カメラで読み取ってください。', '请向员工索取签到二维码，再用相机扫描。'],
+    checkinHelpApp: ['매장 직원에게 체크인 QR을 요청한 뒤 아래 QR 스캔 버튼으로 찍어 주세요.', 'Ask a staff member for the check-in QR, then tap Scan QR below.', 'スタッフにチェックインQRを頼み、下のQRスキャンで読み取ってください。', '请向员工索取签到二维码，再点下方的扫描二维码。'],
     expired: ['QR이 만료됐어요. 닫은 뒤 다시 열어 주세요.', 'This QR expired. Close and reopen it for a new one.', 'QRの有効期限が切れました。閉じてから開き直してください。', '二维码已过期，请关闭后重新打开。'],
     failed: ['다시 시도해 주세요.', 'Please try again.', 'もう一度お試しください。', '请重试。']
   };
@@ -493,7 +494,12 @@
     try {
       if (action !== 'going') {
         if (action === 'entry_qr') await showEntry(state);
-        else L.sheet('<h2>' + t('checkin') + '</h2><p>' + t('checkinHelp') + '</p>', { close: true });
+        else if (L.canScan?.()) {
+          // 앱: '카메라로 스캔' 대신 [QR 스캔] 버튼 → 그루브.site/lounge QR 만 앱 안에서 연다
+          const panel = L.sheet('<h2>' + t('checkin') + '</h2><p>' + t('checkinHelpApp') + '</p><button type="button" class="btn btn-hot" data-scan-qr>' +
+            L.esc(L.t('core.scan')) + '</button>', { close: true });
+          panel.querySelector('[data-scan-qr]').onclick = () => L.scanQr();
+        } else L.sheet('<h2>' + t('checkin') + '</h2><p>' + t('checkinHelp') + '</p>', { close: true });
         return;
       }
       const result = await L.api('going');

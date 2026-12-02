@@ -227,7 +227,7 @@
     const panel = sheet('<h2 class="sr-only">' + w('qr') + '</h2><div class="pf-qr"><div class="pf-qr-card" data-qr-card>' +
       '<canvas data-profile-qr role="img" aria-label="' + w('qr') + '" width="8" height="8"></canvas><strong>@' + esc(user.nick) +
       '</strong><small>GROOVE LOUNGE</small></div><p class="muted">' + w('qrHelp') + '</p><div class="pf-qr-actions">' +
-      (navigator.share || (L.open('share') && shareUI?.open) ? '<button type="button" class="pf-btn is-hot" data-qr-share><span class="pf-btn-in">' + w('shareIt') + '</span></button>' : '') +
+      (L.canShare() || (L.open('share') && shareUI?.open) ? '<button type="button" class="pf-btn is-hot" data-qr-share><span class="pf-btn-in">' + w('shareIt') + '</span></button>' : '') +
       '<button type="button" class="pf-btn" data-qr-copy><span class="pf-btn-in">' + w('copy') + '</span></button>' +
       '<button type="button" class="pf-btn" data-qr-save><span class="pf-btn-in">' + w('saveImage') + '</span></button></div></div>');
     panel.classList.add('pf-sheet');
@@ -235,7 +235,7 @@
     panel.querySelector('[data-qr-copy]').onclick = () => copyLink(href);
     const share = panel.querySelector('[data-qr-share]');
     if (share) share.onclick = async () => {
-      if (navigator.share) { try { await navigator.share({ title: user.nick + ' · GROOVE LOUNGE', url: href }); } catch (_) { /* 닫음 */ } return; }
+      if (L.canShare()) { try { await L.share({ title: user.nick + ' · GROOVE LOUNGE', url: href }); } catch (_) { /* 닫음 */ } return; }
       shareUI.open({ profile: { nick: user.nick, private: Boolean(user.private) } });
     };
     panel.querySelector('[data-qr-save]').onclick = () => {
