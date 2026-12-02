@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["3R87772AM7.com.groovenspot.lounge"],
+        "components": [
+          { "/": "/lounge", "comment": "GROOVE LOUNGE home" },
+          { "/": "/lounge/*", "comment": "GROOVE LOUNGE screens" }
+        ]
+      }
+    ]
+  }
+}

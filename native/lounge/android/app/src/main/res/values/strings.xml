@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GROOVE LOUNGE</string>
+    <string name="title_activity_main">GROOVE LOUNGE</string>
+    <string name="package_name">com.groovenspot.lounge</string>
+    <string name="custom_url_scheme">com.groovenspot.lounge</string>
+</resources>

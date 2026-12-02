@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>GROOVE LOUNGE</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 28px env(safe-area-inset-bottom);box-sizing:border-box;text-align:center}
+  h1{font-size:26px;letter-spacing:.32em;font-weight:800;margin:0 0 28px;padding-left:.32em}
+  p{margin:0 0 6px;color:#bbb;font-size:15px;line-height:1.5}
+  p.en{color:#777;font-size:13px}
+  button{margin-top:32px;background:#fff;color:#000;border:0;border-radius:999px;padding:14px 36px;font-size:16px;font-weight:700;letter-spacing:.04em}
+  button:active{opacity:.7}
+  button[disabled]{opacity:.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>GROOVE LOUNGE</h1>
+  <p>인터넷에 연결할 수 없어요.<br>연결을 확인한 뒤 다시 시도해 주세요.</p>
+  <p class="en">Can't connect. Check your connection and try again.</p>
+  <button id="retry" type="button">다시 시도 · Retry</button>
+</main>
+<script>
+(function () {
+  var HOME = 'https://xn--2i0bl1s25d.site/lounge/';
+  var btn = document.getElementById('retry');
+  function go() {
+    btn.disabled = true;
+    // Probe first so a still-offline tap doesn't flash a blank error.
+    fetch(HOME, { method: 'HEAD', cache: 'no-store', mode: 'no-cors' })
+      .then(function () { location.replace(HOME); })
+      .catch(function () { btn.disabled = false; });
+  }
+  btn.addEventListener('click', go);
+  window.addEventListener('online', go);
+  try {
+    var SS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen;
+    if (SS) SS.hide();
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

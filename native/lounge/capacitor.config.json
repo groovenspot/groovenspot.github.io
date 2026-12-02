@@ -1,0 +1,49 @@
+{
+  "appId": "com.groovenspot.lounge",
+  "appName": "GROOVE LOUNGE",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "appendUserAgent": " GrooveLoungeApp/1.0",
+  "server": {
+    "url": "https://xn--2i0bl1s25d.site/lounge/",
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "xn--2i0bl1s25d.site",
+      "*.xn--2i0bl1s25d.site",
+      "groovenspot.github.io",
+      "youtube.com",
+      "*.youtube.com",
+      "youtu.be",
+      "*.youtube-nocookie.com",
+      "*.ytimg.com",
+      "*.googlevideo.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#000000"
+  },
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#000000",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
+}

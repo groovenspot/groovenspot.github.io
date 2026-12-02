@@ -1,0 +1,4 @@
+/* English */
+"NSCameraUsageDescription" = "GROOVE LOUNGE uses the camera to scan in-club QR codes and take photos for your profile and posts.";
+"NSPhotoLibraryUsageDescription" = "GROOVE LOUNGE accesses your photo library so you can choose photos for your profile and posts.";
+"NSPhotoLibraryAddUsageDescription" = "GROOVE LOUNGE saves photos and cards from the lounge to your photo library.";
