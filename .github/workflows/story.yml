@@ -3,7 +3,7 @@ name: Live story editor
 # 실시간 스토리 자동 편집 (2026-12-01, 상주 러너로 변경 2026-12-03)
 # 스태프앱 🎬 실시간에 올라온 영상을 스태프 API 에서 받아 @groovenspot 스토리 형식(1080×1920, 8초)으로 편집해 돌려준다.
 # 게시(인스타)는 스태프 API 가 한다. 이 워크플로는 편집만. 시크릿 없음 — GitHub OIDC 토큰으로 스태프 API 인증.
-#  - 상주 러너: 영업 시간(UTC 9~22시 = KST 18:00~07:59) 동안 10초마다 새 영상을 확인 → 업로드 즉시 편집 (story/run.py STORY_POLL=1)
+#  - 상주 러너: 영업 시간(KST 21:30~06:00 = UTC 12:30~21:00, 대표 결정 2026-12-03) 동안 10초마다 새 영상을 확인 → 업로드 즉시 편집 (story/run.py STORY_POLL=1)
 #  - 한 번 최대 5시간 40분 → 영업 시간이면 스스로 다시 실행(GITHUB_TOKEN workflow_dispatch, 입력 prev = 앞 실행)
 #  - 켜는 곳: 예약(아래 cron, GitHub 가 가끔 건너뛰어서 10분마다 여러 번) · 이 파일·story/ 를 main 에 올릴 때 · 수동 실행 · 스태프 API(GH_STORY_TOKEN 있을 때)
 #  - 이미 도는 러너가 있으면 새 실행은 바로 끝 (러너는 하나만)
@@ -15,7 +15,8 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: "3,13,23,33,43,53 9-22 * * *"
+    - cron: "33,43,53 12 * * *"
+    - cron: "3,13,23,33,43,53 13-20 * * *"
   push:
     branches: [main]
     paths:
@@ -38,8 +39,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PREV: ${{ inputs.prev }}
         run: |
-          h=$(date -u +%H); h=$((10#$h))
-          if [ "$h" -lt 9 ] || [ "$h" -gt 22 ]; then
+          m=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+          if [ "$m" -lt 750 ] || [ "$m" -ge 1260 ]; then   # UTC 12:30~21:00 = KST 21:30~06:00
             if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "영업 시간 아님 — 끝"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
           others=$(gh api "repos/${{ github.repository }}/actions/workflows/story.yml/runs?status=in_progress&per_page=30" \

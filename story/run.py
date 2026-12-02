@@ -3,7 +3,7 @@
 # 약속(스태프 API 작업창과): 작업 받기 POST /story/next → 원본 GET /story/src/<id> → 편집(story.py)
 #   → 결과 POST /story/done/<id>?dj=&start=&len= (mp4 바이트) / 실패 POST /story/fail/<id> {why}
 # 인증: GitHub OIDC 토큰(audience=groove-staff-api)을 매 요청마다 새로 받아 Authorization: Bearer 로 보낸다. 시크릿 없음.
-# 상주 모드(2026-12-03, STORY_POLL=1 — story.yml): 영업 시간(UTC 9~22시 = KST 18:00~07:59) 동안 10초마다 /story/next 를 불러
+# 상주 모드(2026-12-03, STORY_POLL=1 — story.yml): 영업 시간(KST 21:30~06:00 = UTC 12:30~21:00) 동안 10초마다 /story/next 를 불러
 #   업로드 즉시(최대 10초) 편집한다. 토큰 없이 자동 실행되게 하려고(예약 cron 은 GitHub 가 자주 건너뜀). 한 번 최대 5시간 40분 →
 #   영업 시간이면 GITHUB_TOKEN 으로 story.yml 을 다시 실행(이어 달리기). 영업 시간이 끝나면 끝.
 # 단발 모드(STORY_POLL 없음): 한 번 실행 최대 8분 — 작업이 없으면 바로 끝.
@@ -20,14 +20,16 @@ EDIT_TIMEOUT = 240
 POLL = os.environ.get('STORY_POLL') == '1'
 POLL_SEC = float(os.environ.get('STORY_POLL_SEC', 10))
 POLL_MAX = float(os.environ.get('STORY_POLL_MAX', 5 * 3600 + 40 * 60))   # 잡 한도 6시간 안에서
-HOURS = [int(x) for x in os.environ.get('STORY_HOURS_UTC', '9-22').split('-')]   # 포함 범위
+# 영업 시간 = KST 21:30 ~ 06:00 (대표 결정 2026-12-03) = UTC 12:30 ~ 21:00. 'HH:MM-HH:MM'(UTC, 시작 포함·끝 미포함)
+WIN = [tuple(int(y) for y in x.split(':')) for x in os.environ.get('STORY_WINDOW_UTC', '12:30-21:00').split('-')]
 T0 = time.time()
 _TOK = {'v': '', 'at': 0}
 
 
 def in_window():
-    h = time.gmtime().tm_hour
-    return HOURS[0] <= h <= HOURS[1]
+    t = time.gmtime(); m = t.tm_hour * 60 + t.tm_min
+    a, b = WIN[0][0] * 60 + WIN[0][1], WIN[1][0] * 60 + WIN[1][1]
+    return a <= m < b if a <= b else (m >= a or m < b)
 FLOOR_NAME = {'2F': '2F Groove', '3F': '3F Spot'}
 HOUSE = {'GROOVE DJ', 'SPOT DJ'}
 
@@ -203,7 +205,7 @@ def poll_main():
         log('영업 시간 밖 — 단발 모드'); return main()
     djs = json.load(open(os.path.join(HERE, 'djs.json'), encoding='utf-8'))
     n = fails = errs = idle = 0
-    log(f'상주 러너 시작 — {POLL_SEC:.0f}초마다 확인, 최대 {POLL_MAX / 3600:.1f}시간, 영업 시간 UTC {HOURS[0]}~{HOURS[1]}시')
+    log(f'상주 러너 시작 — {POLL_SEC:.0f}초마다 확인, 최대 {POLL_MAX / 3600:.1f}시간, 영업 시간 UTC {os.environ.get("STORY_WINDOW_UTC", "12:30-21:00")} (KST 21:30~06:00)')
     while True:
         el = time.time() - T0
         if el > POLL_MAX - 11 * 60:   # 꺼낸 작업은 10분 안에 끝내야 하므로 끝나기 11분 전부터 새 작업 안 받음
