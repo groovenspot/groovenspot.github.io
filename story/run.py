@@ -3,7 +3,10 @@
 # 약속(스태프 API 작업창과): 작업 받기 POST /story/next → 원본 GET /story/src/<id> → 편집(story.py)
 #   → 결과 POST /story/done/<id>?dj=&start=&len= (mp4 바이트) / 실패 POST /story/fail/<id> {why}
 # 인증: GitHub OIDC 토큰(audience=groove-staff-api)을 매 요청마다 새로 받아 Authorization: Bearer 로 보낸다. 시크릿 없음.
-# 한 번 실행 최대 8분 — 작업이 없으면 바로 끝. 새 작업은 시작 후 6분 안에만 꺼낸다(꺼낸 작업은 10분 안에 끝내야 함).
+# 상주 모드(2026-12-03, STORY_POLL=1 — story.yml): 영업 시간(UTC 9~22시 = KST 18:00~07:59) 동안 10초마다 /story/next 를 불러
+#   업로드 즉시(최대 10초) 편집한다. 토큰 없이 자동 실행되게 하려고(예약 cron 은 GitHub 가 자주 건너뜀). 한 번 최대 5시간 40분 →
+#   영업 시간이면 GITHUB_TOKEN 으로 story.yml 을 다시 실행(이어 달리기). 영업 시간이 끝나면 끝.
+# 단발 모드(STORY_POLL 없음): 한 번 실행 최대 8분 — 작업이 없으면 바로 끝.
 # 로컬 시험: STORY_API=http://127.0.0.1:8787 STORY_TOKEN=test python3 story/run.py
 import json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
 
@@ -14,7 +17,17 @@ AUD = 'groove-staff-api'
 MAX_RUN = float(os.environ.get('STORY_MAX_RUN', 8 * 60))
 NEW_JOB_UNTIL = float(os.environ.get('STORY_NEW_JOB_UNTIL', 6 * 60))
 EDIT_TIMEOUT = 240
+POLL = os.environ.get('STORY_POLL') == '1'
+POLL_SEC = float(os.environ.get('STORY_POLL_SEC', 10))
+POLL_MAX = float(os.environ.get('STORY_POLL_MAX', 5 * 3600 + 40 * 60))   # 잡 한도 6시간 안에서
+HOURS = [int(x) for x in os.environ.get('STORY_HOURS_UTC', '9-22').split('-')]   # 포함 범위
 T0 = time.time()
+_TOK = {'v': '', 'at': 0}
+
+
+def in_window():
+    h = time.gmtime().tm_hour
+    return HOURS[0] <= h <= HOURS[1]
 FLOOR_NAME = {'2F': '2F Groove', '3F': '3F Spot'}
 HOUSE = {'GROOVE DJ', 'SPOT DJ'}
 
@@ -30,10 +43,13 @@ def token():
     url, rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'), os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
     if not url or not rt:
         raise SystemExit('OIDC 환경변수가 없음 — 워크플로에 permissions: id-token: write 필요')
+    if _TOK['v'] and time.time() - _TOK['at'] < 240:   # OIDC 토큰은 5분 넘게 유효 — 상주 모드에서 10초마다 새로 받지 않게 4분 재사용
+        return _TOK['v']
     sep = '&' if '?' in url else '?'
     req = urllib.request.Request(url + sep + 'audience=' + urllib.parse.quote(AUD), headers={'Authorization': 'Bearer ' + rt})
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)['value']
+        _TOK['v'], _TOK['at'] = json.load(r)['value'], time.time()
+        return _TOK['v']
 
 
 def call(method, path, body=None, ctype=None, timeout=60, raw=False):
@@ -172,5 +188,56 @@ def main():
     return 0
 
 
+def chain():
+    """상주 러너 이어 달리기: 같은 워크플로를 다시 실행 (GITHUB_TOKEN 의 workflow_dispatch 는 새 실행을 만든다)."""
+    rid = os.environ.get('GITHUB_RUN_ID', '')
+    try:
+        r = subprocess.run(['gh', 'workflow', 'run', 'story.yml', '--ref', 'main', '-f', 'prev=' + rid], capture_output=True, text=True, timeout=60)
+        log('이어 달리기 요청', 'OK' if r.returncode == 0 else 'FAIL ' + (r.stderr or r.stdout)[-200:])
+    except Exception as e:
+        log('이어 달리기 요청 실패', e)
+
+
+def poll_main():
+    if not in_window():
+        log('영업 시간 밖 — 단발 모드'); return main()
+    djs = json.load(open(os.path.join(HERE, 'djs.json'), encoding='utf-8'))
+    n = fails = errs = idle = 0
+    log(f'상주 러너 시작 — {POLL_SEC:.0f}초마다 확인, 최대 {POLL_MAX / 3600:.1f}시간, 영업 시간 UTC {HOURS[0]}~{HOURS[1]}시')
+    while True:
+        el = time.time() - T0
+        if el > POLL_MAX - 11 * 60:   # 꺼낸 작업은 10분 안에 끝내야 하므로 끝나기 11분 전부터 새 작업 안 받음
+            log(f'시간 한도 (처리 {n}개, 실패 {fails}개)')
+            if in_window(): chain()
+            return 0
+        if not in_window():
+            log(f'영업 시간 끝 (처리 {n}개, 실패 {fails}개)'); return 0
+        try:
+            res = call('POST', '/story/next', {})
+            errs = 0
+        except Exception as e:
+            errs += 1
+            log('작업 받기 실패', getattr(e, 'code', ''), str(e)[:150])
+            if errs >= 30:   # 5분 넘게 계속 실패 → 이 실행은 끝내고 다음 실행에 맡김
+                log('계속 실패 — 끝')
+                if in_window(): chain()
+                return 1
+            time.sleep(min(60, POLL_SEC * errs)); continue
+        job = res.get('job') if res.get('ok') else None
+        if not job:
+            idle += 1
+            if idle % 180 == 0: log(f'대기 중… (처리 {n}개)')   # 30분에 한 줄
+            time.sleep(POLL_SEC); continue
+        n += 1
+        try:
+            do_job(job, load_timetable(), djs)   # 타임테이블은 작업마다 최신으로
+        except Exception as e:
+            fails += 1
+            why = f'{type(e).__name__}: {e}'[:500]
+            log('실패', job.get('id'), why)
+            try: call('POST', f"/story/fail/{job['id']}", {'why': why})
+            except Exception as e2: log('fail 보고도 실패', e2)
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(poll_main() if POLL else main())
