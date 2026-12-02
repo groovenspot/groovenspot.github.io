@@ -31,6 +31,7 @@
     signout: ['로그아웃', 'Log out'],
     withdraw: ['탈퇴', 'Delete account', '退会（アカウント削除）', '注销账号'],
     withdrawHelp: ['탈퇴하면 계정과 프로필이 삭제돼요. 비밀번호를 입력해 주세요.', 'Your account and profile will be deleted. Enter your password to continue.'],
+    withdrawHelpSocial: ['탈퇴하면 계정과 프로필이 삭제돼요. 소셜 로그인으로 가입한 계정이라 비밀번호 없이 아래 버튼으로 탈퇴할 수 있어요.', 'Your account and profile will be deleted. You signed up with a social login, so no password is needed — just confirm below.', '退会するとアカウントとプロフィールが削除されます。ソーシャルログインで登録したため、パスワードなしで下のボタンから退会できます。', '注销后账号和资料将被删除。您通过社交登录注册，无需密码，点击下方按钮即可注销。'],
     deleted: ['탈퇴했어요.', 'Your account was deleted.'],
     dashboard: ['내 포인트 {points}P · 방문 스탬프 {stamps}/10', 'My points {points}P · Visit stamps {stamps}/10'],
     deletionPending: ['탈퇴했어요. 남은 정보는 순차적으로 삭제하고 있어요.', 'Your account was deleted. We’re finishing the removal of your data.']
@@ -316,7 +317,7 @@
       finally { previewToggle.disabled = false; }
     };
     root.querySelector('[data-withdraw]').onclick = () => {
-      const panel = L.sheet('<h2>' + t('withdraw') + '</h2><p>' + t('withdrawHelp') + '</p>' +
+      const panel = L.sheet('<h2>' + t('withdraw') + '</h2><p>' + t(me.pw_set === false ? 'withdrawHelpSocial' : 'withdrawHelp') + '</p>' +
         '<form class="shell-form">' + (me.pw_set === false ? '' : '<label class="shell-field">' + a('pw') +
         '<input name="pw" type="password" autocomplete="current-password" required></label>') +
         '<div class="shell-actions">' + submit('withdraw') + '<button type="button" class="btn">' +
