@@ -152,7 +152,9 @@
       return;   // 손님이 취소
     }
     const token = response?.response?.identityToken;
-    const result = await L.api('l26_apple_login', { identity_token: token, nonce: issued.nonce, lang: L.lang, next });
+    const code = response?.response?.authorizationCode;   // 탈퇴 때 애플 연결 철회용(서버가 refresh_token 으로 바꿔 암호화 보관)
+    const result = await L.api('l26_apple_login', { identity_token: token, nonce: issued.nonce, lang: L.lang, next,
+      ...(typeof code === 'string' && code && { authorization_code: code }) });
     if (result.token && result.me) return signedIn(result);
     if (result.signup) {
       pendingOnce = result;

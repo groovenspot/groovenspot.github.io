@@ -8803,7 +8803,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       missing: '대상을 찾을 수 없어요. / This item could not be found.',
       entry_closed: '영업 시간에만 입장을 인증할 수 있어요. / Entry verification is available during business hours.',
       signup_unavailable: '셀프 가입이 준비되면 초대 링크를 만들 수 있어요. / Invite links are available when self-signup opens.',
-      id_check_required: '경호팀이 실제 신분증으로 본인과 만 19세 이상 여부를 확인한 뒤 스캔해 주세요. / A door guard must check the guest’s ID and age before scanning.',
+      id_check_required: '실제 신분증으로 본인과 만 19세 이상 여부를 확인하고 위 체크를 켠 뒤 스캔해 주세요. / Check the guest’s ID and age, tick the box above, then scan.',
       entry_qr: 'QR을 쓸 수 없어요. 손님에게 새 QR을 받아 주세요. / Ask the guest for a new QR.',
       entry_duplicate: '이번 영업일에 이미 입장을 인증했어요. / Entry is already verified for this business day.',
       qr_closed: '영업 시간에만 가입할 수 있어요. / Sign-up opens during club hours.',
@@ -8841,7 +8841,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     const s = state.s, admin = s.admin, ops = s.team === '운영팀', guard = s.team === '경호팀' || state.data?.guard;
     const md = ['클로버', '아룬', '고트'].includes(s.team);
     return { dj: admin || s.team === 'DJ팀', crowd: admin || ops, line: admin || guard,
-      checkin: admin || ops || guard, manage: admin || ops, tiers: admin || s.role === '팀장', vote: admin || s.role === '팀장', sales: admin || ops || md, md };
+      checkin: true, manage: admin || ops, tiers: admin || s.role === '팀장', vote: admin || s.role === '팀장', sales: admin || ops || md, md };
   }
   function loungeButton(label, attrs = '', hot = false) {
     return '<button class="btn' + (hot ? ' btn-hot' : '') + '" ' + attrs + '>' + label + '</button>';
@@ -9100,7 +9100,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     const session = state.s?.token;
     if (!session || entryConfig?.l26_open_signup !== true) return;
     const root = loungeSheet('손님 가입 링크 / Guest invite link', '<p class="note">' +
-      '링크는 24시간 뒤 만료돼요. 손님이 새로 가입하면 초대 직원으로 기록돼요. / The link expires in 24 hours and credits you as the inviter for new sign-ups.</p>' +
+      '링크는 5분 뒤 만료돼요. 손님이 새로 가입하면 초대 직원으로 기록돼요. / The link expires in 5 minutes and credits you as the inviter for new sign-ups.</p>' +
       loungeButton('링크 만들기 / Create link', 'type="button" data-invite-create', true) +
       '<label hidden>초대 링크 / Invite link <input data-invite-url readonly></label>' +
       loungeButton('링크 복사 / Copy link', 'type="button" data-invite-copy hidden'));
@@ -9143,7 +9143,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!session || !loungeRoles().checkin || entryConfig?.l26_entry !== true) return;
     const root = loungeSheet('입장 QR 스캔 / Scan entry QR',
       '<div class="lounge-body"><video playsinline muted hidden aria-label="카메라 / Camera" style="width:100%;max-height:50dvh"></video>' +
-      (loungeRoles().guard ? '<label><input type="checkbox" data-entry-id-check> 실제 신분증으로 본인과 만 19세 이상임을 확인했어요. / I checked the guest’s ID and confirmed they are 19 or older.</label>' : '') +
+      (loungeRoles().checkin ? '<label><input type="checkbox" data-entry-id-check> 실제 신분증으로 본인과 만 19세 이상임을 확인했어요. / I checked the guest’s ID and confirmed they are 19 or older.</label>' : '') +
       loungeButton('카메라 켜기 / Start camera', 'type="button" data-entry-camera', true) +
       '<label>QR 사진 / QR photo <input type="file" accept="image/*" capture="environment" data-entry-photo></label>' +
       loungeButton('같은 요청 다시 보내기 / Retry scan', 'type="button" data-entry-retry hidden') + '</div>');
