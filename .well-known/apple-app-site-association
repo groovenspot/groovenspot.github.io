@@ -4,6 +4,7 @@
       {
         "appIDs": ["3R87772AM7.com.groovenspot.lounge"],
         "components": [
+          { "/": "/lounge/*", "#": "/kakao-result*", "exclude": true, "comment": "소셜 로그인 복귀는 시작한 브라우저에서 마무리" },
           { "/": "/lounge", "comment": "GROOVE LOUNGE home" },
           { "/": "/lounge/*", "comment": "GROOVE LOUNGE screens" }
         ]

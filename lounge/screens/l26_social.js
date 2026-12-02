@@ -60,7 +60,7 @@
     L.setToken(result.token);
     L.me = result.me;
     if (result.me.lang) L.setLang(result.me.lang);
-    L.go(result.me.access?.locked ? 'l26_access' : result.next || 'me');
+    L.go(result.me.access?.locked ? 'l26_access' : result.next || 'me', { replace: true });
   }
 
   function bind(form, handler) {
@@ -158,7 +158,7 @@
     if (result.token && result.me) return signedIn(result);
     if (result.signup) {
       pendingOnce = result;
-      return L.go('kakao-result');
+      return L.go('kakao-result', { replace: true });
     }
     showError(message, result);
   }

@@ -400,6 +400,9 @@
   }
 
   const home = () => L.open('l26_shell') ? 'l26_home' : 'me';
+  // 로그인·가입 화면의 '← 둘러보기' (앱에는 주소창·뒤로 버튼이 없어서 화면 안에 출구를 둔다)
+  const browseBack = () => '<a class="shell-link l26-auth-back" href="#/tonight">← ' +
+    L.esc(signupText('둘러보기', 'Browse', '閲覧に戻る', '返回浏览')) + '</a>';
   const goHome = () => L.go(home());
 
   function activation(root) {
@@ -532,8 +535,11 @@
     const loggingIn = action === 'login';
     const title = joining ? 'join' : loggingIn ? 'login' : 'reset';
     const qr = params.q || params.r || '';
+    // 이미 로그인된 상태(뒤로가기로 돌아온 경우 등): 폼을 다시 보여 주지 않고 내 화면으로
+    // (잠긴 계정의 QR 잠금 풀기는 위에서 먼저 처리 — 이미 풀린 계정이 같은 QR을 다시 열어도 새 가입 폼을 보이지 않음)
+    if (L.me) return L.go(L.me.access?.locked ? 'l26_access' : home(), { replace: true });
     const hint = key => '<small class="muted">' + t(key) + '</small>';
-    root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header><h1>' + t(title) + '</h1>' +
+    root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header>' + browseBack() + '<h1>' + t(title) + '</h1>' +
       (joining && qr ? '<p class="muted" data-inviter hidden></p>' : '') +
       (!loggingIn && !qr ? '<p role="alert">' + t('scan') + '</p>' +
         (joining ? (L.canScan?.() ? '<button type="button" class="btn btn-hot" data-scan-qr>' + L.esc(L.t('core.scan')) + '</button>' : '') +
@@ -607,10 +613,10 @@
       L.setToken(result.token);
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);
-      if (result.me.access?.locked) return L.go('l26_access');
-      if (joining && L.open('l26_shell')) return activation(root);
+      if (result.me.access?.locked) return L.go('l26_access', { replace: true });
+      if (joining && L.open('l26_shell')) { history.replaceState(history.state, '', '#/' + home()); return activation(root); }
       const next = loggingIn && /^#\/(?!login(?:[/?]|$))/.test(params.next || '') ? params.next : home();
-      L.go(next);
+      L.go(next, { replace: true });
       if (joining) window.addEventListener('hashchange', () => L.showInstall(true), { once: true });
     };
   }
@@ -778,7 +784,7 @@
       L.setToken(result.token);
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);
-      L.go('l26_access');
+      L.go('l26_access', { replace: true });
     };
   }
 
@@ -786,7 +792,7 @@
   // 전화번호 + 닉네임 + 비밀번호 + 생년월일(만 19세) + 약관 → 잠긴 계정으로 시작, 매장에서 직원 QR로 인증하면 열림.
   async function quickSignup(panel, status, params, heading, unavailable, login) {
     const label = signupText;
-    panel.innerHTML = '<h1>' + heading + '</h1><p class="muted">' +
+    panel.innerHTML = browseBack() + '<h1>' + heading + '</h1><p class="muted">' +
       label('전화번호로 가입하면 바로 둘러볼 수 있어요. 만 19세 이상 이용 가능하며, 매장에서 직원 QR로 인증하면 글쓰기·HYPE 등 모든 기능이 열려요.',
         'Sign up with your phone number to start browsing. You must be 19 or older. Verify with a staff QR at the club to unlock posting, HYPE and more.',
         '電話番号で登録するとすぐに閲覧できます。満19歳以上が対象です。店内でスタッフのQR認証を受けると投稿やHYPEなどすべての機能が使えます。',
@@ -863,7 +869,7 @@
       L.setToken(result.token);
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);
-      L.go(result.me.access?.locked ? 'l26_access' : home());
+      L.go(result.me.access?.locked ? 'l26_access' : home(), { replace: true });
     };
   }
 
@@ -905,9 +911,10 @@
     L.me = result.me;
     if (result.me.lang) L.setLang(result.me.lang);
     await L.refreshConfig?.();
-    L.go(/^#\/(?!login|staff-login)/.test(params.next || '') ? params.next : home());
+    L.go(/^#\/(?!login|staff-login)/.test(params.next || '') ? params.next : home(), { replace: true });
   }
   function staffScreen(root, params) {
+    if (L.me) return L.go(home(), { replace: true });
     root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header><h1>' + t('staffLogin') + '</h1>' +
       '<p class="muted">' + t('staffHelp') + '</p><form class="shell-form">' +
       '<label class="shell-field">' + t('staffId') + '<input name="id" type="text" autocomplete="username" required maxlength="20"></label>' +

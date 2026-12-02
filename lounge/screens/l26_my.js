@@ -304,10 +304,11 @@
     if (L.open('l26_follow_counts')) L.api('l26_official_status').then(data => {
       if (live() && data.ok) displayOfficial(data.following);
     });
-    root.querySelector('[data-logout]').onclick = () => {
+    root.querySelector('[data-logout]').onclick = async () => {
+      try { if (L.logoutPush) await L.logoutPush(); } catch (e) {}   // 공용 폰: 이 기기 푸시 끊기(me.js exit 와 같게)
       L.setToken('');
       L.me = null;
-      L.go('login');
+      L.go('login', { replace: true });
     };
     refresh.onclick = async () => {
       refresh.disabled = true;

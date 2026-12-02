@@ -292,7 +292,8 @@
     open: function (feature) { return Object.hasOwn(features, feature) && features[feature] === true; },
     screen: function (name, def) { screens[name] = def; },
     hasScreen: function (name) { return Boolean(screens[name]); },
-    go: function (path) { location.hash = '#/' + String(path).replace(/^#?\/?/, ''); },
+    // opt.replace: 기록을 쌓지 않고 바꿈(로그인·가입 성공 뒤 뒤로가기로 폼·결과 화면에 돌아가지 않게)
+    go: function (path, opt) { var h = '#/' + String(path).replace(/^#?\/?/, ''); if (opt && opt.replace) location.replace(h); else location.hash = h; },
     toast: function (m) { var t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(L._tt); L._tt = setTimeout(function () { t.hidden = true; }, 2600); },
     // L.sheet(html, { close: true(오른쪽 위 ✕) , bare: true(손잡이·끌어 닫기 없음 — 전체 화면 뷰어용), cls: '클래스' })
     sheet: function (html, opt) {

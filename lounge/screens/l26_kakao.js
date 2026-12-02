@@ -98,7 +98,7 @@
     L.setToken(result.token);
     L.me = result.me;
     if (result.me.lang) L.setLang(result.me.lang);
-    L.go(result.me.access?.locked ? 'l26_access' : result.next || 'me');
+    L.go(result.me.access?.locked ? 'l26_access' : result.next || 'me', { replace: true });
   }
 
   L.kakaoLogin = async function (container, params) {
@@ -166,6 +166,8 @@
     // 2026-12-03 소셜 공통: 애플 가입표(메모리) · 네이버 결과(?provider=naver)도 이 화면에서 처리 (screens/l26_social.js)
     const social = L.takeSocialPending?.();
     if (social) return L.socialOutcome(root, social);
+    // 뒤로가기로 다시 온 결과 화면(영수증 이미 사용): 로그인돼 있으면 오류 대신 내 화면으로
+    if (!receipt && L.me) return L.go(L.me.access?.locked ? 'l26_access' : 'me', { replace: true });
     if (providerOnce === 'naver' && L.naverResult) {
       providerOnce = '';
       return L.naverResult(root, receipt);
@@ -180,7 +182,7 @@
     const result = await L.api('l26_kakao_finish', { receipt, browser });
     if (!root.isConnected) return;
     if (result.token && result.me) return signedIn(result);
-    if (result.linked) return L.go('me/settings');
+    if (result.linked) return L.go('me/settings', { replace: true });
     if (!result.signup) return errorScreen(root, result);
     // 처음 가입: 공통 가입 화면(전화번호·생년월일·약관) — 카카오는 회원번호만 받는다
     L.socialSignupForm(root, result);
