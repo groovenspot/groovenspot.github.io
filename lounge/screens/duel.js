@@ -25,14 +25,14 @@
     e_duel_code: ['코드를 다시 확인해 주세요', 'Check the code'], e_duel_full: ['방이 꽉 찼어요', 'The room is full'],
     e_duel_started: ['이미 시작한 방이에요', 'Already started'], e_duel_gone: ['끝난 방이에요', 'This room has ended'],
     e_duel_staff: ['직원이 1명 이상 있어야 시작돼요', 'A staff member must be in the room'], e_duel_alone: ['2명 이상 있어야 해요', 'Needs at least 2 players'],
-    e_pen_bad: ['욕설·연락처·링크는 넣을 수 없어요', 'No profanity, contacts or links'], e_pen_long: ['20자까지 적을 수 있어요', 'Max 20 characters'],
+    e_pen_bad: ['음주 관련 벌칙은 쓸 수 없어요 (욕설·연락처·링크도 안 돼요)', 'Drinking penalties aren’t allowed (no profanity, contacts or links either)', '飲酒に関する罰ゲームは書けません（暴言・連絡先・リンクも不可）', '不能填写与饮酒有关的惩罚（也不能有脏话、联系方式或链接）'], e_pen_long: ['20자까지 적을 수 있어요', 'Max 20 characters'],
     soloWait: ['{n}{u}! 다른 사람 기다리는 중', '{n}{u}! Waiting for others'], soloSame: ['모두 같은 조건으로 동시에 해요', 'Everyone plays the same round at once'],
     stackHelp: ['탭해서 동전을 떨어뜨리세요', 'Tap to drop the coin'], vinylHelp: ['탭해서 핀을 꽂으세요 · 다른 핀에 닿으면 끝', 'Tap to throw a pin — don’t hit another'],
     pump: ['누르고 있으면 펌프!', 'Hold to pump!'], balHelp: ['떼는 순간의 크기가 점수 · 터지면 0점', 'Release to bank — pop and you get 0'],
     balRound: ['{n}/3판', 'Round {n}/3'], pop: ['펑! 이번 판 0점', 'Pop! 0 this round'], bank: ['{n}점 확보!', '{n} banked!'],
     e_pen_max: ['벌칙은 2개까지예요', 'Up to 2 penalties'], e_pen_empty: ['벌칙을 적어 주세요', 'Write a penalty']
   };
-  L.i18n({ ko: Object.fromEntries(Object.entries(W).map(([k, v]) => ['duel.' + k, v[0]])), en: Object.fromEntries(Object.entries(W).map(([k, v]) => ['duel.' + k, v[1]])) });
+  L.i18n(Object.fromEntries(['ko', 'en', 'ja', 'zh'].map((lang, i) => [lang, Object.fromEntries(Object.entries(W).filter(([, v]) => v[i]).map(([k, v]) => ['duel.' + k, v[i]]))])));
   const t = (k, v) => L.esc(L.t('duel.' + k, v));
   const GAME = {
     stack: { name: '동전 쌓기', max: 8, col: '#ffd23d', solo: true, unit: '층', ko: '탭해서 동전 쌓기 · 가장 높이 쌓으면 승리', en: 'Tap to stack coins — highest tower wins' },

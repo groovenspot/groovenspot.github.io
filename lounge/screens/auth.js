@@ -498,8 +498,37 @@
     };
   }
 
+  // 잠긴 회원(셀프·소셜 가입 후 인증 전)이 직원 가입 QR(#/join?q=) 이나 직원 가입 링크(#/signup?i=)를 열면
+  // 새 가입 폼 대신 이 계정의 잠금을 푼다 (서버 l26_access_unlock {q} | {invite}).
+  async function unlockScreen(root, body) {
+    const label = signupText;
+    const heading = label('계정 인증', 'Account verification', 'アカウント認証', '账号验证');
+    root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header><h1>' + heading +
+      '</h1><p role="status">' + label('직원 QR을 확인하고 있어요…', 'Checking the staff QR…', 'スタッフQRを確認しています…', '正在确认员工二维码…') + '</p></section>';
+    const result = await L.api('l26_access_unlock', body);
+    if (!root.isConnected) return;
+    const panel = root.firstElementChild;
+    if (result.ok) {
+      if (result.access) L.me = { ...L.me, access: result.access };
+      panel.innerHTML = '<header class="shell-brand">GROOVE</header><h1>' + heading + '</h1><p>' +
+        label('인증됐어요. 이제 글쓰기·HYPE·메시지 등 모든 기능을 쓸 수 있어요.', 'Verified. You can now post, send HYPE, message and use every feature.',
+          '認証されました。投稿・HYPE・メッセージなどすべての機能が使えます。', '验证成功。现在可以发帖、HYPE、发消息并使用全部功能。') +
+        '</p><a class="btn btn-hot" href="#/' + home() + '">' + label('라운지 열기', 'Open the Lounge', 'ラウンジを開く', '打开 Lounge') + '</a>';
+      L.paintNav?.(home());
+      return;
+    }
+    if (result.error === 'auth') return L.needLogin();
+    const reason = result.error === 'qr' || result.error === 'code' || result.error === 'invite_invalid'
+      ? label('QR이 만료됐거나 올바르지 않아요. 직원에게 새 QR을 요청해 주세요.', 'This QR is expired or invalid. Ask staff for a new one.',
+        'QRの期限切れか無効です。スタッフに新しいQRを頼んでください。', '二维码已过期或无效。请向工作人员索取新的二维码。')
+      : errorText(result);
+    panel.innerHTML = '<header class="shell-brand">GROOVE</header><h1>' + heading + '</h1><p role="alert">' + L.esc(reason) +
+      '</p><a class="btn" href="#/l26_access">' + L.esc(L.t('nav.me')) + '</a>';
+  }
+
   function formScreen(action, params, root) {
     const joining = action === 'join';
+    if (joining && L.me?.access?.locked && (params.q || params.r)) return unlockScreen(root, { q: params.q || params.r });
     const loggingIn = action === 'login';
     const title = joining ? 'join' : loggingIn ? 'login' : 'reset';
     const qr = params.q || params.r || '';
@@ -602,6 +631,7 @@
     const unavailable = label('지금은 셀프 가입을 이용할 수 없어요. 매장에서 직원 가입 QR을 요청해 주세요.',
       'Sign-up is unavailable. Ask staff for a guest sign-up QR at the club.', 'セルフ登録は現在ご利用いただけません。店内でスタッフに登録用QRをお尋ねください。', '自助注册暂未开放。请在店内向工作人员索取注册二维码。');
     const login = '<a class="shell-link" href="#/login">' + t('login') + '</a>';
+    if (L.me?.access?.locked && params.i) return unlockScreen(root, { invite: params.i });
     if (L.me) {
       const next = L.me.access?.locked ? 'l26_access' : home();
       root.innerHTML = '<section class="shell-auth l26-signup"><h1>' + t('join') + '</h1><p>' +

@@ -130,13 +130,13 @@
     if (L.me?.id === member && version === badgeVersion) paintAlertBadge(result.unread);
   });
 
-  // ── 앱(Capacitor) 네이티브 푸시 — CONTRACT: push_native / push_native_off, 알림을 누르면 data.url 화면으로 ──
+  // ── 앱(Capacitor) 네이티브 푸시 — CONTRACT: push_native {platform, push_token} / push_native_off {push_token} (token 은 세션 칸), 알림을 누르면 data.url 화면으로 ──
   // 이 기기의 상태: { owner, token, on } (on=false 는 사용자가 끈 것 → 조용한 갱신도 안 함)
   const NATIVE_KEY = 'gl_push_native';
   const nativeState = () => { try { return JSON.parse(localStorage.getItem(NATIVE_KEY)) || {}; } catch { return {}; } };
   const saveNative = value => { try { localStorage.setItem(NATIVE_KEY, JSON.stringify(value)); } catch {} };
   let nativeWaiter = null, nativeWanted = null;
-  const nativePush = () => L.appPlugin('PushNotifications');
+  const nativePush = () => L.appPlugin?.('PushNotifications') || null;   // core 없이 이 파일만 읽는 시험 하네스에서도 동작
   if (nativePush()) {
     const push = nativePush();
     push.addListener('registration', async token => {
@@ -146,7 +146,7 @@
       const waiter = nativeWaiter;
       nativeWaiter = null;
       if (!value || !owner || L.me?.id !== owner) { waiter?.reject(new Error('push-native')); return; }
-      const result = await L.api('push_native', { platform: L.appPlatform(), token: value });
+      const result = await L.api('push_native', { platform: L.appPlatform(), push_token: value });
       if (result.ok && L.me?.id === owner) {
         saveNative({ owner, token: value, on: true });
         waiter?.resolve(value);
@@ -217,7 +217,7 @@
       try {
         if (enabled) {
           const current = nativeState();
-          if (current.token) await action('push_native_off', { token: current.token });
+          if (current.token) await action('push_native_off', { push_token: current.token });
           saveNative({ owner, token: '', on: false });
           enabled = false;
         } else {
@@ -275,7 +275,7 @@
       // 앱: 이 기기 토큰을 서버에서 끊고, 다음 회원이 직접 켤 때까지 조용한 갱신을 멈춘다
       const state = nativeState();
       try {
-        if (state.token && state.owner === owner) await L.api('push_native_off', { token: state.token });
+        if (state.token && state.owner === owner) await L.api('push_native_off', { push_token: state.token });
       } finally {
         try { localStorage.removeItem(NATIVE_KEY); } catch {}
       }

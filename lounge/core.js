@@ -14,7 +14,7 @@
   };
   // 잠긴 계정(직원 QR·입구 인증 전)도 둘러보기는 된다: 오늘 밤·LIVE·피드·DJ·프로필 (대표 결정 2026-12-03)
   var lockedScreens = new Set(['l26_access', 'login', 'kakao-result', 'kakao-recover', 'reset', 'terms', 'privacy', 'djs', 'dj', 'cup',
-    'tonight', 'l26_home', 'l26_live', 'feed', 'user', 'p']);
+    'tonight', 'l26_home', 'l26_live', 'feed', 'user', 'p', 'join', 'signup']);   // join·signup: 직원 QR로 잠금 풀기
   var lastGesture = 0, lockedHintAt = 0;
   var followerScreens = ['l26_my', 'l26_lounge', 'dj', 'user', 'followers', 'following'];
   var shellTabs = { tonight: 'l26_live', l26_lounge: 'feed', rooms: 'feed', me: 'l26_my' };
@@ -203,7 +203,8 @@
             }
           }
           // 잠긴 계정이 HYPE·글쓰기 등을 누르면 한 줄 안내 (화면이 혼자 부른 요청에는 띄우지 않음)
-          if (j?.error === 'entry_required' && L.me?.access?.locked && Date.now() - lastGesture < 3000 && Date.now() - lockedHintAt > 4000) {
+          // story_seen 같은 '본 기록'은 잠긴 동안 조용히 무시한다
+          if (j?.error === 'entry_required' && a !== 'story_seen' && L.me?.access?.locked && Date.now() - lastGesture < 3000 && Date.now() - lockedHintAt > 4000) {
             lockedHintAt = Date.now();
             L.toast(L.t('core.lockedHint'));
           }

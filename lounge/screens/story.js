@@ -221,7 +221,7 @@
       photo.setAttribute('src', url); bg.setAttribute('src', url);
       photo.alt = now.text || L.t('story.of', { nick: group.user?.nick || now.author?.nick || '' });
       if (photo.complete && photo.naturalWidth) done();
-      if (story && !now.seen && !now.mine) { now.seen = true; L.api('story_seen', { id: now.id }); }
+      if (story && !now.seen && !now.mine) { now.seen = true; L.api('story_seen', { id: now.id }).catch(() => {}); }   // 잠긴 계정(entry_required)·네트워크 오류는 조용히 무시
       const ahead = group.items[i + 1] || groups[g + 1]?.items?.[0];
       if (ahead) new Image().src = src(ahead.photo);
       if (!groups[g + 1]?.items && groups[g + 1]?.load && i === group.items.length - 1) {     // 다음 사람 것을 미리 받아 둔다
