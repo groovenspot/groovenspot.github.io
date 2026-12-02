@@ -537,7 +537,8 @@
       (joining && qr ? '<p class="muted" data-inviter hidden></p>' : '') +
       (!loggingIn && !qr ? '<p role="alert">' + t('scan') + '</p>' +
         (joining ? (L.canScan?.() ? '<button type="button" class="btn btn-hot" data-scan-qr>' + L.esc(L.t('core.scan')) + '</button>' : '') +
-          '<a class="btn" data-self-signup href="#/signup" hidden>' + signupText('직원 QR 없이 가입하기', 'Sign up without a staff QR', 'スタッフQRなしで登録', '无需员工二维码注册') + '</a>' +
+          '<div class="l26-kakao-login" data-kakao-login-options></div>' +   // 소셜로 바로 가입
+          '<a class="btn" data-self-signup href="#/signup" hidden>' + signupText('전화번호로 가입하기', 'Sign up with phone number', '電話番号で登録', '用手机号注册') + '</a>' +
           '<a class="shell-link" href="#/login">' + t('login') + '</a>' : '') + '</section>' :
         '<form class="shell-form">' +
         (joining ? input('nick', 'text', 'nickname', hint('nickHint')) : '') +
@@ -553,6 +554,8 @@
       // 직원 QR 없이 #/join 으로 온 경우: (앱) QR 스캔 · 셀프 가입이 열려 있으면 가입 버튼
       const scan = root.querySelector('[data-scan-qr]');
       if (scan) scan.onclick = () => L.scanQr();
+      const social = root.querySelector('[data-kakao-login-options]');
+      if (social) L.kakaoLogin?.(social, params);
       if (joining) L.api('l26_signup_status').then(result => {
         const link = root.querySelector('[data-self-signup]');
         if (link?.isConnected) link.hidden = result.enabled !== true || !!L.me;
@@ -788,12 +791,19 @@
         'Sign up with your phone number to start browsing. You must be 19 or older. Verify with a staff QR at the club to unlock posting, HYPE and more.',
         '電話番号で登録するとすぐに閲覧できます。満19歳以上が対象です。店内でスタッフのQR認証を受けると投稿やHYPEなどすべての機能が使えます。',
         '用手机号注册即可浏览。仅限年满19岁的用户。在店内通过工作人员二维码验证后，可使用发帖、HYPE 等全部功能。') +
-      '</p><form class="shell-form">' + input('phone', 'tel', 'tel') + input('nick', 'text', 'nickname') + input('pw', 'password', 'new-password') +
+      '</p><div class="l26-kakao-login" data-kakao-login-options></div>' +   // 소셜(카카오·네이버·애플)로 바로 가입
+      '<p class="muted" data-social-or hidden>' + label('또는 전화번호로 가입', 'Or sign up with your phone number', 'または電話番号で登録', '或使用手机号注册') + '</p>' +
+      '<form class="shell-form">' + input('phone', 'tel', 'tel') + input('nick', 'text', 'nickname') + input('pw', 'password', 'new-password') +
       '<label class="shell-field">' + label('생년월일', 'Date of birth', '生年月日', '出生日期') +
       '<input type="date" name="birth_date" min="1900-01-01" required></label>' + consent(true) +
       (status.captcha_site_key ? '<div class="l26-signup-captcha" data-captcha></div>' : '') +
       '<button type="submit" class="btn btn-hot">' + label('가입하기', 'Sign up', '登録する', '注册') + '</button>' +
       '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;
+    const social = panel.querySelector('[data-kakao-login-options]');
+    Promise.resolve(L.kakaoLogin?.(social, params)).then(() => {
+      const or = panel.querySelector('[data-social-or]');
+      if (or?.isConnected) or.hidden = !social.querySelector('button');
+    }).catch(() => {});
     const form = panel.querySelector('form');
     const submit = form.querySelector('[type=submit]');
     const alert = form.querySelector('[role=alert]');
