@@ -3,6 +3,7 @@ import Capacitor
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        KakaoNative.setup()   // 카카오 SDK (네이티브 앱 키가 있을 때만)
         return true
     }
 

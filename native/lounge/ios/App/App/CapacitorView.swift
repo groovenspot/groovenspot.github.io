@@ -6,6 +6,8 @@ final class LoungeBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true
+        // 카카오 네이티브 로그인 플러그인(웹: window.Capacitor.Plugins.KakaoLogin) — KakaoLogin.swift
+        bridge?.registerPluginInstance(KakaoLoginPlugin())
     }
 }
 

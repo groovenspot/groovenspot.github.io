@@ -15,6 +15,7 @@
 		952C1C64302642D6000D0FF6 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952C1C63302642D3000D0FF6 /* AppDelegate.swift */; };
 		9582B68A2FE9ABF30072D4E8 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6892FE9ABF10072D4E8 /* App.swift */; };
 		9582B68C2FE9ACC30072D4E8 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B68B2FE9ACBE0072D4E8 /* CapacitorView.swift */; };
+		9582B6902FF0A0010072D4E8 /* KakaoLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B68F2FF0A0010072D4E8 /* KakaoLogin.swift */; };
 		9582B68E2FE9ACE70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B68D2FE9ACE50072D4E8 /* SceneDelegate.swift */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		6A10C0DE00000000000000B1 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6A10C0DE00000000000000A1 /* InfoPlist.strings */; };
@@ -31,6 +32,7 @@
 		952C1C63302642D3000D0FF6 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9582B6892FE9ABF10072D4E8 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9582B68B2FE9ACBE0072D4E8 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
+		9582B68F2FF0A0010072D4E8 /* KakaoLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KakaoLogin.swift; sourceTree = "<group>"; };
 		9582B68D2FE9ACE50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_App.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.release.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig"; sourceTree = "<group>"; };
@@ -84,6 +86,7 @@
 				952C1C63302642D3000D0FF6 /* AppDelegate.swift */,
 				9582B68D2FE9ACE50072D4E8 /* SceneDelegate.swift */,
 				9582B68B2FE9ACBE0072D4E8 /* CapacitorView.swift */,
+				9582B68F2FF0A0010072D4E8 /* KakaoLogin.swift */,
 				9582B6892FE9ABF10072D4E8 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -231,6 +234,7 @@
 				952C1C64302642D6000D0FF6 /* AppDelegate.swift in Sources */,
 				9582B68A2FE9ABF30072D4E8 /* App.swift in Sources */,
 				9582B68C2FE9ACC30072D4E8 /* CapacitorView.swift in Sources */,
+				9582B6902FF0A0010072D4E8 /* KakaoLogin.swift in Sources */,
 				9582B68E2FE9ACE70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -376,8 +380,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				KAKAO_NATIVE_APP_KEY = "";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.groovenspot.lounge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -398,8 +403,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				KAKAO_NATIVE_APP_KEY = "";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.groovenspot.lounge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

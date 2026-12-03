@@ -194,6 +194,8 @@
 
   let pendingOnce = null;
   L.takeSocialPending = () => { const value = pendingOnce; pendingOnce = null; return value; };
+  // 앱(iOS) 네이티브 카카오 로그인의 처음 가입표도 같은 길로 (screens/l26_kakao.js)
+  L.setSocialPending = value => { pendingOnce = value; };
 
   // 로그인 화면: Apple(위, iOS 앱만) → 카카오(기존) → 네이버
   const kakaoLogin = L.kakaoLogin;

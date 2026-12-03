@@ -22,6 +22,9 @@ end
 target 'App' do
   capacitor_pods
   # Add your Pods here
+  # 카카오 네이티브 로그인(카카오톡 간편로그인) — App/KakaoLogin.swift
+  pod 'KakaoSDKAuth', '~> 2.22'
+  pod 'KakaoSDKUser', '~> 2.22'
 end
 
 post_install do |installer|

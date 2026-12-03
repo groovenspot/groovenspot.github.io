@@ -71,6 +71,42 @@
     return result;
   }
 
+  // ── 앱(iOS) 안: 카카오 SDK 로 카카오톡 간편로그인(없으면 카카오계정) — 웹뷰에는 카카오 로그인 쿠키가 없어서 (2026-12-03) ──
+  // 네이티브 플러그인 KakaoLogin(native/lounge/ios/App/App/KakaoLogin.swift) 이 access token 을 주면 서버(l26_kakao_native)가
+  // 우리 앱 토큰인지 확인하고 웹 콜백과 같은 로그인/가입표를 돌려준다. 플러그인·앱 키가 없으면 지금 방식(폼 → 카카오 화면) 그대로.
+  function nativePlugin() {
+    const cap = window.Capacitor;
+    if (!cap?.isNativePlatform?.() || cap.getPlatform?.() !== 'ios' || !cap.isPluginAvailable?.('KakaoLogin')) return null;
+    return cap.Plugins?.KakaoLogin || null;
+  }
+
+  async function nativeStart(next, container) {
+    const plugin = nativePlugin();
+    const ready = plugin && await plugin.isAvailable().catch(() => null);
+    if (!ready?.available) return null;
+    let login;
+    try {
+      login = await plugin.login();
+    } catch (failure) {
+      // 손님이 취소하면 조용히 멈춘다
+      return failure?.code === 'CANCELLED' ? { ok: true } : { error: 'kakao_error' };
+    }
+    if (typeof login?.accessToken !== 'string' || !login.accessToken) return { error: 'kakao_error' };
+    const result = await L.api('l26_kakao_native', { access_token: login.accessToken, lang: L.lang, next });
+    if (!container.isConnected) return { ok: true };
+    if (result.token && result.me) {
+      signedIn(result);
+      return { ok: true };
+    }
+    if (result.signup && L.setSocialPending) {
+      // 처음 가입: 애플과 같이 결과 화면에서 공통 가입 화면(전화번호·생년월일·약관)으로
+      L.setSocialPending(result);
+      L.go('kakao-result', { replace: true });
+      return { ok: true };
+    }
+    return result.error ? result : { error: 'kakao_error' };
+  }
+
   function showError(node, result) {
     node.innerHTML = error(result);
     node.hidden = false;
@@ -118,7 +154,8 @@
       const message = container.querySelector('[role="alert"]');
       message.hidden = true;
       try {
-        const result = await start('login', { next: (params.next || '').replace(/^#\//, '') }, container);
+        const next = (params.next || '').replace(/^#\//, '');
+        const result = (status.native && await nativeStart(next, container)) || await start('login', { next }, container);
         if (!result.ok && container.isConnected) showError(message, result);
       } catch {
         if (container.isConnected) showError(message, { error: 'kakao_error' });

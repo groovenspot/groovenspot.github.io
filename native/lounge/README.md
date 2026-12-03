@@ -22,6 +22,10 @@ npx cap sync ios                # pod install 포함
 4. Organizer > Distribute App > **App Store Connect** > Upload
 5. App Store Connect에서 빌드 선택 → 심사 정보(데모 계정·영어 노트) → 심사 제출(수동 출시)
 
+카카오 네이티브 로그인(iOS, 2026-12-03): 앱 안 '카카오 로그인'이 카카오톡 간편로그인(없으면 카카오계정)으로 — `ios/App/App/KakaoLogin.swift`(웹에서 `Plugins.KakaoLogin`), Pod `KakaoSDKAuth`·`KakaoSDKUser`.
+- **TODO 네이티브 앱 키**: `project.pbxproj` 빌드 설정 `KAKAO_NATIVE_APP_KEY`(Debug·Release 둘 다)에 카카오 개발자 콘솔 [앱 키 > 네이티브 앱 키] 입력. 비어 있으면 SDK 가 꺼지고 지금처럼 웹뷰 카카오 화면으로 로그인. URL scheme `kakao{키}` 는 Info.plist 가 같은 값으로 만든다.
+- 카카오 개발자 콘솔 [플랫폼 > iOS]: 번들 ID `com.groovenspot.lounge` 등록(+ 카카오톡 간편로그인 허용). 서버는 `KAKAO_APP_ID`(lounge/wrangler.jsonc)로 토큰의 앱을 확인.
+
 푸시: Apple Developer > Keys 에서 APNs 키(.p8) 발급 → 서버 비밀값 APNS_KEY_P8 / APNS_KEY_ID / APNS_TEAM_ID / APNS_TOPIC=com.groovenspot.lounge.
 
 ## Android
