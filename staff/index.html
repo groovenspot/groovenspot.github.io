@@ -7501,8 +7501,21 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<div id="rsvPlaces" class="rsv-places" hidden><label>층<select id="rsvFloor"></select></label><label>자리<select id="rsvSeat"></select></label></div>' +
         '<p id="rsvMsg" class="msg" role="status"></p><button class="btn btn-hot" type="submit" id="rsvSave">변경 저장</button>' +
         '<button class="btn" type="button" id="rsvLink"' + (r.staff ? '' : ' disabled') + '>내 페이지 링크 만들기</button>' +
-        (r.staff ? '' : '<p class="note">담당 MD를 지정하고 저장하면 링크를 만들 수 있어요.</p>') + '</form>' : ''));
-    if (!edit) return;
+        (r.staff ? '' : '<p class="note">담당 MD를 지정하고 저장하면 링크를 만들 수 있어요.</p>') + '</form>' :
+        r.status === '접수' ? '<p id="rsvMsg" class="msg" role="status"></p><button class="btn btn-hot" type="button" id="rsvOk">확인했어요</button>' : ''));
+    if (!edit) {
+      // 담당 MD: 받은 예약을 '확인'으로 바꾸면 예약 탭 숫자가 사라짐 (2026-12-04)
+      var ok = $('rsvOk');
+      if (ok) ok.addEventListener('click', function () {
+        ok.disabled = true; $('rsvMsg').textContent = '저장하는 중…';
+        call({ a: 'rsv_set', token: state.s.token, id: r.id, rev: r.rev, status: '확인' }).then(function (x) {
+          if ($('rsvOk') !== ok) return;
+          if (!x.ok) { $('rsvMsg').textContent = reservationError(x.error); ok.disabled = false; return; }
+          $('sheetX').click(); toast('예약을 확인했어요.'); loadReservations(); refresh(true);
+        }).catch(function () { if ($('rsvOk') === ok) { $('rsvMsg').textContent = reservationError(); ok.disabled = false; } });
+      });
+      return;
+    }
     var form = $('rsvForm'), msg = $('rsvMsg'), next = $('rsvStatus'), places = $('rsvPlaces'), floor = $('rsvFloor'), seat = $('rsvSeat'), save = $('rsvSave'), link = $('rsvLink'), floors = null, pending = false;
     function drawSeats() {
       var f = floors.filter(function (x) { return x.floor === floor.value; })[0];
