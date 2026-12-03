@@ -3151,6 +3151,36 @@
     "flyer": "/assets/timetables/2026-12-02.webp"
   },
   {
+    "date": "2026-12-03",
+    "title": "THURSDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "MUMU",
+        "MUTE",
+        "TARO",
+        "ROAD",
+        "WOOK2",
+        "UZI",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "KUPA",
+        "BILL",
+        "WOOK2",
+        "MUTE",
+        "LENA",
+        "ROAD",
+        "TARO",
+        "MUMU x A:ETH",
+        "EZZY x UZI",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-03.webp"
+  },
+  {
     "date": "2026-12-05",
     "title": "THE GROOVE SPOT'S PLAN",
     "floor": "2F+3F",
