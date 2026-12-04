@@ -3181,6 +3181,40 @@
     "flyer": "/assets/timetables/2026-12-03.webp"
   },
   {
+    "date": "2026-12-04",
+    "title": "FRIDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:00",
+    "lineup": {
+      "2F": [
+        "UZI",
+        "MUTE",
+        "ROAD",
+        "MAD",
+        "BINU",
+        "CANTAR",
+        "WOOK2",
+        "SENDOW",
+        "TARO",
+        "MUMU"
+      ],
+      "3F": [
+        "N",
+        "BILL",
+        "KUPA",
+        "UZI",
+        "WOOK2",
+        "TARO",
+        "ZET",
+        "MUTE",
+        "ROAD",
+        "EZZY x MUMU",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-04.webp"
+  },
+  {
     "date": "2026-12-05",
     "title": "THE GROOVE SPOT'S PLAN",
     "floor": "2F+3F",
@@ -3190,7 +3224,73 @@
       "ko": "MY OTT SERIES VOL.2 · 그루브스팟's 플랜 — 입장 시 게임 칩 증정, 매장 곳곳 미니게임(비어퐁·뽑기·타이머 멈추기·카드게임)",
       "en": "MY OTT SERIES VOL.2 · The Groove Spot's Plan — game chip at the door, mini games across both floors"
     },
-    "ig": "https://www.instagram.com/p/DgH38UHTmfL/"
+    "ig": "https://www.instagram.com/p/DgH38UHTmfL/",
+    "lineup": {
+      "2F": [
+        "ROAD",
+        "MUTE",
+        "UZI",
+        "MAD",
+        "BINU",
+        "CANTAR",
+        "TARO",
+        "SENDOW",
+        "WOOK2",
+        "MUMU"
+      ],
+      "3F": [
+        "BILL",
+        "A:ETH",
+        "WOOK2",
+        "UZI",
+        "N",
+        "DIA",
+        "ROAD",
+        "ZET x KUPA",
+        "MUTE",
+        "MUMU",
+        "TARO",
+        "SPOT DJ"
+      ]
+    },
+    "more": [
+      "/assets/timetables/2026-12-05.webp"
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "title": "SUNDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "MUTE",
+        "WOOK2",
+        "TARO",
+        "ROAD",
+        "UZI",
+        "ZINO",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "BILL",
+        "N",
+        "A:ETH",
+        "UZI",
+        "KURO",
+        "ROAD x DIA",
+        "ZET",
+        "MUTE x TARO",
+        "WOOK2",
+        "EZZY",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-06.webp",
+    "desc": {
+      "ko": "3F 01:40 KURO 타임",
+      "en": "KURO on 3F at 01:40"
+    }
   },
   {
     "date": "2026-12-12",
