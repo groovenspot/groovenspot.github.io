@@ -458,3 +458,16 @@ a.l26-my-points { color: inherit; text-decoration: none; }
 .l26-my-coat-tags span { color: var(--muted); font-size: .9rem; }
 .l26-my-coat-tags strong { min-width: 56px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 14px; font-size: 1.8rem; font-weight: 800; text-align: center; }
 .l26-my-coat .btn { margin-top: 10px; }
+
+/* 🤝 친구 데려오기 */
+.l26-my-friend h2 { margin: 0 0 6px; }
+.l26-my-friend > p { margin: 0 0 12px; }
+.l26-my-friend .btn { width: 100%; margin: 0 0 8px; }
+.l26-my-friend-msg { color: var(--muted); font-size: .9rem; word-break: break-all; }
+.l26-my-friend-qr { max-width: 240px; margin: 4px auto 12px; padding: 10px; border-radius: 16px; background: #fff; }
+.l26-my-friend-qr svg { display: block; width: 100%; height: auto; }
+.l26-my-friend-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 10px; padding: 0; list-style: none; }
+.l26-my-friend-stats li { padding: 10px 6px; border: 1px solid var(--line-2); border-radius: 14px; text-align: center; }
+.l26-my-friend-stats strong { display: block; font-size: 1.25rem; font-weight: 800; }
+.l26-my-friend-stats span { color: var(--muted); font-size: .8rem; }
+.l26-friend-note { margin: 8px 0 12px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 14px; font-weight: 600; }
