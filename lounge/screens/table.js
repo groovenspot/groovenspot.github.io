@@ -21,7 +21,7 @@
     total: ['나를 포함한 전체 인원', 'Total guests, including you'],
     groups: ['모집 목록', 'Groups'],
     noGroups: ['아직 볼 수 있는 모집이 없어요.', 'There are no groups to show yet.'],
-    notice: ['결제·정산은 매장에서 담당 MD 와', 'Arrange payment and settlement with the host at the club.'],
+    notice: ['결제·정산은 매장에서 담당 MD와 진행해요.', 'Arrange payment and settlement with the host at the club.'],
     open: ['모집 중', 'Open'],
     expired: ['모집 종료', 'Closed'],
     splitOk: ['확정', 'Confirmed'],

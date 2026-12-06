@@ -305,6 +305,7 @@ Lounge.i18n({ja: {
   "alerts.install": "iPhone・iPad（16.4以降）では、Safariの共有ボタンから「ホーム画面に追加」を選んでください。ホーム画面からラウンジを開き、プッシュ通知をオンにしてください。",
   "alerts.unsupported": "このブラウザーはプッシュ通知に対応していません。",
   "alerts.denied": "ブラウザーの設定で通知を許可してください。",
+  "alerts.deniedApp": "端末の設定 → GROOVE LOUNGE → 通知で許可してください。",
   "alerts.failed": "通知の読み込みまたは保存に失敗しました。もう一度お試しください。",
   "alerts.retry": "もう一度試す",
   "alerts.lostPage": "忘れ物を確認",

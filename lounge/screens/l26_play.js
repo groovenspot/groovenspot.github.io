@@ -152,8 +152,8 @@
 
     root.className = 'l26-screen l26-play';
     root.innerHTML = '<header class="l26-play-head"><h1>' + translated('nav.l26_play') +
-      '</h1></header>' + '<section class="l26-duel-entry"><a class="l26-duel-entry-top" href="#/duel"><span><small>' + L.esc(L.t('l26play.duelKicker')) + '</small><b>같이 대결</b>' +
-        '<em>' + L.esc(L.t('l26play.duelSub')) + '</em></span>' + L.icon('chevron', { size: 18 }) + '</a><nav class="l26-duel-chips"><a href="#/duel?new=stack" style="--dc:#ffd23d">동전 쌓기</a><a href="#/duel?new=vinyl" style="--dc:#a35cff">턴테이블 꽂기</a><a href="#/duel?new=balloon" style="--dc:#ff3d6e">풍선 펌프</a><a href="#/duel?new=369" style="--dc:#ffe27a">369</a><a href="#/duel?new=marble" style="--dc:#ff7aa0">GROOVE 마블</a><a href="#/duel?new=memory" style="--dc:#3dffb0">NEON MEMORY</a></nav>' +
+      '</h1></header>' + '<section class="l26-duel-entry"><a class="l26-duel-entry-top" href="#/duel"><span><small>' + L.esc(L.t('l26play.duelKicker')) + '</small><b>' + L.esc(L.t('duel.title')) + '</b>' +
+        '<em>' + L.esc(L.t('l26play.duelSub')) + '</em></span>' + L.icon('chevron', { size: 18 }) + '</a><nav class="l26-duel-chips"><a href="#/duel?new=stack" style="--dc:#ffd23d">' + L.esc(L.t('duel.name.stack')) + '</a><a href="#/duel?new=vinyl" style="--dc:#a35cff">' + L.esc(L.t('duel.name.vinyl')) + '</a><a href="#/duel?new=balloon" style="--dc:#ff3d6e">' + L.esc(L.t('duel.name.balloon')) + '</a><a href="#/duel?new=369" style="--dc:#ffe27a">369</a><a href="#/duel?new=marble" style="--dc:#ff7aa0">' + L.esc(L.t('duel.name.marble')) + '</a><a href="#/duel?new=memory" style="--dc:#3dffb0">' + L.esc(L.t('duel.name.memory')) + '</a></nav>' +
         '<a class="l26-duel-code" href="#/duel?code=1">' + L.esc(L.t('l26play.duelCode')) + ' →</a></section>' +
       '<div class="l26-play-member" hidden>' +
       '<a class="l26-play-points" data-l26-points href="#/' + (L.open('rewards') ? 'rewards' : 'me') + '" hidden></a><div class="l26-play-attendance" hidden></div></div>' +
