@@ -134,7 +134,7 @@
     L.setToken(result.token);
     L.me = result.me;
     if (result.me.lang) L.setLang(result.me.lang);
-    L.go(result.me.access?.locked ? 'l26_access' : result.next || 'me', { replace: true });
+    L.go(result.me.access?.locked ? 'l26_access' : result.next || (L.open('l26_shell') ? 'l26_home' : 'me'), { replace: true });
   }
 
   L.kakaoLogin = async function (container, params) {

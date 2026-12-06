@@ -105,7 +105,8 @@
     ]);
     if (!view.isConnected) return;
     if (catalog.error) {
-      view.innerHTML = U.status(catalog.error === 'closed' ? 'soon' : 'error');
+      if (catalog.error === 'closed') view.innerHTML = U.status('soon');
+      else U.retry(view, () => render(root));
       return;
     }
     const goods = catalog.goods.filter(good => /^pt-/.test(good.sku)).sort((a, b) => a.price - b.price);

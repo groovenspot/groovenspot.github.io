@@ -485,7 +485,9 @@
       if (Number.isFinite(server_now)) state.clock = { serverNow: server_now, receivedAt: performance.now() };
       const wasCheckingVote = state.checkingVote;
       state.checkingVote = false;
+      const first = !state.snapshot;
       applyView(state, view);
+      if (first) L.restoreScroll();   // 뒤로 돌아왔으면 보던 자리로
       if (wasCheckingVote) updateVoteControls(state);
       // Align refreshes to server minute boundaries, including the KST phase changes.
       const nextMinute = Number.isFinite(server_now) ? 60_000 - server_now % 60_000 : 60_000;
@@ -498,6 +500,7 @@
 
   L.screen('l26_home', {
     title: 'nav.tonight',
+    keepScroll: true,
     render(root) {
       if (!L.me && L.open('l26_public_view')) return L.publicView.mount(root);
       if (!L.open('l26_home')) return legacy();

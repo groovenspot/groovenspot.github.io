@@ -32,7 +32,7 @@
     const { djs, error } = await L.api('djs');
     if (!view.isConnected) return;
     if (error || !Array.isArray(djs)) {
-      view.innerHTML = U.status('error');
+      U.retry(view, () => list(root));
       return;
     }
     view.innerHTML = djs.length ? '<ul class="lounge-list shell-ledger">' + djs.map(dj =>

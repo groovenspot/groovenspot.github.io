@@ -51,6 +51,15 @@ const LoungeScreenUI = (() => {
     if (typeof value !== 'string' || !value) return '';
     return url(/^(?:https?:\/\/|\/)/i.test(value) ? value : L.img(value));
   }
+  // 불러오기 실패 안내 + '다시 시도' 버튼. again 은 다시 불러오는 함수.
+  function retry(view, again, message) {
+    view.innerHTML = '<p class="muted" role="status">' + (message || t('error')) + '</p>' +
+      button(L.esc(L.t('auth.retry')), 'data-screen-retry');
+    view.querySelector('[data-screen-retry]').onclick = () => {
+      view.innerHTML = status('loading', true);
+      again();
+    };
+  }
   function error(response) {
     if (response?.error === 'auth') L.needLogin();
     else L.toast(L.t('screens.' + (response?.error === 'dup' ? 'dup' : 'failed')));
@@ -96,7 +105,7 @@ const LoungeScreenUI = (() => {
       ? L.esc(new Intl.DateTimeFormat(document.documentElement.lang || navigator.language,
           { timeZone: 'Asia/Seoul', ...options }).format(date)) : '';
   }
-  return { words, t, card, media, status, button, link, mount, url, image, error, sheet, reason, report, time };
+  return { words, t, card, media, status, button, link, mount, url, image, error, sheet, reason, report, time, retry };
 })();
 
 (() => {

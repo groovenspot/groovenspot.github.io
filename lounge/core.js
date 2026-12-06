@@ -565,11 +565,11 @@
         else if (Object.hasOwn(shellTabs, on)) on = shellTabs[on];
       }
       var items = shell
-        ? [['l26_home', 'nav.tonight', 5], ['l26_live', 'nav.l26_live', 6], ['feed', 'nav.feed', 1], [playTab, 'nav.l26_play', 2], ['l26_my', 'nav.l26_my', 4]]
+        ? [['l26_home', 'nav.l26_home', 5], ['l26_live', 'nav.l26_live', 6], ['feed', 'nav.feed', 1], [playTab, 'nav.l26_play', 2], ['l26_my', 'nav.l26_my', 4]]
         : [['tonight', 'nav.tonight'], ['feed', 'nav.feed'], ['play', 'nav.play'], ['rooms', ocNav ? 'nav.openchat' : 'nav.rooms'], ['me', 'nav.me']];
       app.classList.toggle('l26-account-locked', !!L.me?.access?.locked);
       if (L.me?.access?.locked) {
-        items = [[shell ? 'l26_home' : 'tonight', 'nav.tonight', 5], ['feed', 'nav.feed', 1], ['djs', 'l26Access.djs', 6],
+        items = [[shell ? 'l26_home' : 'tonight', shell ? 'nav.l26_home' : 'nav.tonight', 5], ['feed', 'nav.feed', 1], ['djs', 'l26Access.djs', 6],
           ['cup', 'nav.l26_play', 2], ['l26_access', 'nav.me', 4]];
         if (on === 'dj') on = 'djs';
         if (on === 'l26_live') on = shell ? 'l26_home' : 'tonight';
