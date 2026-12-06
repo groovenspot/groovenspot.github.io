@@ -4249,7 +4249,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<b>🍾 킵 대화</b>: 킵 탭 위 <b>🍾 킵 대화</b> 버튼 (킵 탭의 💬도 같음) · 방에 있는 사람 = <b>대표·김동기·양진호 + 오늘 멤버</b> · 승인하면 <code>-입고-</code>·<code>-출고-</code>가 자동으로 올라가요 · 새 글이 오면 방 사람 모두에게 알림',
         '<b>👥 오늘 킵 대화 멤버</b>: 대표·김동기·양진호가 킵 탭에서 이름을 눌러 넣고 빼요 · <b>영업일마다 새로</b> 정해요 (<b>↺ 어제 멤버 그대로 쓰기</b>)',
         '술 목록은 <b>많이 쓰는 순서</b>로 자동 정렬돼요',
-        '병을 <b>다 빼서 비면</b> 그 손님은 킵 목록에서 <b>사라져요</b> (승인 대기 중이면 남음 · 대표 화면에서 열면 장부에서도 지워짐 · 15분 안엔 되돌리기 가능)',
+        '병을 <b>다 빼서 비면</b> 그 손님은 킵 목록에서 <b>숨겨져요</b> (승인 대기 중이면 남음) · <b>7일</b> 안에 다시 맡기면 같은 손님으로 이어지고, 7일이 지나면 장부에서 지워져요',
         '킵 장부 기록은 <b>지워지지 않고 모두 남아요</b> (손님 삭제·되돌리기·이름 맞춤도 <b>킵 기록</b>에 한 줄씩)',
         '보관 <b>30일</b>. 잘못 눌렀으면 15분 안에 되돌리기',
         '손님 링크를 보내면 손님이 자기 킵을 직접 볼 수 있어요'
@@ -7212,12 +7212,21 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   // 🍾 다 뺀 손님은 목록에서 없앤다 (대표 요청 2026-12-06 "킵 다 빼면 비어있음이라고 뜨는데 완전히 삭제") — 승인 대기 건이 있으면 남김
   function kEmpty(c) { return !!c && kBottles(c) === 0 && kOpens(c) === 0 && !kPend(c.id).length; }
   function kShow(c) { return !kEmpty(c); }
-  // 손님 지우기 권한(대표)이면 서버에서도 지운다 · 되돌리기 15분 안의 손님·지금 보고 있는 손님은 건드리지 않음 · 기록(킵 기록)은 서버에 남음
+  // 빈 손님은 목록에서 숨기기만 하고, 빈 채로 7일이 지나면 손님 지우기 권한(대표) 화면에서 서버에서도 지운다 (대표 결정 2026-12-06 "숨겼다가 며칠 뒤 삭제")
+  //   · 그 사이 다시 맡기면 같은 손님으로 이어짐(연락처·생일·내 페이지 링크 그대로) · 빈 것을 처음 본 때는 이 기기(gs_kempty)에 기억
+  //   · 되돌리기 15분 안의 손님·지금 보고 있는 손님은 건드리지 않음 · 기록(킵 기록)은 서버에 남음
+  var KEMPTY_K = 'gs_kempty', KEMPTY_MS = 7 * 864e5;
   function kPruneEmpty() {
     var k = state.keep; if (!k || !k.all || !state.s) return;
     var u = state.kundo, cur = state.kview === 'cust' && state.kcur && state.kcur.cust ? state.kcur.cust.id : '';
     state.kpruned = state.kpruned || {};
-    k.custs.filter(kEmpty).forEach(function (c) {
+    var seen = {}, now = Date.now(), empties = k.custs.filter(kEmpty), ids = {};
+    try { seen = JSON.parse(localStorage.getItem(KEMPTY_K) || '{}') || {}; } catch (e) { seen = {}; }
+    empties.forEach(function (c) { ids[c.id] = 1; if (!seen[c.id]) seen[c.id] = now; });
+    Object.keys(seen).forEach(function (id) { if (!ids[id]) delete seen[id]; });   // 다시 맡겼거나 없어진 손님은 처음부터 다시 셈
+    try { localStorage.setItem(KEMPTY_K, JSON.stringify(seen)); } catch (e) {}
+    empties.forEach(function (c) {
+      if (now - seen[c.id] < KEMPTY_MS) return;   // 아직 7일 안: 숨기기만
       if (state.kpruned[c.id] || c.id === cur || (u && u.cid === c.id && Date.now() - u.at < 15 * 60e3)) return;
       state.kpruned[c.id] = 1;
       call({ a: 'keep_cust', token: state.s.token, id: c.id, del: true }).then(function (r) {
