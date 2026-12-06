@@ -171,23 +171,12 @@
     const challenge = encoded(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(browser)));
     const result = await L.api('l26_naver_prepare', { browser: challenge, next, lang: L.lang });
     if (!result.ok) return showError(message, result);
-    sessionStorage.setItem(naverStorage, browser);
-    const form = document.createElement('form');
-    form.hidden = true;
-    form.method = 'POST';
-    form.action = new URL('/naver/start', L.apiBase()).href;
-    const state = document.createElement('input');
-    state.type = 'hidden';
-    state.name = 'state';
-    state.value = result.state;
-    form.append(state);
-    document.body.append(form);
-    form.submit();
+    // 웹: 같은 창에서 네이버로. 아이폰 앱: 사파리로 열고 앱이 이어받는다 (screens/l26_kakao.js L.socialLeave)
+    L.socialLeave(message.parentElement, { path: '/naver/start', state: result.state, storage: naverStorage, proof: browser, name: 'NAVER', nameKo: '네이버' });
   }
 
   L.naverResult = async function (root, receipt) {
-    let browser;
-    try { browser = sessionStorage.getItem(naverStorage); sessionStorage.removeItem(naverStorage); } catch {}
+    const browser = L.socialProof(naverStorage);
     if (!receipt || !browser) return failScreen(root, { error: 'social_expired' });
     root.innerHTML = '<section class="shell-auth"><p role="status">' + L.esc(L.t('core.loading')) + '</p></section>';
     L.socialOutcome(root, await L.api('l26_naver_finish', { receipt, browser }));

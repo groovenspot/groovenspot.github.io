@@ -5,7 +5,7 @@
   var session = read('gl_token'), sheetFocus, routeVersion = 0;
   var features = Object.create(null), configPending, routeShell, routePreview, routeFollowCounts, routeDjFeedback, routeTitles, routeKeep;
   var routePublic, viewerMedia = '';
-  var guestAuth = new Set(['login', 'kakao-result', 'kakao-recover', 'join', 'reset', 'staff-login', 'terms', 'privacy']);
+  var guestAuth = new Set(['login', 'kakao-result', 'app-return', 'kakao-recover', 'join', 'reset', 'staff-login', 'terms', 'privacy']);
   var preview = false, previewEligible = false, previewRequested = false, nextConfigCheck = 0;
   var activeTimer, activeAttempt, activeRecorded;
   var activityDayMs = 86_400_000, activityDayShift = 3_600_000; // 08:00 KST is 23:00 UTC.
@@ -13,7 +13,7 @@
     l26_home: 'tonight', l26_live: 'tonight', l26_lounge: 'feed', l26_my: 'me', l26_play: 'play'
   };
   // 잠긴 계정(직원 QR·입구 인증 전)도 둘러보기는 된다: 오늘 밤·LIVE·피드·DJ·프로필 (대표 결정 2026-12-03)
-  var lockedScreens = new Set(['l26_access', 'login', 'kakao-result', 'kakao-recover', 'reset', 'terms', 'privacy', 'djs', 'dj', 'cup',
+  var lockedScreens = new Set(['l26_access', 'login', 'kakao-result', 'app-return', 'kakao-recover', 'reset', 'terms', 'privacy', 'djs', 'dj', 'cup',
     'tonight', 'l26_home', 'l26_live', 'feed', 'user', 'p', 'join', 'signup']);   // join·signup: 직원 QR로 잠금 풀기
   var lastGesture = 0, lockedHintAt = 0;
   var followerScreens = ['l26_my', 'l26_lounge', 'dj', 'user', 'followers', 'following'];

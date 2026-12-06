@@ -30,6 +30,13 @@
     kakao_linked: ['이미 카카오 연결이 있어요. MY 설정에서 연결을 확인해 주세요.', 'There is already a Kakao connection. Check your account settings.', 'Kakaoは連携済みです。アカウント設定をご確認ください。', '已有 Kakao 连接。请查看账号设置。'],
     kakao_unavailable: ['지금은 새 카카오 가입이나 연결을 할 수 없어요.', 'New Kakao sign-ups and connections are currently closed.', '現在、新規Kakao登録や連携はできません。', '当前暂停新的 Kakao 注册和账号连接。'],
     bad: ['닉네임 또는 비밀번호를 확인해 주세요.', 'Check your nickname or password.', 'ニックネームまたはパスワードを確認してください。', '请检查昵称或密码。'],
+    // 아이폰 앱: 카카오·네이버 화면은 사파리에서 연다(앱 화면에는 뒤로가기가 없어서) — 2026-12-06
+    waitHelp: ['{n} 로그인은 사파리에서 열려요. 로그인한 뒤 ‘앱으로 돌아가기’를 누르면 여기로 돌아와요.', '{n} sign-in opens in Safari. After signing in, tap “Back to the app” to return here.', '{n}ログインはSafariで開きます。ログイン後「アプリに戻る」を押すとここに戻ります。', '{n} 登录将在 Safari 中打开。登录后点击“返回应用”即可回到这里。'],
+    waitOpen: ['사파리에서 {n} 로그인 열기', 'Open {n} sign-in in Safari', 'Safariで{n}ログインを開く', '在 Safari 中打开 {n} 登录'],
+    waitGoing: ['사파리에서 로그인을 마치고 ‘앱으로 돌아가기’를 눌러 주세요.', 'Finish signing in with Safari, then tap “Back to the app”.', 'Safariでログインを終えたら「アプリに戻る」を押してください。', '请在 Safari 中完成登录，然后点击“返回应用”。'],
+    waitCancel: ['취소', 'Cancel', 'キャンセル', '取消'],
+    waitHere: ['이 화면에서 로그인 (돌아오려면 앱을 다시 켜야 해요)', 'Sign in on this screen (you’ll need to reopen the app to come back)', 'この画面でログイン（戻るにはアプリの再起動が必要です）', '在此页面登录（返回需重新打开应用）'],
+    appOnly: ['앱에서 시작한 로그인이에요. GROOVE LOUNGE 앱으로 돌아가 다시 시도해 주세요.', 'This sign-in was started in the app. Go back to the GROOVE LOUNGE app and try again.', 'アプリで開始したログインです。GROOVE LOUNGE アプリに戻ってやり直してください。', '此登录是在应用中发起的。请返回 GROOVE LOUNGE 应用重试。'],
     kakao_error: ['로그인 화면이나 MY 설정에서 다시 시도해 주세요.', 'Try again from the login screen or your account settings.', 'ログイン画面またはアカウント設定からやり直してください。', '请从登录页面或账号设置重试。']
   };
   const index = () => ({ ko: 0, en: 1, ja: 2, zh: 3 })[L.lang] ?? 0;
@@ -56,20 +63,67 @@
     const challenge = encoded(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(browser)));
     const result = await L.api('l26_kakao_prepare', { mode, browser: challenge, pw, next, lang: L.lang });
     if (!container.isConnected || !result.ok) return result;
-    sessionStorage.setItem(storage, browser);
+    L.socialLeave(container, { path: '/kakao/start', state: result.state, storage, proof: browser, name: 'Kakao', nameKo: '카카오' });
+    return result;
+  }
+
+  // ── 카카오·네이버 화면으로 떠나기 (네이버: screens/l26_social.js) ──
+  // 웹·안드로이드: 지금처럼 같은 창에서 폼 POST. 아이폰 앱: 앱 화면에는 주소창·뒤로가기가 없어 돌아올 길이 없으므로
+  // 사파리로 연다(GET /…/start?state=). 사파리에서 끝나면 서버 안내 화면의 '앱으로 돌아가기'(앱 링크 #/app-return)로 이어받는다.
+  const appSafari = () => Boolean(L.isApp?.() && L.appPlatform?.() === 'ios');
+  function postStart(path, value) {
     const form = document.createElement('form');
     form.hidden = true;
     form.method = 'POST';
-    form.action = new URL('/kakao/start', L.apiBase()).href;
+    form.action = new URL(path, L.apiBase()).href;
     const state = document.createElement('input');
     state.type = 'hidden';
     state.name = 'state';
-    state.value = result.state;
+    state.value = value;
     form.append(state);
     document.body.append(form);
     form.submit();
-    return result;
   }
+  // 증명값: 평소에는 이 탭(sessionStorage)에만. 앱은 사파리에 다녀오는 동안 화면이 다시 떠도 이어지게 10분짜리 사본도 둔다.
+  L.socialProof = function (key) {
+    let value = null;
+    try { value = sessionStorage.getItem(key); sessionStorage.removeItem(key); } catch {}
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      localStorage.removeItem(key);
+      if (!value && saved && typeof saved.v === 'string' && Date.now() - saved.at < 600_000) value = saved.v;
+    } catch {}
+    return value;
+  };
+  L.socialLeave = function (container, { path, state, storage: key, proof, name, nameKo }) {
+    sessionStorage.setItem(key, proof);
+    if (!appSafari()) return postStart(path, state);
+    try { localStorage.setItem(key, JSON.stringify({ v: proof, at: Date.now() })); } catch {}
+    const label = id => L.esc(copy[id][index()].replace('{n}', index() === 0 ? nameKo : name));
+    const link = new URL(path, L.apiBase());
+    link.searchParams.set('state', state);
+    container.querySelector('.l26-app-wait')?.remove();
+    const panel = document.createElement('div');
+    panel.className = 'l26-app-wait';
+    panel.innerHTML = '<p role="status">' + label('waitHelp') + '</p>' +
+      '<a class="btn btn-hot" data-app-open target="_blank" rel="noopener" href="' + L.esc(link.href) + '">' + label('waitOpen') + '</a>' +
+      '<button type="button" class="btn" data-app-cancel>' + label('waitCancel') + '</button>' +
+      '<button type="button" class="shell-link" data-app-here>' + label('waitHere') + '</button>';
+    container.append(panel);
+    const open = panel.querySelector('[data-app-open]'), here = panel.querySelector('[data-app-here]');
+    // state 는 한 번만 쓸 수 있다: 사파리로 연 뒤에는 여는 버튼을 치운다(다시 하려면 취소 → 로그인 버튼)
+    open.addEventListener('click', () => setTimeout(() => {
+      open.remove();
+      here.remove();
+      panel.querySelector('p').textContent = copy.waitGoing[index()];
+    }, 0));
+    here.onclick = () => postStart(path, state);
+    panel.querySelector('[data-app-cancel]').onclick = () => {
+      try { sessionStorage.removeItem(key); localStorage.removeItem(key); } catch {}
+      panel.remove();
+    };
+    panel.scrollIntoView?.({ block: 'nearest' });
+  };
 
   // ── 앱(iOS) 안: 카카오 SDK 로 카카오톡 간편로그인(없으면 카카오계정) — 웹뷰에는 카카오 로그인 쿠키가 없어서 (2026-12-03) ──
   // 네이티브 플러그인 KakaoLogin(native/lounge/ios/App/App/KakaoLogin.swift) 이 access token 을 주면 서버(l26_kakao_native)가
@@ -212,11 +266,7 @@
       providerOnce = '';
       return L.naverResult(root, receipt);
     }
-    let browser;
-    try {
-      browser = sessionStorage.getItem(storage);
-      sessionStorage.removeItem(storage);
-    } catch {}
+    const browser = L.socialProof(storage);
     if (!receipt || !browser) return errorScreen(root, { error: 'kakao_expired' });
     root.innerHTML = '<section class="shell-auth"><p role="status">' + L.esc(L.t('core.loading')) + '</p></section>';
     const result = await L.api('l26_kakao_finish', { receipt, browser });
@@ -249,5 +299,17 @@
     history.replaceState(history.state, '', resultRoute);
   }
   L.screen('kakao-result', { title: 'auth.login', render: handleResult });
+  // 아이폰 앱: 사파리의 '앱으로 돌아가기'(앱 링크)가 여는 화면 — 영수증을 주소에서 지우고 결과 화면과 같은 길로
+  L.screen('app-return', { title: 'auth.login', render(root, params) {
+    history.replaceState(history.state, '', resultRoute);
+    if (!L.isApp?.()) {
+      root.innerHTML = '<section class="shell-auth l26-kakao-result"><p role="alert">' + text('appOnly') + '</p>' +
+        back('login', L.esc(L.t('auth.login'))) + '</section>';
+      return;
+    }
+    receiptOnce = typeof params.receipt === 'string' ? params.receipt : '';
+    providerOnce = params.provider === 'naver' ? 'naver' : '';
+    return handleResult(root);
+  } });
   L.screen('kakao-recover', { title: 'auth.login', render: renderRecovery });
 })();
