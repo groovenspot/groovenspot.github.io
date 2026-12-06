@@ -270,7 +270,7 @@ input:focus, select:focus { outline: none; border-color: var(--g); }
   body.hasbar .tabbar .tabs button[aria-selected="true"], body.hasbar .tabmore.on { color: var(--g-ink, var(--g)); background: none; border: 0; }
   body.hasbar .tabbar .tabs button[aria-selected="true"]::before, body.hasbar .tabmore.on::before { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--g); }
   body.hasbar .tabbar .tabs .n { top: 4px; right: calc(50% - 26px); min-width: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; }
-  body.hasbar .tabmore .dot { position: absolute; top: 7px; right: calc(50% - 17px); width: 10px; height: 10px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 0 2px var(--bg); }
+  body.hasbar .tabmore .dot { position: absolute; top: 4px; left: calc(50% + 4px); min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #ff3b5c; color: #fff; font-size: 11px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
   body.hasbar:not(.kbd) .send { padding-bottom: 10px; }   /* 탭바가 아이폰 아래 여백을 맡음 */
 }
 .moregrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
@@ -480,7 +480,7 @@ details.all { margin-top: 14px; }
 .knum input { border: 0; min-height: 44px; padding: 0; text-align: center; font-weight: 900; font-size: 17px; background: none; }
 .knum input:disabled { opacity: .5; }
 .kchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.kchips button { min-height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line-2); background: none; color: var(--txt); font-weight: 700; font-size: 13px; cursor: pointer; }
+.kchips button { min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-2); background: none; color: var(--txt); font-weight: 700; font-size: 13px; cursor: pointer; }
 .kpick { display: grid; gap: 6px; margin: -6px 0 14px; }
 .kpick button { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-2); color: var(--txt); font: inherit; font-size: 14px; cursor: pointer; }
 .kpick button small { color: var(--muted); }
@@ -1222,6 +1222,8 @@ html:where([data-theme="light"]) .lvc .lvtt { color: #0b5cad; }
 .tbt .sxc.sx-x, .tbw .sxc.sx-x { color: #b98cff; }
 .tbn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 800; }
 .tbn b { min-width: 26px; text-align: center; font-size: 18px; }
+.tbnq { display: flex; gap: 8px; margin: 0 0 12px; }
+.tbnq .chip { flex: 1; min-height: 44px; justify-content: center; font-size: 15px; }
 .tbblk span { font-size: 13px; color: var(--muted); font-weight: 800; margin-right: 4px; }
 .tbno { color: #ff8199; font-size: 14px; margin: 4px 0 8px; }
 .tbbtns { display: flex; gap: 8px; }
@@ -3179,6 +3181,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   // 요청마다 rid(요청 번호)를 붙이고, 끊김·5xx·JSON 아님·{error:'server'} 이면 같은 rid 로 2번까지 다시 보낸다(약 1초, 2.5초 뒤).
   // 서버는 10분 안에 같은 rid 가 오면 다시 하지 않고 처음 결과를 돌려준다(두 번 저장되지 않게). 결과가 너무 크면 {error:'dup'}:
   // 읽기는 새 rid 로 다시 받고, 쓰기는 그대로 넘긴다(이미 됐음). 그 밖의 오류(auth·busy·forbidden…)는 다시 보내지 않는다.
+  var CALL_READ_MS = 15000, CALL_SEND_MS = 30000, CALL_BIG_MS = 120000;
   var RETRY_WAIT = [1000, 2500], RETRY_READ = /^(list|peek|brief|my_dash|img|push_key|all_feed|eval_week|gd_status|gd_songs|song_check|dm_list|keep_(list|day|view)|\w+_get)$/;
   function newRid() {
     var a = '', c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-', u = new Uint8Array(16);
@@ -3216,14 +3219,20 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       return new Promise(function (res) { setTimeout(res, ms); }).then(go);
     }
     function go() {
-      return fetch(API, { method: 'POST', body: JSON.stringify(b) }).then(function (r) {
+      // ⏱ 신호 약한 곳(지하)에서 '불러오는 중…'이 끝나지 않던 것: 읽기 15초 · 보내기 30초(사진·영상 등 큰 것은 2분)에 끊고 다시 보냄.
+      // 서버는 같은 rid 가 다시 오면 처음 결과를 돌려주므로 두 번 저장되지 않는다.
+      var txt = JSON.stringify(b), ac = window.AbortController ? new AbortController() : null;
+      var tm = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, read ? CALL_READ_MS : txt.length > 2e5 ? CALL_BIG_MS : CALL_SEND_MS) : 0;
+      function fin() { if (tm) { clearTimeout(tm); tm = 0; } }
+      return fetch(API, ac ? { method: 'POST', body: txt, signal: ac.signal } : { method: 'POST', body: txt }).then(function (r) {
         return r.text().then(function (t) {
+          fin();
           var j; try { j = JSON.parse(t); } catch (e) { return again({ ok: false, v: e }); }   // JSON 아님 (중간 서버 오류 화면 등)
           if (r.status >= 500 || r.status === 0 || (j && j.error === 'server')) return again({ ok: true, v: j });
           if (j && j.error === 'dup' && read) { b.rid = newRid(); return again({ ok: true, v: j }); }   // 읽기는 새로 받기
           return settle(true, j);
-        }, function (e) { return again({ ok: false, v: e }); });   // 받는 도중 끊김
-      }, function (e) { return again({ ok: false, v: e }); });   // 연결 끊김·막힘
+        }, function (e) { fin(); return again({ ok: false, v: e }); });   // 받는 도중 끊김·시간 넘김
+      }, function (e) { fin(); return again({ ok: false, v: e }); });   // 연결 끊김·막힘·시간 넘김
     }
     return go();
   }
@@ -3862,7 +3871,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var more = $('tabMore'), on = state.tabOver.indexOf(state.tab) >= 0, cnt = state.tabOver.reduce(function (s, t) { return s + ((L[t] && L[t][1]) || 0); }, 0);
     more.hidden = !over.length; more.classList.toggle('on', on);
     if (on) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
-    $('tabMoreDot').hidden = !cnt; more.setAttribute('aria-label', '더보기' + (cnt ? ' · 새 소식 ' + cnt : ''));
+    $('tabMoreDot').hidden = !cnt; $('tabMoreDot').textContent = cnt > 99 ? '99+' : cnt || ''; more.setAttribute('aria-label', '더보기' + (cnt ? ' · 새 소식 ' + cnt : ''));
     if (!nav.contains(document.activeElement)) nav.scrollLeft = 0;
   }
   function moreSheet() {
@@ -7716,12 +7725,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   }
   function gateMemberSheet() {
     var camera = typeof window.BarcodeDetector === 'function' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-    showSheet('<h2>멤버 확인</h2><form id="gateMemberForm" class="member-form"><label>멤버 번호<input id="gateMemberNo" type="text" autocapitalize="characters" autocomplete="off" maxlength="9" placeholder="GR-000000" required></label>' +
+    showSheet('<h2>멤버 확인</h2><form id="gateMemberForm" class="member-form"><label>멤버 번호<input id="gateMemberNo" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="숫자 6자리만 (GR- 는 자동)" required></label>' +
       '<div class="member-actions"><button class="btn btn-hot" type="submit" id="gateMemberGo">확인</button>' +
       (camera ? '<button class="btn" type="button" id="gateMemberCamera">QR 찍기</button>' : '') + '</div>' +
       '<video id="gateMemberVideo" autoplay muted playsinline hidden></video><div id="gateMemberResult" role="status"></div></form>');
     var root = $('sheet'), form = $('gateMemberForm'), input = $('gateMemberNo'), go = $('gateMemberGo'), result = $('gateMemberResult');
     var btn = $('gateMemberCamera'), video = $('gateMemberVideo'), media = null, timer = null, cycle = 0;
+    input.addEventListener('input', function () { var d = input.value.replace(/\D/g, '').slice(0, 6); input.value = d ? 'GR-' + d : ''; });   // 숫자만 치면 GR- 자동
     function active(n) { return cycle === n && form.isConnected && !root.hidden; }
     function stop() {
       cycle++;
@@ -14160,6 +14170,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       '<label>손님<input id="tbG" maxlength="20" autocomplete="off" value="' + esc(v.g || '') + '" placeholder="예) 수빈 · 순번 · 현장"></label>' +
       '<div class="tbsx">' + [['남', '남자', 'm'], ['여', '여자', 'f'], ['혼', '혼성', 'x']].map(function (x) { return '<button type="button" class="chip sx-' + x[2] + (v.sx === x[0] ? ' on' : '') + '" data-tbsx="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '<span class="tbn"><button type="button" class="chip" data-tbn="-1" aria-label="인원 빼기">−</button><b id="tbN">' + (v.n || 0) + '</b>명<button type="button" class="chip" data-tbn="1" aria-label="인원 더하기">＋</button></span></div>' +
+      '<div class="tbnq" role="group" aria-label="인원 빠르게 고르기">' + [2, 4, 6, 8].map(function (x) { return '<button type="button" class="chip" data-tbq="' + x + '">' + x + '명</button>'; }).join('') + '</div>' +
       '<label>술<input id="tbL" maxlength="20" autocomplete="off" value="' + esc(v.liq || '') + '" placeholder="카마 · 포션 · 오페라 · 레몬드랍"></label><div class="tbliq">' + (t.liqs || []).map(function (x) { return '<button type="button" class="chip" data-tbliq="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div class="tbtg">' + [['sold', '판매'], ['keep', '킵'], ['inn', '게스트']].map(function (x) { return '<button type="button" class="chip' + (v[x[0]] ? ' on' : '') + '" data-tbtg="' + x[0] + '" aria-pressed="' + !!v[x[0]] + '">' + x[1] + '</button>'; }).join('') + (ap ? '' : '<p class="note">★ 판매·🍾 킵은 승인 후 등록 · 게스트는 바로 등록</p>') + '</div>' +
       (ap ? '<label>담당<input id="tbS" maxlength="12" autocomplete="off" placeholder="이름·초성·닉네임 치면 떠요 (예: ㄷㄱ · 동기)" value="' + esc(v.st || '') + '"></label><div class="tbsx tbpick" id="tbSP"></div>' : '<p class="note" style="margin:8px 0 0">담당 · ' + esc(t.me) + '</p>') +
@@ -14195,6 +14206,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     }
     s.querySelectorAll('[data-tbsx]').forEach(function (b) { b.addEventListener('click', function () { sx = sx === b.dataset.tbsx ? '' : b.dataset.tbsx; s.querySelectorAll('[data-tbsx]').forEach(function (x) { x.classList.toggle('on', x.dataset.tbsx === sx); }); }); });
     s.querySelectorAll('[data-tbn]').forEach(function (b) { b.addEventListener('click', function () { n = Math.max(0, Math.min(50, n + +b.dataset.tbn)); $('tbN').textContent = n; }); });
+    s.querySelectorAll('[data-tbq]').forEach(function (b) { b.addEventListener('click', function () { n = +b.dataset.tbq; $('tbN').textContent = n; }); });   // 인원 빠른 칩 (2·4·6·8)
     s.querySelectorAll('[data-tbliq]').forEach(function (b) { b.addEventListener('click', function () { var i = $('tbL'), parts = i.value.split(/\s+/).filter(Boolean), k = parts.indexOf(b.dataset.tbliq); if (k >= 0) parts.splice(k, 1); else parts.push(b.dataset.tbliq); i.value = parts.join(' '); }); });
     // 🟢 게스트만이면 승인 없이 바로 등록 · ★ 판매·🍾 킵이 있으면 승인 요청 (대표 요청 2026-11-19)
     var saveLab = function () { var sb = $('tbSave'); if (!sb || ap || blk) return; sb.textContent = tg.inn && !tg.sold && !tg.keep ? '등록 (바로)' : r && r.status === '거절' ? '고쳐서 다시 신청' : '승인 요청'; };
