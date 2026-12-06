@@ -594,8 +594,8 @@
           app.insertBefore(shortcuts, document.getElementById('view'));
         }
         shortcuts.setAttribute('aria-label', L.t('nav.feed'));
-        shortcuts.innerHTML = '<a href="#/l26_lounge">' + L.esc(L.t('nav.l26_lounge')) + '</a><a href="#/rooms">' +
-          L.esc(L.t(ocNav ? 'nav.openchat' : 'nav.rooms')) + '</a>';
+        shortcuts.innerHTML = '<a href="#/l26_lounge">' + L.esc(L.t('nav.l26_lounge')) + '</a>' +
+          (L.open('rooms') ? '<a href="#/rooms">' + L.esc(L.t(ocNav ? 'nav.openchat' : 'nav.rooms')) + '</a>' : '');   // 대화방 스위치를 끄면 링크도 숨김
       }
     },
     boot: async function () {
