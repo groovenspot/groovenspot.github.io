@@ -421,7 +421,7 @@
   function mountHype(root, active) {
     const boxes = Object.fromEntries(floors.map(([floor]) => [floor, root.querySelector('[data-live-hype="' + floor + '"]')]).filter(([, box]) => box));
     const pending = { '2F': 0, '3F': 0 };
-    let data = null, poll, flushTimer, sending = false, note = { '2F': '', '3F': '' };
+    let data = null, poll, pollDelay = 7000, left = false, flushTimer, sending = false, note = { '2F': '', '3F': '' };
     const fmt = n => Number(n || 0).toLocaleString();
     const live = () => active() && document.contains(root);
     function paint() {
@@ -505,15 +505,23 @@
       if (pending['2F'] || pending['3F']) flushTimer = setTimeout(flush, 1200);
     }
     async function load() {
-      if (!live()) { clearInterval(poll); return; }
-      if (document.hidden || sending) return;
+      if (!live()) return false;
+      if (document.hidden || sending) return true;
       const result = await request('l26_hype');
       if (result?.ok) { data = result; paint(); }
       else if (result?.error === 'closed') { data = null; paint(); }
+      else return null;   // 못 받음
+      return true;
     }
-    load();
-    poll = setInterval(load, 7000);
-    root.addEventListener('l26:leave', () => clearInterval(poll), { once: true });
+    // 못 받으면 다음 요청을 늦춘다(7초 → 14 → 28 → 56 → 60초). 받으면 다시 7초.
+    async function cycle() {
+      const result = await load();
+      if (result === false || left) return;
+      pollDelay = result === null ? Math.min(60_000, pollDelay * 2) : 7000;
+      poll = setTimeout(cycle, pollDelay);
+    }
+    cycle();
+    root.addEventListener('l26:leave', () => { left = true; clearTimeout(poll); }, { once: true });
   }
 
   // DJ 프로필에서도 같은 HYPE 버튼 (2026-11-28): root 안의 [data-live-hype="층"] 칸에 붙임

@@ -97,7 +97,7 @@
   const FLOORS = [['2F', '2F GROOVE'], ['3F', '3F SPOT'], ['', null]];
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const icon = (name, opt) => L.icon ? L.icon(name, opt) : '';
-  let release;
+  let release, pressBack;
 
   // ── 자르기 계산 (원본 픽셀 기준) ── photo = { w, h, z(확대 1~3), cx, cy(보이는 부분의 가운데) }
   function region(photo, ratio) {
@@ -486,6 +486,7 @@
     });
     zoom.addEventListener('input', () => setZoom(Number(zoom.value)));
 
+    pressBack = () => backButton.click();
     backButton.onclick = async () => {
       if (submitting) return;
       if (step === 'write') return show('edit');
@@ -678,7 +679,8 @@
 
   L.screen('compose', {
     nav: 'feed', auth: false, selfGate: true, bar: 'own', tabs: false, title: 'compose4.title', render,
-    leave() { release?.(); release = undefined; }
+    leave() { release?.(); release = undefined; pressBack = undefined; },
+    back() { if (!pressBack) return false; pressBack(); return true; }
   });
   L.screen('tags', { nav: 'me', auth: true, bar: 'own', title: 'compose4.tagsTitle', render: renderTags });
 })();
