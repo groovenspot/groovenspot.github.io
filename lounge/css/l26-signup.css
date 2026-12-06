@@ -83,6 +83,7 @@
   cursor: pointer;
 }
 .l26-kakao-button img { display: block; width: 183px; max-width: 100%; height: auto; }
+.l26-kakao-label { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 183px; height: 45px; padding: 0 14px; color: rgba(0,0,0,.85); font-size: 15px; font-weight: 600; white-space: nowrap; }
 .l26-kakao-button:disabled { opacity: .6; cursor: wait; }
 [data-kakao-settings]:empty { display: none; }
 .l26-kakao-result .shell-choice a { color: inherit; }

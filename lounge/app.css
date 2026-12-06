@@ -276,3 +276,9 @@ html[data-lounge-keyboard] #view .rooms-conversation { --rooms-tabs: 0px; }
 /* 상단 안전 영역: 앱처럼 화면이 상태바·노치 밑까지 찰 때 머리 막대가 가려지지 않게 한다 (브라우저에서는 0 이라 그대로) */
 #app { padding-top: env(safe-area-inset-top); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 6; height: env(safe-area-inset-top); background: var(--bg); pointer-events: none; }
+
+/* 사진첩 날짜로 찾기 */
+.post-day-find { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.post-day-find label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.post-day-find input { flex: 1; min-width: 0; width: auto; min-height: 44px; }
+.post-day-all { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: none; color: var(--txt); font: inherit; font-size: .9rem; }

@@ -204,6 +204,9 @@ Lounge.i18n({zh: {
   "photos.empty": "还没有发布相册。",
   "photos.noPhotos": "此相册暂无可查看的照片。",
   "photos.missing": "无法查看此相册。",
+  "photos.findDay": "按日期查找",
+  "photos.allDays": "查看全部",
+  "photos.noneByDay": "该日期及之前没有相册。",
 
   "user.title": "个人资料",
   "user.followers": "粉丝",

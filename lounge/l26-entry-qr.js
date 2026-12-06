@@ -72,7 +72,26 @@
       button.hidden = !key;
       if (key) button.textContent = t(key);
     }
+    // 앱에 밝기 기능이 들어 있으면 QR이 떠 있는 동안 화면을 가장 밝게 하고, 닫히면 원래 밝기로 되돌린다.
+    let bright = false, dimmer;
+    function brighten() {
+      const screen = L.appPlugin?.('ScreenBrightness');
+      if (!keepAwake || !screen || bright || document.hidden) return;
+      bright = true;
+      Promise.resolve(screen.getBrightness()).then(now => {
+        if (!bright) return;
+        dimmer = now?.brightness;
+        return screen.setBrightness({ brightness: 1 });
+      }).catch(() => {});
+    }
+    function dim() {
+      if (!bright) return;
+      bright = false;
+      const screen = L.appPlugin?.('ScreenBrightness');
+      if (screen && typeof dimmer === 'number') Promise.resolve(screen.setBrightness({ brightness: dimmer })).catch(() => {});
+    }
     async function awake() {
+      brighten();
       if (!keepAwake || lock || locking || !navigator.wakeLock || document.hidden) return;
       locking = true;
       try {
@@ -85,6 +104,7 @@
       } catch {} finally { locking = false; }
     }
     function sleep() {
+      dim();
       const held = lock;
       lock = null;
       held?.release().catch(() => {});

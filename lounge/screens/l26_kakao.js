@@ -146,7 +146,10 @@
       return;
     }
     container.innerHTML = '<button type="button" class="l26-kakao-button" data-kakao-login>' +
-      '<img src="/lounge/assets/kakao-login-ko.png" alt="' + text('login') + '">' +
+      // 한국어는 카카오 공식 이미지, 다른 언어는 같은 규격(노란 바탕·말풍선·검은 글자)으로 글자만 바꿔 그린다.
+      (L.lang === 'ko' || !L.lang ? '<img src="/lounge/assets/kakao-login-ko.png" alt="' + text('login') + '">' :
+        '<span class="l26-kakao-label"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#000" d="M9 1.5C4.58 1.5 1 4.3 1 7.75c0 2.23 1.5 4.19 3.75 5.3l-.95 3.47c-.08.3.27.55.53.37l4.17-2.75c.17.01.33.02.5.02 4.42 0 8-2.8 8-6.25S13.42 1.5 9 1.5z"/></svg>' +
+        text('login') + '</span>') +
       '</button>' + alert + recovery;
     const button = container.querySelector('button');
     button.onclick = async () => {
