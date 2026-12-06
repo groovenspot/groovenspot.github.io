@@ -18,6 +18,11 @@
     vvip7: ["테이블 전용 미니 피켓", "Mini sign for your table", "テーブル用ミニピケット", "桌面专属迷你应援牌"],
     vvip8: ["입장 시 경호팀 안내", "Security escort at entry", "入場時セキュリティ案内", "入场时安保引导"],
     entry: ['입장 QR', 'Entry QR', '入場QR', '入场二维码'],
+    coat: ['짐 보관', 'Coat check', '荷物預かり', '行李寄存'],
+    coatTag: ['보관 번호', 'Tag number', '預かり番号', '寄存号码'],
+    coatHeld: ['찾을 때 직원에게 입장 QR을 보여 주세요.', 'Show your Entry QR to staff to collect it.', '受け取るときはスタッフに入場QRを見せてください。', '取回时请向员工出示入场二维码。'],
+    coatNone: ['짐을 맡길 때 직원에게 입장 QR을 보여 주세요. 무료예요.', 'Show your Entry QR to staff to check your items. It’s free.', '荷物を預けるときはスタッフに入場QRを見せてください。無料です。', '寄存行李时请向员工出示入场二维码。免费。'],
+    coatQr: ['입장 QR 열기', 'Open Entry QR', '入場QRを開く', '打开入场二维码'],
     entryHelp: ['입구 직원에게 QR을 보여 주세요.', 'Show the QR to staff at the entrance.', '入口でスタッフにQRを提示してください。', '请在入口向员工出示二维码。'],
     vip_only: ['VIP·VVIP 전용', 'VIP & VVIP only', 'VIP・VVIP限定', 'VIP・VVIP 专享'],
     vipOnlyHelp: ['방문 혜택(입장 우선·자리 업그레이드·굿즈·신청곡권)은 VIP·VVIP 회원만 받을 수 있어요.', 'Visit benefits (priority entry, seat upgrade, merch, song request) are for VIP and VVIP members only.', '来店特典（優先入場・席アップグレード・グッズ・リクエスト曲）はVIP・VVIP会員限定です。', '到访权益（优先入场、座位升级、周边、点歌）仅限 VIP・VVIP 会员。'],
@@ -316,6 +321,24 @@
     };
   }
 
+  // 🧥 짐 보관: 맡긴 짐이 있으면 번호를 크게 보여 주고, 없으면 맡기는 방법을 알려 준다.
+  async function coatCard(intro) {
+    const card = document.createElement('section');
+    card.className = 'l26-my-card l26-my-coat';
+    card.hidden = true;
+    intro.after(card);
+    const result = await L.api('l26_coat_my');
+    if (!card.isConnected || !result?.ok) return card.remove();
+    const tags = (result.items || []).map(item => String(item.tag));
+    card.innerHTML = '<h2>' + text('coat') + '</h2>' +
+      (tags.length ? '<p class="l26-my-coat-tags"><span>' + text('coatTag') + '</span>' +
+        tags.map(tag => '<strong>' + L.esc(tag) + '</strong>').join('') + '</p>' : '') +
+      '<p class="muted">' + text(tags.length ? 'coatHeld' : 'coatNone') + '</p>' +
+      '<button type="button" class="btn" data-coat-qr>' + text('coatQr') + '</button>';
+    card.querySelector('[data-coat-qr]').onclick = event => openMembershipEntryQr(event.currentTarget);
+    card.hidden = false;
+  }
+
   async function renderMy(root) {
     if (L.me.access?.locked) return L.go('l26_access');
     const followers = L.open('l26_follow_counts');
@@ -332,6 +355,7 @@
       intro.insertAdjacentHTML('afterend', '<div data-l26-keep-card></div>');
       void L.mountKeepCard?.(intro.nextElementSibling);
     }
+    if (L.open('l26_coat')) void coatCard(intro);
     if (followers) void showProfile(root, intro.querySelector('.l26-my-profile-stats'));
     const result = membership && await load(root, () => L.api('l26_return'));
     if (membership && !result) return;
