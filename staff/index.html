@@ -2789,6 +2789,26 @@ html:where([data-theme="light"]) .lounge-chip-plain { color: var(--muted); }
   background: #292733;
 }
 .lounge-entry-result:empty { display: none; }
+/* 🧥 짐 보관 */
+.coat-help { margin: 0 0 12px; color: var(--muted); }
+.coat-photo { display: block; margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
+.coat-h { margin: 22px 0 8px; font-size: 1rem; }
+.coat-h small { font-weight: 600; color: var(--muted); }
+.coat-guest { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.coat-guest h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.coat-sub, .coat-empty { margin: 0 0 8px; color: var(--muted); }
+.coat-guest form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.coat-guest form label { flex: 1; min-width: 120px; }
+.coat-guest form input { font-size: 1.4rem; font-weight: 800; text-align: center; }
+.coat-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.coat-row b { min-width: 64px; font-size: 1.25rem; }
+.coat-row span { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coat-row .btn, .coat-user .btn, .coat-add .btn { width: auto; min-height: 44px; flex: none; padding: 0 14px; }
+.coat-users { display: flex; flex-wrap: wrap; gap: 8px; }
+.coat-user { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 12px; white-space: nowrap; }
+.coat-add { display: flex; gap: 8px; margin-top: 10px; }
+.coat-add select { flex: 1 1 0; width: auto; min-width: 0; }
+.lounge-msg .btn { margin-left: 8px; min-height: 44px; }
 .lounge-entry-result strong {
   display: block;
   font-size: clamp(1.4rem, 6vw, 2rem);
@@ -9042,6 +9062,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     entryConfigPending = loungeRequest('config').then(result => result.open || {}, () => ({})).then(config => {
       entryConfig = config;
       document.querySelectorAll('[data-lounge="inviteLink"]').forEach(button => { button.hidden = config.l26_open_signup !== true; });
+      document.querySelectorAll('[data-lounge="coat"]').forEach(button => { button.hidden = config.l26_coat !== true; });
       const menu = document.querySelector('.lounge-menu');
       const tierMenu = menu?.querySelector('[data-tier-management]');
       if (config.l26_vip_tier !== true) tierMenu?.remove();
@@ -9070,6 +9091,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (roles.checkin) links.push(['checkin', '입구 체크인 QR / Check-in QR', 'shield'],
       ['entry', '입장 QR 스캔 / Scan entry QR', 'shield'],
       ['returnBenefits', '방문 혜택 처리 / Visit benefits', 'note']);
+    if (state.data?.coat) links.push(['coat', '🧥 짐 보관 / Coat check', 'note']);
     links.push(['returnScore', '재접속 기여 점수 / Activation score', 'chart']);
     if (state.s.team === 'DJ팀') links.push(['djReview', GrooveDjReview.label('mine'), 'chart']);
     if (roles.dj || roles.crowd || roles.line) links.push(['tonight', '오늘 밤 입력 / Tonight setup', 'clock']);
@@ -9087,6 +9109,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
           (page === 'entry' && entryConfig?.l26_entry !== true) || (page === 'checkin' && entryConfig?.l26_entry === true) ||
           (page === 'returnBenefits' && !Object.hasOwn(entryConfig || {}, 'l26_return')) ||
           (page === 'returnScore' && entryConfig?.l26_staff_score !== true) ||
+          (page === 'coat' && entryConfig?.l26_coat !== true) ||
           (page === 'djReview' && entryConfig?.l26_dj_feedback !== true) ? ' hidden' : ''))).join('') + '</div>';
   }
   function loungeQuick() {
@@ -9095,6 +9118,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     const roles = loungeRoles(), links = [];
     loungeEntryConfig();
     if (roles.checkin && entryConfig?.l26_entry === true) links.push(['entry', '입장 QR 스캔', 'Scan entry QR', 'shield']);
+    if (state.data?.coat && entryConfig?.l26_coat === true) links.push(['coat', '짐 보관', 'Coat check', 'note']);
     if (roles.dj || roles.crowd || roles.line) links.push(['tonight', '오늘 밤', 'Tonight', 'clock']);
     if (roles.manage) links.push(['reports', '라운지 검수', 'Review', 'note'], ['display', '전광판', 'Display', 'tv']);
     area.hidden = !links.length;
@@ -9105,7 +9129,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       '<span class="lounge-quick-icon">' + opIco(icon) + (page === 'reports' ? loungeReportBadge() : '') + '</span>' +
       '<span>' + ko + '<small>' + en + '</small></span>',
       'type="button" data-quick-lounge="' + page + '"')).join('');
-    const screens = { entry: loungeEntryScanner, tonight: loungeTonight, reports: loungeManage, display: () => loungeManage('display') };
+    const screens = { entry: loungeEntryScanner, coat: loungeCoat, tonight: loungeTonight, reports: loungeManage, display: () => loungeManage('display') };
     area.querySelectorAll('button').forEach(button => { button.onclick = screens[button.dataset.quickLounge]; });
     if (roles.manage) { loungePaintReportBadges(); loungeRefreshReportBadges(); }
   }
@@ -9325,6 +9349,213 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         status.textContent = '선택한 링크를 복사해 주세요. / Copy the selected link.';
       }
     };
+  }
+
+  // 🧥 짐 보관 (대표 요청 2026-12-06): 손님 앱의 입장 QR을 찍고 번호표 번호를 눌러 맡는다. 찾을 때 다시 찍으면 번호가 나온다.
+  //   처리할 수 있는 사람: 대표·김동기·양진호 + 그 셋이 '담당 직원'으로 넣은 사람 (서버 coat · coatEdit)
+  function loungeCoat() {
+    const session = state.s?.token;
+    if (!session || !state.data?.coat) return;
+    const root = loungeSheet('🧥 짐 보관 / Coat check',
+      '<div class="lounge-body coat">' +
+      '<p class="coat-help">손님 앱의 <b>입장 QR</b>을 찍고 번호표 번호를 눌러 주세요. 찾을 때도 QR을 찍으면 번호가 나와요.</p>' +
+      '<video playsinline muted hidden aria-label="카메라 / Camera" style="width:100%;max-height:40dvh"></video>' +
+      loungeButton('📷 손님 QR 찍기 / Scan guest QR', 'type="button" data-coat-camera', true) +
+      '<label class="coat-photo">카메라가 안 되면 QR 사진 / QR photo <input type="file" accept="image/*" capture="environment" data-coat-photo></label>' +
+      '<div data-coat-guest></div>' +
+      '<h3 class="coat-h">지금 맡은 짐 <span data-coat-count></span></h3><div data-coat-list class="coat-list"><p class="coat-empty">불러오는 중…</p></div>' +
+      (state.data?.coatEdit ? '<h3 class="coat-h">담당 직원 <small>대표·김동기·양진호가 정해요</small></h3><div data-coat-users><p class="coat-empty">불러오는 중…</p></div>' : '') +
+      '</div>');
+    const video = root.querySelector('video'), msg = root.querySelector('.lounge-msg');
+    const camera = root.querySelector('[data-coat-camera]'), photo = root.querySelector('[data-coat-photo]');
+    const guestBox = root.querySelector('[data-coat-guest]'), listBox = root.querySelector('[data-coat-list]'), countBox = root.querySelector('[data-coat-count]');
+    const usersBox = root.querySelector('[data-coat-users]');
+    const frame = document.createElement('canvas'), pen = frame.getContext('2d', { willReadFrequently: true });
+    const live = () => root.isConnected && state.s?.token === session;
+    const send = (op, body) => loungeStaff(session, 'l26_coat', { ...body, op });
+    const clock = at => { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const WHY = { entry_qr: 'QR이 만료됐어요. 손님에게 새 QR을 받아 주세요.', qr: '손님 앱의 입장 QR을 찍어 주세요.', scan: '시간이 지났어요. 손님 QR을 다시 찍어 주세요.',
+      tag: '번호는 1~9999 숫자로 눌러 주세요.', tag_taken: '이미 다른 짐에 쓰고 있는 번호예요.', limit: '한 손님은 5개까지 맡길 수 있어요.',
+      missing: '이미 처리됐거나 없는 짐이에요.', closed: '짐 보관 기능이 꺼져 있어요.', forbidden: '짐 보관 담당만 쓸 수 있어요.', busy: '잠시 뒤 다시 눌러 주세요.' };
+    const say = (text, bad) => { msg.textContent = text; msg.classList.toggle('ok', !bad); };
+    const fail = error => say(WHY[error.message] || ('안 됐어요. 다시 눌러 주세요. (' + loungeError(error) + ')'), true);
+    let stream, ticker, cameraRun = 0, busy = false, guest = null, undo = null;
+
+    function stopCamera() {
+      cameraRun++;
+      clearInterval(ticker);
+      stream?.getTracks().forEach(track => track.stop());
+      stream = null;
+      video.srcObject = null;
+      video.hidden = true;
+      camera.textContent = '📷 손님 QR 찍기 / Scan guest QR';
+    }
+    const observer = new MutationObserver(() => {
+      if (live()) return;
+      stopCamera();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    });
+    observer.observe($('sheet'), { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    function onVisibility() { if (document.hidden) stopCamera(); }
+    document.addEventListener('visibilitychange', onVisibility);
+
+    function decode(source, width, height, scan) {
+      const scale = Math.min(1, 960 / Math.max(width, height));
+      frame.width = Math.max(1, Math.round(width * scale));
+      frame.height = Math.max(1, Math.round(height * scale));
+      pen.drawImage(source, 0, 0, frame.width, frame.height);
+      const image = pen.getImageData(0, 0, frame.width, frame.height);
+      try { return scan(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' })?.data; }
+      finally { frame.width = 0; }
+    }
+
+    // 한 번에 한 요청만: 두 번 눌러도 같은 일이 두 번 가지 않게
+    async function run(job) {
+      if (busy || !live()) return;
+      busy = true;
+      root.querySelectorAll('button, input').forEach(el => { el.disabled = true; });
+      try { await job(); } catch (error) { if (live()) fail(error); }
+      finally {
+        busy = false;
+        if (live()) root.querySelectorAll('button, input').forEach(el => { el.disabled = false; });
+      }
+    }
+    const row = (item, who) => '<div class="coat-row"><b>' + esc(item.tag) + '번</b><span>' + (who ? esc(item.nick || '탈퇴한 손님') + ' · ' : '') + clock(item.at) +
+      (item.biz_day ? ' <small>' + esc(String(item.biz_day).slice(5)) + '</small>' : '') + '</span>' +
+      '<button class="btn" type="button" data-coat-out="' + esc(item.id) + '" data-tag="' + esc(item.tag) + '">돌려주기</button></div>';
+
+    function paintGuest() {
+      if (!guest) { guestBox.innerHTML = ''; return; }
+      guestBox.innerHTML = '<div class="coat-guest"><h3>' + esc(guest.nick) + ' 님</h3>' +
+        (guest.items.length ? '<p class="coat-sub">맡긴 짐</p>' + guest.items.map(item => row(item, false)).join('') : '<p class="coat-sub">맡긴 짐이 없어요.</p>') +
+        '<form data-coat-in><label>번호표 번호 <input data-coat-tag type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="예: 37"></label>' +
+        loungeButton('이 번호로 맡기기', 'type="submit"', true) + '</form></div>';
+      guestBox.querySelector('[data-coat-in]').onsubmit = event => {
+        event.preventDefault();
+        const tag = guestBox.querySelector('[data-coat-tag]').value.trim().replace(/^0+/, '');
+        if (!/^[1-9]\d{0,3}$/.test(tag)) return say(WHY.tag, true);
+        run(async () => {
+          const result = await send('in', { scan_id: guest.scan_id, tag });
+          if (!live()) return;
+          guest.items = result.items || [];
+          undo = null;
+          paintGuest();
+          say(tag + '번으로 맡았어요. 손님 앱에도 번호가 떠요.');
+          await loadList();
+        });
+      };
+      guestBox.querySelector('[data-coat-tag]').focus();
+    }
+    function bindOut(box) {
+      box.querySelectorAll('[data-coat-out]').forEach(button => {
+        button.onclick = () => run(async () => {
+          const id = button.dataset.coatOut, tag = button.dataset.tag;
+          const result = await send('out', { id });
+          if (!live()) return;
+          if (guest) { guest.items = guest.items.filter(item => item.id !== id); paintGuest(); bindOut(guestBox); }
+          undo = { id, tag };
+          msg.classList.add('ok');
+          msg.innerHTML = esc(result.tag || tag) + '번 돌려줬어요. <button class="btn" type="button" data-coat-undo>잘못 눌렀어요 · 되돌리기</button>';
+          msg.querySelector('[data-coat-undo]').onclick = () => run(async () => {
+            await send('undo', { id: undo.id });
+            if (!live()) return;
+            say(undo.tag + '번을 다시 맡은 상태로 되돌렸어요.');
+            undo = null;
+            guest = null; paintGuest();
+            await loadList();
+          });
+          await loadList();
+        });
+      });
+    }
+    async function loadList() {
+      const result = await send('list', {});
+      if (!live()) return;
+      const items = result.items || [];
+      countBox.textContent = items.length + '개';
+      listBox.innerHTML = items.length ? items.map(item => row(item, true)).join('') : '<p class="coat-empty">맡은 짐이 없어요.</p>';
+      bindOut(listBox);
+      if (guest) bindOut(guestBox);
+    }
+
+    function accept(qr) {
+      if (typeof qr !== 'string' || !/^l26\.[A-Za-z0-9_-]{43}$/.test(qr)) return say(WHY.qr, true);
+      stopCamera();
+      run(async () => {
+        say('손님 확인 중…');
+        const result = await send('scan', { qr });
+        if (!live()) return;
+        guest = { scan_id: result.scan_id, nick: result.nick, items: result.items || [] };
+        paintGuest();
+        bindOut(guestBox);
+        say(guest.items.length ? '맡긴 짐: ' + guest.items.map(item => item.tag + '번').join(', ') : '번호표 번호를 눌러 주세요.');
+      });
+    }
+    camera.onclick = async () => {
+      if (stream) return stopCamera();
+      const turn = ++cameraRun;
+      try {
+        const scan = await loadEntryDecoder();
+        if (!live() || document.hidden || turn !== cameraRun) return;
+        const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+        if (!live() || document.hidden || turn !== cameraRun) { next.getTracks().forEach(track => track.stop()); return; }
+        stream = next;
+        video.srcObject = stream;
+        video.hidden = false;
+        await video.play();
+        if (!live() || turn !== cameraRun) return;
+        camera.textContent = '카메라 끄기 / Stop camera';
+        say('');
+        ticker = setInterval(() => {
+          if (!live() || document.hidden) return stopCamera();
+          if (busy || video.readyState < 2 || !video.videoWidth) return;
+          const qr = decode(video, video.videoWidth, video.videoHeight, scan);
+          if (qr) accept(qr);
+        }, 180);
+      } catch {
+        if (turn === cameraRun) { stopCamera(); say('카메라를 열 수 없어요. QR 사진을 골라 주세요.', true); }
+      }
+    };
+    photo.onchange = async () => {
+      const file = photo.files[0];
+      photo.value = '';
+      if (!file || busy) return;
+      stopCamera();
+      let image;
+      try {
+        const scan = await loadEntryDecoder();
+        if (!live()) return;
+        image = await createImageBitmap(file);
+        if (live()) accept(decode(image, image.width, image.height, scan));
+      } catch { if (live()) say('사진을 읽을 수 없어요.', true); }
+      finally { image?.close(); }
+    };
+
+    // 담당 직원 넣고 빼기 (대표·김동기·양진호만 보임)
+    function paintUsers(data) {
+      if (!usersBox) return;
+      const list = data.list || [], cands = (data.cands || []).filter(c => !list.includes(c.name));
+      usersBox.innerHTML = '<div class="coat-users">' + (list.length ? list.map(name => '<span class="coat-user">' + esc(name) +
+        ' <button type="button" class="btn" data-coat-user-off="' + esc(name) + '" aria-label="' + esc(name) + ' 빼기">빼기</button></span>').join('') :
+        '<p class="coat-empty">아직 없어요. 대표·김동기·양진호는 바로 쓸 수 있어요.</p>') + '</div>' +
+        '<div class="coat-add"><select data-coat-user-pick><option value="">직원 고르기</option>' + cands.map(c => '<option value="' + esc(c.name) + '">' + esc(c.name) +
+        (c.team ? ' · ' + esc(c.team) : '') + '</option>').join('') + '</select>' + loungeButton('담당으로 넣기', 'type="button" data-coat-user-on') + '</div>';
+      const change = (name, on) => run(async () => {
+        const next = await loungeStaff(session, 'l26_coat_users', { name, on });
+        if (!live()) return;
+        paintUsers(next);
+        say(name + (on ? ' 님을 담당으로 넣었어요.' : ' 님을 담당에서 뺐어요.'));
+      });
+      usersBox.querySelectorAll('[data-coat-user-off]').forEach(button => { button.onclick = () => change(button.dataset.coatUserOff, false); });
+      usersBox.querySelector('[data-coat-user-on]').onclick = () => {
+        const name = usersBox.querySelector('[data-coat-user-pick]').value;
+        if (name) change(name, true); else say('넣을 직원을 골라 주세요.', true);
+      };
+    }
+    loadList().catch(error => { if (live()) { listBox.innerHTML = '<p class="coat-empty">목록을 불러오지 못했어요.</p>'; fail(error); } });
+    if (usersBox) loungeStaff(session, 'l26_coat_users', {}).then(data => { if (live()) paintUsers(data); },
+      () => { if (live()) usersBox.innerHTML = '<p class="coat-empty">담당 목록을 불러오지 못했어요.</p>'; });
   }
 
   function loungeEntryScanner() {
@@ -11662,7 +11893,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       '<li>같은 손님에게 반복 메시지</li><li>술 강요 문구</li></ul></section></div>');
   }
   function bindLoungeMenu(area) {
-    const screens = { join: () => loungeQr(false), inviteLink: loungeStaffInviteLink, checkin: () => loungeQr(true), entry: loungeEntryScanner,
+    const screens = { join: () => loungeQr(false), inviteLink: loungeStaffInviteLink, checkin: () => loungeQr(true), entry: loungeEntryScanner, coat: loungeCoat,
       returnBenefits: loungeReturnBenefits, returnScore: loungeReturnScore, djReview: loungeDjMine, tonight: loungeTonight, manage: loungeManage,
       vote: () => loungeManage('vote'), sales: loungeSales, linked: loungeLinkStatus, partners: loungePartnerSheet, guide: loungeGuide };
     area.querySelectorAll('[data-lounge]').forEach(b => { b.onclick = screens[b.dataset.lounge]; });
