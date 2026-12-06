@@ -278,7 +278,7 @@
       '<div class="community-feed" data-community-feed aria-live="polite"><p class="muted">' + t('loading') + '</p></div>' +
       link('feed', t('viewFeed'), 'community-more') + '</section>' +
       '<section class="community-timetables" hidden></section>' +
-      '<div class="community-shortcuts">' + link('rooms', chatLabel, 'community-more') +
+      '<div class="community-shortcuts">' + (L.open('rooms') ? link('rooms', chatLabel, 'community-more') : '') +
       link(L.open('l26_play') ? 'l26_play' : 'play', t('play'), 'community-more') + '</div>';
 
     const account = root.querySelector('[data-official-card]');

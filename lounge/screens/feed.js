@@ -1292,7 +1292,7 @@ const LoungePostUI = (() => {
       }
       feed.querySelector('[data-feed-body]').before(titleRow);
       actions.append(compose, search);
-      actions.insertAdjacentHTML('beforeend',
+      if (L.open('rooms')) actions.insertAdjacentHTML('beforeend',   // 대화방 스위치를 끄면 링크도 숨김
         '<a class="ui-bar-btn feed4-openchat" href="#/rooms" aria-label="' + chat + '" title="' + chat + '">' +
         L.icon('comment') + '</a>');
       tools.insertAdjacentHTML('afterend', '<div class="feed4-shortcuts">' +
