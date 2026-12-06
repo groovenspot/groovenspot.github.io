@@ -2527,6 +2527,13 @@ html .bell[hidden] { display: none; }
 .top > .who { margin-left: auto; flex-wrap: nowrap; }
 html .topnote .byebtn { min-height: 36px; padding: 0 14px !important; font-size: 13px !important; border-radius: 18px; }
 .tnwait { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 18px; border: 1px solid rgba(255,176,32,.6); background: rgba(255,176,32,.14); color: var(--warn); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.tnfirst { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 18px; border: 1px solid var(--g); background: rgba(255,122,26,.12); color: var(--txt); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.fgs { display: grid; gap: 10px; margin: 0 0 14px; }
+.fg { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; }
+.fg.ok { border-color: rgba(60,200,120,.55); }
+.fg h3 { margin: 0; font-size: 16px; }
+.fg p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.fg .btn { width: 100%; min-height: 44px; margin: 4px 0 0; }
 .tnwait b { min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--warn); color: #1a1200; font-size: 13px; text-align: center; }
 .tnpush { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 12px; border: 1px solid rgba(255,90,90,.55); background: rgba(255,90,90,.12); font-size: 13.5px; font-weight: 700; line-height: 1.35; }
 .tnpush > span { flex: 1 1 auto; min-width: 0; }
@@ -3001,6 +3008,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   <div class="topnote" id="topNote" hidden>
     <button type="button" class="byebtn" id="byeBtn" hidden><svg class="cei cei-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>영업종료</span></button>
     <button type="button" class="tnwait" id="tnWait" hidden aria-label="테이블 대기 명단 보기">🪑 테이블 대기 <b id="tnWaitN">0</b></button>
+    <button type="button" class="tnfirst" id="tnFirst" hidden>👋 처음 설정 3단계</button>
     <div class="tnpush" id="tnPush" hidden role="status"><span id="tnPushT"></span><button type="button" class="btn btn-hot" id="tnPushB">켜기</button></div>
   </div>
 </header>
@@ -3734,7 +3742,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   document.querySelectorAll('#tabs button').forEach(function (b) { b.addEventListener('click', function () { goTab(b.dataset.tab); }); });
 
   function paintTabs(d) {
-    try { paintTbWait(); if (state.bellSt) paintPushNote(state.bellSt); } catch (e) {}
+    try { paintTbWait(); if (state.bellSt) paintPushNote(state.bellSt); paintFirst(); } catch (e) {}
     var edu = d.notes.filter(function (n) { return n.kind === '교육'; }), notes = d.notes.filter(function (n) { return n.kind !== '교육' && n.kind !== '규칙'; });
     var pending = (d.accounts || []).filter(function (a) { return a.status === '대기'; }).length;
     var bu = d.board && d.board.unread || 0, du = d.dm && d.dm.unread || 0;
@@ -8750,7 +8758,32 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     }
     topNotePaint();
   }
-  function topNotePaint() { var t = $('topNote'); if (!t) return; var h = $('tnWait').hidden && $('tnPush').hidden && $('byeBtn').hidden; if (t.hidden !== h) { t.hidden = h; dmFitSoon(); } }   // 위 이름 줄 높이가 바뀌면 메시지 틀도 다시 맞춤
+  // 👋 처음 설정 3단계 (2026-12-06): 알림 켜기 → 홈 화면에 추가 → 내 탭. 이 폰에서 '다 봤어요'를 누를 때까지 맨 위에 작은 버튼으로만 (화면을 막지 않음).
+  function firstKey() { return state.s && state.s.name ? 'gs_first:' + key(state.s.name) : ''; }
+  function firstDone() { var k = firstKey(); try { return !k || localStorage.getItem(k) === '1'; } catch (e) { return true; } }
+  function paintFirst() { var b = $('tnFirst'); if (!b) return; b.hidden = !(state.s && state.data) || firstDone(); topNotePaint(); }
+  function firstSheet() {
+    if (!state.s || !state.data) return;
+    bellState().then(function (st) {
+      var app = standalone(), on = st === 'on';
+      var home = app ? '이미 홈 화면 앱으로 열었어요.'
+        : IOS ? '사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>. 그다음 홈 화면의 <b>GROOVE STAFF</b> 아이콘으로 열어요. (아이폰은 이렇게 해야 알림이 와요)'
+        : ANDROID ? '크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). 그다음 홈 화면의 <b>GROOVE STAFF</b> 아이콘으로 열어요. (알림이 더 잘 와요)'
+        : '휴대폰에서 <b>그루브.site/staff</b> 를 열어 홈 화면에 추가하면 앱처럼 쓸 수 있어요.';
+      showSheet('<h2>👋 처음 설정 3단계</h2><p class="sub">이 세 가지만 해 두면 호출·업무를 놓치지 않아요.</p><div class="fgs">' +
+        '<div class="fg' + (on ? ' ok' : '') + '"><h3>' + (on ? '✅' : '1.') + ' 알림 켜기</h3><p>' + (on ? '이 폰은 알림이 켜져 있어요.' : '순번 호출·테이블·업무 알림이 이 폰으로 와요. 앱을 닫아도 와요.') + '</p>' + (on ? '' : '<button type="button" class="btn btn-hot" id="fgBell">' + (st === 'off' ? '알림 켜기' : '알림 켜는 법') + '</button>') + '</div>' +
+        '<div class="fg' + (app ? ' ok' : '') + '"><h3>' + (app ? '✅' : '2.') + ' 홈 화면에 추가</h3><p>' + home + '</p></div>' +
+        '<div class="fg"><h3>3. 내 탭 알기</h3><p>폰은 화면 아래에 <b>앞의 4개 탭</b>이 보이고 나머지는 <b>☰ 더보기</b>에 있어요. 자주 쓰는 탭을 앞으로 옮길 수 있어요. 놓친 알림은 <b>내 프로필 → 🔔 지난 알림</b>에서 다시 볼 수 있어요.</p><button type="button" class="btn" id="fgTabs">↕ 탭 순서 바꾸기</button></div>' +
+        '</div><button type="button" class="btn btn-ok" id="fgDone">다 봤어요 · 이 안내 그만 보기</button>');
+      $('sheetX').textContent = '나중에';
+      var close = function () { $('sheet').hidden = true; $('sheet').innerHTML = ''; };
+      if ($('fgBell')) $('fgBell').addEventListener('click', function () { close(); updateBell(true); });
+      $('fgTabs').addEventListener('click', function () { close(); tabOrderSheet(); });
+      $('fgDone').addEventListener('click', function () { try { localStorage.setItem(firstKey(), '1'); } catch (e) {} close(); paintFirst(); });
+    });
+  }
+  $('tnFirst').addEventListener('click', firstSheet);
+  function topNotePaint() { var t = $('topNote'); if (!t) return; var h = $('tnWait').hidden && $('tnPush').hidden && $('byeBtn').hidden && $('tnFirst').hidden; if (t.hidden !== h) { t.hidden = h; dmFitSoon(); } }   // 위 이름 줄 높이가 바뀌면 메시지 틀도 다시 맞춤
   $('tnPushB').addEventListener('click', function () { updateBell(true); });
   // 🪑 테이블 대기 배지 (직원 건의 2026-11-22): 대기 명단이 있으면 어느 탭에서든 '🪑 테이블 대기 N' → 누르면 테이블 탭 대기 명단. 0이면 숨김. 테이블을 보는 사람만(경호팀 빼고)
   function tbWaitOk() { var d = state.data; return !!(state.s && d && d.table && !d.guard); }
