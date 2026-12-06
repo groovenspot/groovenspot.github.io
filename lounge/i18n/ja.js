@@ -204,6 +204,9 @@ Lounge.i18n({ja: {
   "photos.empty": "まだアルバムがありません。",
   "photos.noPhotos": "このアルバムには表示できる写真がありません。",
   "photos.missing": "このアルバムは表示できません。",
+  "photos.findDay": "日付で探す",
+  "photos.allDays": "すべて表示",
+  "photos.noneByDay": "この日付以前のアルバムはありません。",
 
   "user.title": "プロフィール",
   "user.followers": "フォロワー",
