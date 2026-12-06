@@ -8,3 +8,9 @@
 .l26-apple-button { width: 220px; height: 48px; background: #000; color: #fff; font-size: 16px; }
 [data-theme="dark"] .l26-apple-button { background: #fff; color: #000; }
 .l26-naver-button { background: #03c75a; color: #fff; }
+
+/* 아이폰 앱: 카카오·네이버를 사파리로 여는 안내 (2026-12-06) */
+.l26-app-wait { display: grid; gap: 10px; width: 100%; padding: 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; }
+.l26-app-wait p { margin: 0; }
+.l26-app-wait .btn { text-align: center; }
+.l26-app-wait .shell-link { justify-self: start; text-align: left; }
