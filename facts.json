@@ -1,0 +1,141 @@
+{
+ "_about": "Official machine-readable facts for Groove & Spot (그루브앤스팟), a nightclub in Seomyeon, Busan, Korea. Same content as the human page https://xn--2i0bl1s25d.site/facts/ (and /en/facts/). Prices in KRW, VAT included.",
+ "updated": "2026-12-06",
+ "name": "Groove & Spot",
+ "alternate_names": [
+  "그루브앤스팟",
+  "Groove & Spot",
+  "GROOVE N SPOT",
+  "Groove Club Busan",
+  "그루브 클럽",
+  "GROOVE CLUB BUSAN"
+ ],
+ "type": "Nightclub (two floors: 2F hip-hop & R&B \"GROOVE\", 3F EDM \"SPOT\")",
+ "address": {
+  "ko": "부산광역시 부산진구 중앙대로680번가길 52, 2~3층",
+  "en": "2F–3F, 52 Jungang-daero 680beonga-gil, Busanjin-gu, Busan, South Korea",
+  "nearest_station": "Seomyeon Station (Busan Metro Lines 1 & 2), Exit 3, 3-minute walk"
+ },
+ "phone": "+82-507-1301-5970",
+ "website": "https://xn--2i0bl1s25d.site/",
+ "hours": {
+  "sun_thu": "21:30-06:00",
+  "fri_sat_and_eve_of_holidays": "21:00-07:00",
+  "open_days": "every night, 365 days",
+  "last_entry": "none",
+  "re_entry": true
+ },
+ "entry": {
+  "fee_krw": 0,
+  "fee_note": "Free — always ₩0, including weekends, events and guest DJ nights",
+  "min_age": "19+ by Korean year-age (birth year). A physical ID is required.",
+  "foreigners": "An original passport is all you need (no residence card). Lots of foreign guests.",
+  "dress_code": "Overly casual wear, tracksuits, slippers and sports sandals may be refused at the door.",
+  "groups": "Male groups are welcome · guest list has no headcount limit"
+ },
+ "deals_before_midnight": {
+  "shot": {
+   "price_krw": 1000,
+   "six_shots_krw": 5000,
+   "what": "tequila or lemon-drop shot",
+   "condition": "order at the bar before 00:00"
+  },
+  "bottle": {
+   "price_krw": 30000,
+   "what": "one bottle of tequila, energy liqueur or sparkling + 2 mixers",
+   "condition": "order at the bar before 00:00, no quantity limit"
+  },
+  "ko": "데킬라·레몬드랍 샷 1잔 1,000원, 6잔 5,000원(섞어서 가능) — 자정(12시) 전 바 주문 / 데킬라·에너지 리큐르·스파클링 중 1병 + 음료 2개 — 자정 전 바 주문, 수량 제한 없음"
+ },
+ "bar_menu_krw": {
+  "cocktail": [
+   6000,
+   10000
+  ],
+  "shooter_bomb": [
+   6000,
+   43000
+  ],
+  "bottled_beer": [
+   8000,
+   10000
+  ],
+  "non_alcoholic": [
+   7000,
+   9000
+  ],
+  "bar_only_bottle_set": [
+   80000,
+   80000
+  ]
+ },
+ "table_bottles_krw": {
+  "floor2_from": 80000,
+  "floor3_from": 170000,
+  "highest": 2200000,
+  "full_menu": "https://xn--2i0bl1s25d.site/menu/",
+  "booking": "Tables are booked through a club manager (MD). Leave a request on the booking page and a manager will contact you. No booking needed for the bar.",
+  "booking_page": "https://xn--2i0bl1s25d.site/en/reserve/"
+ },
+ "facilities": {
+  "payment": "Card, Samsung Pay, Kakao Pay, bank transfer, cash (KRW and USD)",
+  "smoking": "Smoking room on each floor",
+  "lockers": "Paid lockers",
+  "parking": "No private parking — use nearby paid lots",
+  "solo": "2F solo bar seats (H seats) make it easy to come alone",
+  "birthday_cake": "Outside cakes for table bookings only",
+  "lost_and_found": "Found items are posted with photos by date on the Lost & Found page; pick up from 8 PM the same day. https://xn--2i0bl1s25d.site/lost/"
+ },
+ "upcoming_events": [
+  {
+   "date": "2026-12-06",
+   "title": "SUNDAY NIGHT",
+   "floor": "2F+3F",
+   "doors": "21:30",
+   "djs": [
+    "MUTE",
+    "WOOK2",
+    "TARO",
+    "ROAD",
+    "UZI",
+    "ZINO",
+    "BILL",
+    "N",
+    "A:ETH",
+    "KURO",
+    "ROAD x DIA",
+    "ZET",
+    "MUTE x TARO",
+    "EZZY"
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "title": "VIP PARTY with LXX HOWL",
+   "floor": "2F+3F",
+   "doors": "21:00",
+   "djs": [
+    "LXX HOWL"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "title": "2026 GROOVE & SPOT AWARDS",
+   "floor": "2F+3F",
+   "doors": "21:00",
+   "djs": []
+  }
+ ],
+ "official_channels": {
+  "instagram": "https://www.instagram.com/groovenspot/",
+  "youtube": "https://www.youtube.com/@GROOVEBUSAN"
+ },
+ "pages": {
+  "facts_ko": "https://xn--2i0bl1s25d.site/facts/",
+  "facts_en": "https://xn--2i0bl1s25d.site/en/facts/",
+  "info": "https://xn--2i0bl1s25d.site/en/info/",
+  "menu": "https://xn--2i0bl1s25d.site/en/menu/",
+  "events": "https://xn--2i0bl1s25d.site/en/events/",
+  "guides": "https://xn--2i0bl1s25d.site/en/guide/"
+ }
+}
