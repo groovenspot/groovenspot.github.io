@@ -92,7 +92,6 @@
   const button = (key, attr, hot = false) => '<button type="button" class="btn' + (hot ? ' btn-hot' : '') +
     '" ' + attr + '>' + text(key) + '</button>';
   const formatPoints = value => L.esc(new Intl.NumberFormat(L.lang).format(value));
-  let qrScript;
 
   function stylesheet() {
     if (document.getElementById('l26-my-css')) return;
@@ -107,16 +106,7 @@
     // The existing dialog issues l26_entry_issue. Switch this adapter to the shared ENTRY component.
     control.disabled = true;
     try {
-      if (!L.showEntryQr) {
-        qrScript ||= new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = '/lounge/screens/l26_entry.js';
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.append(script);
-        }).catch(error => { qrScript = null; throw error; });
-        await qrScript;
-      }
+      await L.loadEntryQr();
       if (control.isConnected) L.showEntryQr();
     } catch {
       if (control.isConnected) L.toast(L.t('core.unavailable'));

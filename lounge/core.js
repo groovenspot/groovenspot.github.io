@@ -178,13 +178,13 @@
       var mode = L.previewMode();
       if (t && b.token === t && mode) b.preview_mode = mode;
       var options = { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(b) };
-      var timeout;
-      if (a === 'config' || a === 'l26_active') {
-        var controller = new AbortController();
-        if (a === 'config') options.cache = 'no-store';
-        options.signal = controller.signal;
-        timeout = setTimeout(() => controller.abort(), 5000);
-      }
+      // 모든 요청에 시간 제한 — 신호가 약한 현장에서 '불러오는 중'으로 멈추지 않고 network 오류로 끝난다.
+      // config·활동 기록은 5초, 보통 요청은 12초, 본문이 큰 요청(사진이 든 글 등)은 60초.
+      var controller = new AbortController();
+      if (a === 'config') options.cache = 'no-store';
+      options.signal = controller.signal;
+      var timeout = setTimeout(() => controller.abort(),
+        a === 'config' || a === 'l26_active' ? 5000 : options.body.length > 100000 ? 60000 : 12000);
       return fetch(API, options).then(function (r) {
         if ((a === 'config' || a === 'l26_active') && !r.ok) return { error: 'server' };
         return r.json();
@@ -210,7 +210,7 @@
           }
           return j && typeof j === 'object' ? j : { error: 'server' };
         }).catch(function () { return { error: 'network' }; })
-        .finally(() => { if (timeout !== undefined) clearTimeout(timeout); });
+        .finally(() => clearTimeout(timeout));
     },
     // The profile menu can use an already signed-in Staff app session on this origin.
     staffAdmin: async function () {
