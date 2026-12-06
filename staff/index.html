@@ -7195,6 +7195,18 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var cls = d < 0 ? 'late' : d <= 7 ? 'soon' : '';
     return '<span class="chip dd ' + cls + '">' + (d < 0 ? '만료 ' + (-d) + '일 지남' : d === 0 ? '오늘 만료' : 'D-' + d) + '</span>';
   }
+  // 🔎 비슷한 손님 찾기 (2026-12-06): 이름 일부·초성(ㅅㅂ)·치는 중인 낱자·연락처 뒤 4자리 — 같은 손님이 둘로 갈리지 않게
+  function kSimilar(list, name, phone, strict) {   // strict(저장 직전 확인): 이름이 같거나 두 글자 이상 겹칠 때·뒤 4자리가 같을 때만
+    var q = key(name), qj = q ? hjamo(q) : '', cho = q && /^[ㄱ-ㅎ]+$/.test(q), d = String(phone || '').replace(/\D/g, ''), p4 = d.length >= 4 ? d.slice(-4) : '', qd = /^\d{3,4}$/.test(q) ? q : '';
+    return (list || []).filter(function (x) {
+      var n = key(x.name); if (!n) return false;
+      if (q && (n === q || ((!strict || q.length >= 2) && n.indexOf(q) >= 0) || (q.length >= 2 && n.length >= 2 && q.indexOf(n) >= 0))) return true;
+      if (!strict && cho && hcho(n).indexOf(q) >= 0) return true;
+      if (!strict && qj.length >= 2 && hjamo(n).indexOf(qj) >= 0) return true;
+      if (x.p4 && ((p4 && x.p4 === p4) || (qd && x.p4.indexOf(qd) >= 0))) return true;
+      return false;
+    });
+  }
   function kBottles(c) { return c.items.reduce(function (s, i) { return s + (i.kind === '병' ? i.n : 0); }, 0); }
   function kOpens(c) { return c.items.filter(function (i) { return i.kind !== '병'; }).length; }
   // 🍾 다 뺀 손님은 목록에서 없앤다 (대표 요청 2026-12-06 "킵 다 빼면 비어있음이라고 뜨는데 완전히 삭제") — 승인 대기 건이 있으면 남김
@@ -7224,6 +7236,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!k) return (state.data && state.data.keepPending) || 0;
     return k.approver ? (k.reqs || []).filter(function (r) { return r.status === '대기'; }).length : 0;
   }
+  // 🔄 킵 자동 갱신 (2026-12-06): 킵 탭을 켜 둔 승인자에게 새 요청이 안 보이던 것 — 목록을 보고 있으면 25초마다, 아니면 승인 대기 숫자가 달라졌을 때만
+  setInterval(function () {
+    var k = state.keep; if (!state.s || !k || document.hidden || state.kloading || state.kfly > 0 || !$('sheet').hidden) return;
+    if (state.tab === 'keep') { if (state.kview === 'list') loadKeep(); return; }
+    var n = state.data && state.data.keepPending;
+    if (k.approver && n != null && n !== keepDue()) loadKeep();
+  }, 25000);
   function approversTxt() { return permH('keep', ['대표님']); }   // 킵 승인하는 사람 (perm.keep)
   function kDirect(k) { k = k || state.keep; return !!(k && (k.all || k.approver)); }
   function kPend(cid) { return ((state.keep && state.keep.reqs) || []).filter(function (r) { return r.status === '대기' && (!cid || r.cid === cid); }); }
@@ -7824,7 +7843,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     h += '<p class="msg ok" id="kBox"' + (km ? '' : ' hidden') + '>' + esc(km) + '</p>'; state.kmsg = '';
     var pend = kPend(), meK = key(k.me);
     if (k.approver && pend.length) {
-      h += '<div class="kqueue kq"><div class="kqh"><h2 class="sec" style="margin:0">승인 대기 ' + pend.length + '건</h2>' + (pend.length > 1 ? '<button class="btn btn-ok" type="button" id="kOkAll">모두 승인</button>' : '') + '</div>' +
+      h += '<div class="kqueue kq"><div class="kqh"><h2 class="sec" style="margin:0">승인 대기 ' + pend.length + '건</h2>' + (function () { var nOut = pend.filter(function (r) { return r.kind === '꺼내기'; }).length, nRest = pend.length - nOut; return nRest > 1 ? '<button class="btn btn-ok" type="button" id="kOkAll">' + (nOut ? '꺼내기 빼고 ' + nRest + '건 승인' : '모두 승인') + '</button>' : ''; })() + '</div>' +
         pend.map(function (r) { return kReqCard(r, 'ap'); }).join('') + '</div>';
     }
     var mine = (k.reqs || []).filter(function (r) { return key(r.by) === meK && !(k.approver && r.status === '대기'); });
@@ -7855,8 +7874,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if ($('kRoomOpen')) $('kRoomOpen').addEventListener('click', function () { chatOpen('keep'); });
     if ($('kRoomMem')) $('kRoomMem').addEventListener('click', kRoomSheet);
     if ($('kOkAll')) $('kOkAll').addEventListener('click', function () {
-      if (!armed(this, '모두 승인')) return;
-      var ids = kPend().filter(function (r) { return !r.tmp; }).map(function (r) { return r.id; }), btn = this; btn.disabled = true;
+      if (!armed(this, '승인')) return;
+      var ids = kPend().filter(function (r) { return !r.tmp && r.kind !== '꺼내기'; }).map(function (r) { return r.id; }), btn = this; btn.disabled = true;   // 꺼내기는 나가는 방법을 골라야 해서 하나씩 (2026-12-06)
       ids.forEach(function (id) { state.kopt[id] = { status: '승인', who: k.me, reason: '', done: '' }; });   // 화면에서는 한 번에 처리
       kSetReqs((k.reqs || []).filter(function (x) { return !x.tmp; })); renderTabsOnly(); render();
       (function next(i) { if (i >= ids.length) return; kReq(ids[i], 'ok', '').then(function () { next(i + 1); }); })(0);
@@ -8384,6 +8403,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       });
     }
     function redraw() { sync(); a.msg = ''; render(); }
+    area.querySelectorAll('input:not([type="file"]), select').forEach(function (el) { el.addEventListener('input', sync); });   // ✍️ 치는 대로 기억 (2026-12-06: 치는 중 자동 새로고침이 걸리면 글자가 사라졌음)
     $('kaBack').addEventListener('click', function () {
       if (a.fixed) { state.kview = 'cust'; state.kadd = null; render(); } else { state.kview = 'list'; state.kadd = null; render(); }
       window.scrollTo(0, 0);
@@ -8391,7 +8411,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if ($('kaUn')) $('kaUn').addEventListener('click', function () { sync(); a.id = ''; a.name = ''; a.staff = ''; render(); });
     function picks() {
       var box = $('kaPick'); if (!box) return;
-      var q = key($('kaN').value), hits = q ? k.custs.filter(function (x) { return key(x.name).indexOf(q) >= 0; }).slice(0, 6) : [];
+      var q = key($('kaN').value), hits = q ? kSimilar(k.custs, q, '').slice(0, 8) : [];   // 초성·낱자·연락처 뒤 4자리로도 찾음 (2026-12-06)
       box.innerHTML = hits.length ? '<p class="note" style="margin:0">이미 있는 손님이면 눌러서 골라요</p>' + hits.map(function (x) { return '<button type="button" data-kpick="' + esc(x.id) + '">' + esc(x.name) + ' · 담당 ' + esc(x.staff) + nickH(x.staff) + ' <small>' + esc(kTot(x)) + '</small></button>'; }).join('') : '';
       box.querySelectorAll('[data-kpick]').forEach(function (b) {
         b.addEventListener('click', function () { sync(); var x = k.custs.filter(function (y) { return y.id === b.dataset.kpick; })[0]; if (!x) return; a.id = x.id; a.name = x.name; a.staff = x.staff; render(); });
@@ -8427,6 +8447,14 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (!a.id && !a.name.trim()) { m.textContent = '손님 이름을 넣어 주세요.'; return; }
       if (!a.id && k.all && !a.staff.trim()) { m.textContent = '담당을 넣어 주세요.'; return; }
       if (!items.length) { m.textContent = '술 이름을 넣어 주세요.'; return; }
+      if (!a.id) {   // 👥 새 손님으로 저장하기 전에 비슷한 손님을 한 번 보여 줌 (2026-12-06)
+        var sim = kSimilar(k.custs, a.name, a.phone, true), simKey = key(a.name) + '|' + a.phone.replace(/\D/g, '').slice(-4);
+        if (sim.length && a.simOk !== simKey) {
+          a.simOk = simKey;
+          m.textContent = '비슷한 손님이 이미 있어요: ' + sim.slice(0, 3).map(function (x) { return x.name + ' (담당 ' + x.staff + ')'; }).join(', ') + (sim.length > 3 ? ' 외 ' + (sim.length - 3) + '명' : '') + '. 같은 손님이면 위에서 골라 주세요. 새 손님이 맞으면 한 번 더 눌러 주세요.';
+          return;
+        }
+      }
       var body = { a: 'keep_add', token: state.s.token, items: items };
       if (a.photos && a.photos.length) body.photos = a.photos.map(function (x) { return { type: x.type, data: x.data }; });
       if (a.id) body.id = a.id; else { body.name = a.name.trim(); body.staff = a.staff.trim(); body.phone = a.phone.trim(); body.memo = a.memo.trim(); }
