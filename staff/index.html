@@ -1521,6 +1521,10 @@ html:where([data-theme="light"]) .oqbar { background: #fff4dd; color: #6b3d00; }
 @media (max-width: 380px) { .onpill b { display: none; } }
 .tabedit { margin: 0 0 4px; font-size: 13px; }
 .sync:empty { display: none; }
+/* 📣 안내 띠 — 화면 위에 고정 (창·대화 위에도 보이게), 실패는 빨강 */
+.snack { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 120; width: max-content; max-width: min(520px, calc(100vw - 20px)); padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.28); background: rgba(24,22,22,.97); color: #fff; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,.55); cursor: pointer; }
+.snack.bad { border-color: #ff3b5c; background: rgba(70,10,22,.98); color: #ffe3e8; font-size: 16px; }
+.snack[hidden] { display: none; }
 main { padding-top: 14px; }
 .gh h1 { font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
 h2.sec { font-size: 18px; font-weight: 900; }
@@ -3534,7 +3538,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 
   $('logout').addEventListener('click', function () {
     var t = state.s && state.s.token;
-    if (!t || !window.confirm('정말 로그아웃하시겠습니까?')) return;
+    var left = 0; try { left = oqItems().length; } catch (e) {}
+    if (!t || !window.confirm((left ? '아직 못 보낸 글이 ' + left + '개 있어요. 로그아웃하면 지워져요.\n\n' : '') + '정말 로그아웃하시겠습니까?')) return;
     try { localStorage.removeItem(oqKey()); } catch (e) {}
     var queueBar = $('oqBar'); if (queueBar) queueBar.hidden = true;
     // 이 기기 알림 끄기 → 로그아웃 순서로
@@ -5335,7 +5340,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       }).catch(function () { b.disabled = false; alertMsg('연결이 안 돼요. 다시 해 주세요.'); });
     }); });
   }
-  function alertMsg(t) { var m = $('sync'); if (m) { m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 4000); } }
+  function alertMsg(t) { toast(t); }
 
   // ── 🚪 입구 호출 (2026-11-18 대표 결정) ──────────────────
   // 경호팀: 입구 화면(버튼 3개)만. 안내 = 출근 중 운영팀 동시 호출 · 순번 = 출근 중 영업팀 한 명씩 15초(3일 받은 수 적은 사람 먼저) · 지정 = 그 MD.
@@ -6376,9 +6381,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     return null;
   }
   function armed(btn, label) {
-    if (btn.classList.contains('arm')) return true;
-    btn.classList.add('arm'); btn.textContent = '한 번 더 누르면 ' + label;
-    setTimeout(function () { btn.classList.remove('arm'); btn.textContent = label; }, 3500);
+    if (btn.classList.contains('arm')) return Date.now() - (btn._armAt || 0) > 500;   // 0.5초 안의 둘째 탭은 손 떨림으로 보고 무시 (2026-12-06)
+    var orig = btn.innerHTML;
+    btn.classList.add('arm'); btn._armAt = Date.now(); btn.textContent = '한 번 더 누르면 ' + label;
+    setTimeout(function () { if (!btn.classList.contains('arm')) return; btn.classList.remove('arm'); if (btn.textContent === '한 번 더 누르면 ' + label) btn.innerHTML = orig; }, 3500);
     return false;
   }
   var CM_ICO = {pen: '<path d="M12 20h9"/><path d="M16.4 3.6a2 2 0 0 1 2.9 2.9L7 18.8l-4 1 1-4z"/>', pin: '<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>', msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>', img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>', trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', plus: '<path d="M12 5v14"/><path d="M5 12h14"/>', check: '<path d="M20 6 9 17l-5-5"/>', play: '<path d="m7 4 13 8-13 8z"/>', back: '<path d="m15 18-6-6 6-6"/>', search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>', siren: '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.9 4.9.7.7"/>', help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', pop: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>', bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
@@ -8573,7 +8579,18 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       }).catch(function () { b.disabled = false; b.textContent = '네, 영업 종료'; $('byeMsg').textContent = '연결이 안 돼요.'; });
     });
   }
-  function toast(t) { var s = $('sync'); s.textContent = t; clearTimeout(state.toastT); state.toastT = setTimeout(function () { if (s.textContent === t) s.textContent = ''; }, 5000); }
+  // 📣 안내 띠 (2026-12-06): 맨 위 작은 글씨 대신 화면 위에 고정된 띠 — 스크롤·창이 열려 있어도 보임. 실패 안내는 빨갛게·더 오래·진동, 누르면 닫힘
+  var SNACK_BAD = /안 됐|안 돼|안 됩|못 |못했|못해|실패|막혀|다시 해|다시 눌러|다시 시도|이미 |없어요|끊겼|끊어|오류|틀렸|틀려|안 맞|안 찍|허용해야|⚠️/;
+  function toast(t) {
+    var s = $('snack');
+    if (!s) { s = document.createElement('button'); s.type = 'button'; s.id = 'snack'; s.className = 'snack'; s.setAttribute('aria-live', 'polite'); s.hidden = true; s.addEventListener('click', function () { s.hidden = true; }); document.body.appendChild(s); }
+    t = String(t == null ? '' : t); clearTimeout(state.toastT);
+    if (!t) { s.hidden = true; return; }
+    var bad = SNACK_BAD.test(t);
+    s.textContent = t; s.classList.toggle('bad', bad); s.hidden = false;
+    if (bad) { try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {} }
+    state.toastT = setTimeout(function () { if (s.textContent === t) s.hidden = true; }, bad ? 8000 : 4000);
+  }
   // 🔕 갤럭시에서 알림이 안 풀릴 때 (2026-11-18): 어디서 열었는지(크롬 탭·홈 화면 앱·삼성 인터넷)에 맞춰 푸는 곳을 바로 알려 줌.
   // 크롬 설정의 사이트 목록에는 그루브.site 가 'xn--2i0bl1s25d.site' 로 보이고, 홈 화면 앱은 크롬이 아니라 그 앱의 알림 설정에서 풀어야 함.
   var SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent), ANDROID = /Android/i.test(navigator.userAgent);
@@ -8604,11 +8621,18 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (st === 'denied') return ANDROID ? unblockSheet('denied') : toast('알림이 막혀 있어요. 휴대폰 설정에서 이 사이트(앱) 알림을 허용해 주세요.');
       if (st === 'on') {
         if (enableOnly) return;
-        return swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
-          if (!s) return;
-          call({ a: 'push_unsub', token: state.s.token, endpoint: s.endpoint }).catch(function () {});
-          return s.unsubscribe();
-        }).then(function () { toast('이 기기 알림을 껐어요.'); paintBell(); });
+        // 🔔 끄기는 한 번 더 확인 (2026-12-06: 종을 스쳐서 꺼지면 순번 호출을 놓침)
+        showSheet('<h2>이 폰 알림을 끌까요?</h2><p class="note">끄면 <b>순번 호출·테이블·메시지</b> 알림이 이 폰으로 오지 않아요.</p><button class="btn btn-bad" id="bellOff" type="button">알림 끄기</button>');
+        $('sheetX').textContent = '그대로 켜 두기';
+        $('bellOff').addEventListener('click', function () {
+          $('sheet').hidden = true; $('sheet').innerHTML = '';
+          swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+            if (!s) return;
+            call({ a: 'push_unsub', token: state.s.token, endpoint: s.endpoint }).catch(function () {});
+            return s.unsubscribe();
+          }).then(function () { toast('이 기기 알림을 껐어요.'); paintBell(); });
+        });
+        return;
       }
       return Notification.requestPermission().then(function (perm) {
         if (perm !== 'granted') { paintBell(); return ANDROID ? unblockSheet(perm === 'denied' ? 'denied' : 'quiet') : toast('알림을 허용해야 받을 수 있어요.'); }   // 크롬이 허용 창을 안 띄우고 넘긴 경우(여러 번 닫으면 조용히 막음)도
@@ -8773,7 +8797,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     s.innerHTML = '<div class="sheet-in' + (plain ? ' plain' : '') + '">' + html + '<button class="btn" id="sheetX" type="button">닫기</button></div>';
     s.hidden = false;
     $('sheetX').addEventListener('click', function () { s.hidden = true; s.innerHTML = ''; });
-    s.addEventListener('click', function (e) { if (e.target === s) { s.hidden = true; s.innerHTML = ''; } }, { once: true });
+    // 바깥(어두운 곳)을 눌러 닫기: 안을 한 번이라도 만졌거나 무언가 적은 창은 닫지 않는다 (적던 내용 지킴 2026-12-06)
+    var used = false;
+    s.oninput = function () { used = true; };
+    s.onclick = function (e) { if (e.target !== s) { used = true; return; } if (used) return; s.hidden = true; s.innerHTML = ''; };
   }
   // ── 그루브 라운지 ──
   const LOUNGE_API = 'https://groove-lounge-api.groovenspotbusan.workers.dev/';
