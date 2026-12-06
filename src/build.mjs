@@ -11,6 +11,7 @@ import { GUIDE, GUIDE_LINKS } from './guide.mjs';
 import { SEO, SEO_EV, EV_DESC, EV_INFO } from './seo.mjs';
 import { ARTICLES, ART_UI } from './articles.mjs';
 import { PRIVACY, EFFECTIVE } from './privacy.mjs';
+import { factsBody, factsSeo, factsJson, llmsTxt, upcoming } from './facts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://xn--2i0bl1s25d.site'; // 그루브.site
@@ -70,7 +71,7 @@ function layout(lang, page, { title, desc, body, active }) {
 <meta name="description" content="${esc(desc || L('site.desc'))}">
 <link rel="canonical" href="${SITE}${href(lang, page)}">
 <meta name="keywords" content="${esc(L('site.kw'))}">
-<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'NightClub',name:'Groove & Spot',alternateName:['그루브앤스팟','GROOVE N SPOT','Groove Club Busan','그루브 클럽','グルーブアンドスポット'],description:L('site.desc'),url:SITE+'/',image:SITE+'/assets/og.png',logo:SITE+'/assets/icon-512.png',telephone:'+82-507-1301-5970',address:{'@type':'PostalAddress',streetAddress:'52 Jungang-daero 680beonga-gil, 2F-3F',addressLocality:'Busanjin-gu, Busan',addressCountry:'KR'},openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'21:30',closes:'06:00'},{'@type':'OpeningHoursSpecification',dayOfWeek:['Friday','Saturday'],opens:'21:00',closes:'07:00'}],isAccessibleForFree:true,publicAccess:true,paymentAccepted:'Cash (KRW, USD), Credit Card, Debit Card, Kakao Pay, Bank Transfer',currenciesAccepted:'KRW, USD',amenityFeature:[['Free entry',true],['Two floors: hip-hop (2F) and EDM (3F)',true],['Open every night',true],['Foreign guests welcome (original passport required)',true],['Re-entry with stamp or wristband',true],['Lockers',true],['Smoking room',true],['Solo bar seats',true]].map(([name,value])=>({'@type':'LocationFeatureSpecification',name,value})),keywords:L('site.kw'),hasMap:'https://www.google.com/maps/place/groove+club+busan/data=!4m2!3m1!1s0x3568eb656144707d:0x40a16e9eec334ab7',sameAs:['https://www.instagram.com/groovenspot','https://www.youtube.com/@groovebusan','https://www.threads.com/@groovenspot','https://www.facebook.com/profile.php?id=61594858447057',XHS,TRIPADVISOR]}).replace(/</g,'\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'NightClub',name:'Groove & Spot',alternateName:['그루브앤스팟','GROOVE N SPOT','Groove Club Busan','그루브 클럽','グルーブアンドスポット'],description:L('site.desc'),url:SITE+'/',image:SITE+'/assets/og.png',logo:SITE+'/assets/icon-512.png',telephone:'+82-507-1301-5970',address:{'@type':'PostalAddress',streetAddress:'52 Jungang-daero 680beonga-gil, 2F-3F',addressLocality:'Busanjin-gu, Busan',addressCountry:'KR'},openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'21:30',closes:'06:00'},{'@type':'OpeningHoursSpecification',dayOfWeek:['Friday','Saturday'],opens:'21:00',closes:'07:00'}],isAccessibleForFree:true,publicAccess:true,priceRange:'₩1,000–₩2,200,000',hasMenu:SITE+'/menu/',makesOffer:[{'@type':'Offer',name:'₩1,000 shot before midnight (tequila or lemon drop; 6 for ₩5,000)',price:1000,priceCurrency:'KRW'},{'@type':'Offer',name:'₩30,000 bottle + 2 mixers before midnight (tequila, energy liqueur or sparkling)',price:30000,priceCurrency:'KRW'}],subjectOf:SITE+'/facts/',paymentAccepted:'Cash (KRW, USD), Credit Card, Debit Card, Kakao Pay, Bank Transfer',currenciesAccepted:'KRW, USD',amenityFeature:[['Free entry',true],['Two floors: hip-hop (2F) and EDM (3F)',true],['Open every night',true],['Foreign guests welcome (original passport required)',true],['Re-entry with stamp or wristband',true],['Lockers',true],['Smoking room',true],['Solo bar seats',true]].map(([name,value])=>({'@type':'LocationFeatureSpecification',name,value})),keywords:L('site.kw'),hasMap:'https://www.google.com/maps/place/groove+club+busan/data=!4m2!3m1!1s0x3568eb656144707d:0x40a16e9eec334ab7',sameAs:['https://www.instagram.com/groovenspot','https://www.youtube.com/@groovebusan','https://www.threads.com/@groovenspot','https://www.facebook.com/profile.php?id=61594858447057',XHS,TRIPADVISOR]}).replace(/</g,'\\u003c')}</script>
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${SITE}/${page}">
 <meta property="og:type" content="website">
@@ -136,7 +137,7 @@ ${bare ? '' : `<footer class="ftr">
       <p><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a><br><a href="${INSTAGRAM}" rel="noopener">Instagram @groovenspot</a><br><a href="${YTMUSIC}" rel="noopener">YouTube Music</a><br><a href="${SOUNDCLOUD}" rel="noopener">SoundCloud</a><br><a href="${YOUTUBE}" rel="noopener">YouTube @GROOVEBUSAN</a><br><a href="${TRIPADVISOR}" rel="noopener">Tripadvisor</a><br><a href="${XHS}" rel="noopener">小红书 Xiaohongshu</a></p>
     </div>
   </div>
-  <p class="ftr-small muted"><a href="${href(lang, 'guide/')}">${GUIDE[lang].t}</a> · <a href="${href(lang, 'artists/')}">${L('nav.artists')}</a> · <a href="${href(lang, 'lost/')}">${L('nav.lost')}</a> · <a href="${href(lang, 'privacy/')}"><b>${PRIVACY[lang].link}</b></a> · <a href="/admin/" rel="nofollow">Staff</a> · ${L('ft.age')} · © 2026 Groove &amp; Spot</p>
+  <p class="ftr-small muted"><a href="${href(lang, 'facts/')}">${{ ko: '공식 정보', en: 'Official facts', ja: '公式情報', zh: '官方信息' }[lang]}</a> · <a href="${href(lang, 'guide/')}">${GUIDE[lang].t}</a> · <a href="${href(lang, 'artists/')}">${L('nav.artists')}</a> · <a href="${href(lang, 'lost/')}">${L('nav.lost')}</a> · <a href="${href(lang, 'privacy/')}"><b>${PRIVACY[lang].link}</b></a> · <a href="/admin/" rel="nofollow">Staff</a> · ${L('ft.age')} · © 2026 Groove &amp; Spot</p>
 </footer>
 <nav class="dock" aria-label="Quick actions">
   <a class="dock-hot" href="${href(lang, 'reserve/')}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>${L('cta.reserve')}</span></a>
@@ -731,7 +732,18 @@ ${a.faq ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'ht
   }
 }
 
-const smPages = [...PAGES.filter((p) => p !== 'event/'), ...artPages, ...evPages];
+// AI가 읽는 공식 정보 레이어 (facts.mjs, 2026-12-06)
+const MENU = readJ('menu.json', {});
+const UP = upcoming(EVENTS.map((e) => ({ ...e, _slug: e.id || `${e.date}-${slugE(e.title)}` })), TTJ, today);
+for (const lang of LANGS) {
+  const fs = factsSeo(lang);
+  write(join(lang === 'ko' ? '' : lang, 'facts/', 'index.html'), layout(lang, 'facts/', { title: fs.t, desc: fs.s, active: 'facts/',
+    body: factsBody(lang, { MENU, UP, today, href, esc, dLabel, evHref: (l, e) => href(l, `event/${e.slug}/`) }) }));
+}
+write('facts.json', JSON.stringify(factsJson({ MENU, UP, today, SITE }), null, 1) + '\n');
+write('llms.txt', llmsTxt({ MENU, UP, today, SITE, guides: ARTICLES.map((a) => [a.en.t, SITE + href('en', `guide/${a.slug}/`)]) }));
+
+const smPages = ['facts/', ...PAGES.filter((p) => p !== 'event/'), ...artPages, ...evPages];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${smPages.flatMap((p) => LANGS.map((l) => `  <url><loc>${SITE}${href(l, p)}</loc><lastmod>${today}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${HTML_LANG[a]}" href="${SITE}${href(a, p)}"/>`).join('')}</url>`)).join('\n')}
