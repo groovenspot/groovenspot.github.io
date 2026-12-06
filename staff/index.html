@@ -13033,13 +13033,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       h += '<div class="lfi" data-anid="' + esc(x.id) + '"><div class="lfm" style="display:block"><span>' + esc(tbDayLabel(x.day)) +
           (boss && !x.read ? ' · <b style="color:var(--g)">' + (x.edited ? '고친 글' : '새 글') + '</b>' : '') +
           (x.edited ? ' · 수정됨 ' + esc(md(x.edited)) : '') + (x.del ? ' · 대표님이 정리한 글' : '') +
-          (boss && x.hidden ? ' · <b style="color:var(--muted)">쓴 사람이 목록에서 지운 글</b>' : '') + '</span>' +
+          (boss && x.hidden ? ' · <b style="color:var(--muted)">쓴 사람이 자기 목록에서 숨긴 글</b>' : '') + '</span>' +
         '<p style="white-space:pre-wrap;margin:6px 0 0" data-antx="1">' + esc(x.text) + '</p>' +
         (boss && x.prev && x.prev.length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">이전 내용 ' + x.prev.length + '개</summary>' +
           x.prev.slice().reverse().map(function (p) { return '<p style="white-space:pre-wrap;margin:6px 0 0;padding:8px;border-radius:8px;background:var(--line-2);font-size:13px"><small>' + esc(tbDayLabel(p.day)) + '</small><br>' + esc(p.text) + '</p>'; }).join('') + '</details>' : '') +
         (x.reply && !boss ? '<p style="white-space:pre-wrap;margin:10px 0 0;padding:10px;border-radius:10px;background:var(--line-2)"><b>대표님 답장</b> <small>' + esc(String(x.replyAt).slice(5, 16).replace('-', '/')) + '</small><br>' + esc(x.reply) + '</p>' : '') +
-        (!boss && !x.del ? '<div class="lfb" data-anown="1"><button class="btn" type="button" data-anedit="1">' + opIco('edit') + ' 고치기</button><button class="link" type="button" data-anhide="1">지우기</button></div>' : '') +
-        (!boss && x.del ? '<div class="lfb"><button class="link" type="button" data-anhide="1">목록에서 지우기</button></div>' : '') +
+        (!boss && !x.del ? '<div class="lfb" data-anown="1"><button class="btn" type="button" data-anedit="1">' + opIco('edit') + ' 고치기</button><button class="link" type="button" data-anhide="1">내 목록에서 숨기기</button></div>' : '') +
+        (!boss && x.del ? '<div class="lfb"><button class="link" type="button" data-anhide="1">내 목록에서 숨기기</button></div>' : '') +
         (boss ? '<div style="margin-top:10px"><div style="font-size:13px;font-weight:800;margin-bottom:6px">답장 <small style="font-weight:600;color:var(--muted)">쓴 사람 휴대폰에만 보여요</small></div><textarea data-anr="1" maxlength="1000" rows="2" placeholder="답장 쓰기">' + esc(x.reply || '') + '</textarea>' +
           '<div class="lfb"><button class="btn btn-ok" type="button" data-ansave="1">' + opIco('check') + ' 답장 저장</button><button class="link" type="button" data-andel="1">지우기</button>' +
           '</div></div>' : '') + '</div></div>';
@@ -13065,7 +13065,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         }).catch(function () { btn.disabled = false; m.textContent = '연결이 안 돼요. 다시 시도해 주세요.'; });
       });
     }
-    if (!boss) {   // 쓴 사람: 고치기·지우기 (2026-11-28) — 지우면 내 목록에서만 빠짐
+    if (!boss) {   // 쓴 사람: 고치기·내 목록에서 숨기기 (2026-11-28, 문구 2026-12-06) — 숨기면 내 목록에서만 빠지고 대표 화면에는 남음
       area.querySelectorAll('[data-anid]').forEach(function (card) {
         var id = card.dataset.anid, eb = card.querySelector('[data-anedit]'), hb = card.querySelector('[data-anhide]');
         var done = function (r, msg) { if (r && r.ok) { state.an = r; state.anMsg = msg; state.anErr = ''; } else state.anErr = anonErr(r); render(); };
@@ -13088,7 +13088,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
           if (!armed(hb, hb.textContent)) return; hb.disabled = true;
           call({ a: 'anon_hide', token: state.s.token, id: id, key: anonKeyOf(id), keys: anonKeyList() }).then(function (r) {
             if (r && r.ok) { try { localStorage.setItem(AN_K, JSON.stringify(anonStore().filter(function (y) { return y.id !== id; }))); } catch (x) {} }
-            done(r, '지웠어요.');
+            done(r, '내 목록에서 숨겼어요. 대표 화면에는 그대로 남아 있어요.');
           }).catch(fail);
         });
       });
