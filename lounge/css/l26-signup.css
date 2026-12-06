@@ -86,3 +86,17 @@
 .l26-kakao-button:disabled { opacity: .6; cursor: wait; }
 [data-kakao-settings]:empty { display: none; }
 .l26-kakao-result .shell-choice a { color: inherit; }
+
+/* 로그인·가입 화면의 언어 고르기 */
+.l26-auth-lang { display: flex; justify-content: flex-end; margin-block-end: 0.5rem; }
+.l26-auth-lang select {
+  width: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}

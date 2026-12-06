@@ -404,6 +404,23 @@
   const browseBack = () => '<a class="shell-link l26-auth-back" href="#/tonight">← ' +
     L.esc(signupText('둘러보기', 'Browse', '閲覧に戻る', '返回浏览')) + '</a>';
   const goHome = () => L.go(home());
+  // 언어 고르기 — 직원 QR·링크로 가입 화면에 바로 온 손님도 여기서 바꿀 수 있게 (고르면 화면을 그 언어로 다시 그림)
+  const LANGS = { ko: '한국어', en: 'English', ja: '日本語', zh: '简体中文' };
+  const langPicker = () => '<label class="l26-auth-lang"><span class="sr-only">Language</span><select data-auth-lang>' +
+    Object.entries(LANGS).map(([code, name]) => '<option value="' + code + '"' + (L.lang === code ? ' selected' : '') + '>' + name + '</option>').join('') +
+    '</select></label>';
+  document.addEventListener('change', event => {
+    if (!event.target.matches?.('[data-auth-lang]')) return;
+    L.setLang(event.target.value, true);
+    L.route();
+  });
+  const hint = key => '<small class="muted">' + t(key) + '</small>';
+  // 생년월일: 만 19세가 되는 날까지만 고를 수 있게 — 아이폰 날짜 휠이 오늘이 아니라 그 근처에서 시작한다 (서버 판정과 같은 기준, 한국 날짜)
+  const birthField = () => {
+    const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    return '<input type="date" name="birth_date" min="1900-01-01" max="' + (Number(today.slice(0, 4)) - 19) + today.slice(4) +
+      '" autocomplete="bday" required>';
+  };
 
   function activation(root) {
     const owner = L.me.id;
@@ -538,8 +555,7 @@
     // 이미 로그인된 상태(뒤로가기로 돌아온 경우 등): 폼을 다시 보여 주지 않고 내 화면으로
     // (잠긴 계정의 QR 잠금 풀기는 위에서 먼저 처리 — 이미 풀린 계정이 같은 QR을 다시 열어도 새 가입 폼을 보이지 않음)
     if (L.me) return L.go(L.me.access?.locked ? 'l26_access' : home(), { replace: true });
-    const hint = key => '<small class="muted">' + t(key) + '</small>';
-    root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header>' + browseBack() + '<h1>' + t(title) + '</h1>' +
+    root.innerHTML = '<section class="shell-auth"><header class="shell-brand">GROOVE</header>' + langPicker() + browseBack() + '<h1>' + t(title) + '</h1>' +
       (joining && qr ? '<p class="muted" data-inviter hidden></p>' : '') +
       (!loggingIn && !qr ? '<p role="alert">' + t('scan') + '</p>' +
         (joining ? (L.canScan?.() ? '<button type="button" class="btn btn-hot" data-scan-qr>' + L.esc(L.t('core.scan')) + '</button>' : '') +
@@ -648,7 +664,7 @@
       return;
     }
 
-    root.innerHTML = '<section class="shell-auth l26-signup"><h1>' + heading +
+    root.innerHTML = '<section class="shell-auth l26-signup">' + langPicker() + '<h1>' + heading +
       '</h1><p role="status">' + L.t('core.loading') + '</p>' + login + '</section>';
     const status = await L.api('l26_signup_status');
     if (!root.isConnected) return;
@@ -658,7 +674,7 @@
       return;
     }
     if (status.sms === false) return quickSignup(panel, status, params, heading, unavailable, login);
-    panel.innerHTML = '<h1>' + heading + '</h1><p class="muted">' +
+    panel.innerHTML = langPicker() + '<h1>' + heading + '</h1><p class="muted">' +
       label('휴대폰 인증 후 임시 계정으로 시작해요. 만 19세 이상 이용 가능하며, 경호팀이 신분증을 확인하고 입장을 인증하면 기능이 열려요.',
         'Verify your phone to create a limited account. You must be 19 or older. A door guard checks your ID and verifies entry to unlock features.', '携帯電話を認証して仮アカウントを作成します。満19歳以上が対象です。入口で警備担当者が身分証と入場を確認すると機能が開放されます。', '验证手机后可创建临时账号。仅限年满19岁的用户，入口安保核验证件并完成入场验证后即可解锁功能。') +
       '</p><form class="shell-form"><div class="l26-signup-phone">' +
@@ -668,9 +684,9 @@
       '<fieldset class="l26-signup-details" hidden disabled><label class="shell-field">' +
       label('인증번호', 'Verification code', '認証コード', '验证码') +
       '<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>' +
-      input('nick', 'text', 'nickname') + input('pw', 'password', 'new-password') +
+      input('nick', 'text', 'nickname', hint('nickHint')) + input('pw', 'password', 'new-password', hint('pwHint')) +
       '<label class="shell-field">' + label('생년월일', 'Date of birth', '生年月日', '出生日期') +
-      '<input type="date" name="birth_date" min="1900-01-01" required></label>' + consent(true) +
+      birthField() + '</label>' + consent(true) +
       '<button type="submit" class="btn btn-hot">' + label('임시 계정 만들기', 'Create account', '仮アカウントを作成', '创建临时账号') + '</button></fieldset>' +
       '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;
     const form = panel.querySelector('form');
@@ -792,16 +808,16 @@
   // 전화번호 + 닉네임 + 비밀번호 + 생년월일(만 19세) + 약관 → 잠긴 계정으로 시작, 매장에서 직원 QR로 인증하면 열림.
   async function quickSignup(panel, status, params, heading, unavailable, login) {
     const label = signupText;
-    panel.innerHTML = browseBack() + '<h1>' + heading + '</h1><p class="muted">' +
+    panel.innerHTML = langPicker() + browseBack() + '<h1>' + heading + '</h1><p class="muted">' +
       label('전화번호로 가입하면 바로 둘러볼 수 있어요. 만 19세 이상 이용 가능하며, 매장에서 직원 QR로 인증하면 글쓰기·HYPE 등 모든 기능이 열려요.',
         'Sign up with your phone number to start browsing. You must be 19 or older. Verify with a staff QR at the club to unlock posting, HYPE and more.',
         '電話番号で登録するとすぐに閲覧できます。満19歳以上が対象です。店内でスタッフのQR認証を受けると投稿やHYPEなどすべての機能が使えます。',
         '用手机号注册即可浏览。仅限年满19岁的用户。在店内通过工作人员二维码验证后，可使用发帖、HYPE 等全部功能。') +
       '</p><div class="l26-kakao-login" data-kakao-login-options></div>' +   // 소셜(카카오·네이버·애플)로 바로 가입
       '<p class="muted" data-social-or hidden>' + label('또는 전화번호로 가입', 'Or sign up with your phone number', 'または電話番号で登録', '或使用手机号注册') + '</p>' +
-      '<form class="shell-form">' + input('phone', 'tel', 'tel') + input('nick', 'text', 'nickname') + input('pw', 'password', 'new-password') +
+      '<form class="shell-form">' + input('phone', 'tel', 'tel') + input('nick', 'text', 'nickname', hint('nickHint')) + input('pw', 'password', 'new-password', hint('pwHint')) +
       '<label class="shell-field">' + label('생년월일', 'Date of birth', '生年月日', '出生日期') +
-      '<input type="date" name="birth_date" min="1900-01-01" required></label>' + consent(true) +
+      birthField() + '</label>' + consent(true) +
       (status.captcha_site_key ? '<div class="l26-signup-captcha" data-captcha></div>' : '') +
       '<button type="submit" class="btn btn-hot">' + label('가입하기', 'Sign up', '登録する', '注册') + '</button>' +
       '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;

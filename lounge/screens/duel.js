@@ -42,6 +42,15 @@
     marble: { name: 'GROOVE 마블', max: 4, col: '#ff3d6e', ko: '주사위로 판 돌기 · 벌칙은 직접 적기', en: 'Dice board game with your own penalties' },
     memory: { name: 'NEON MEMORY', max: 8, col: '#3dffb0', ko: '네온 순서 기억 · 끝까지 남으면 승리', en: 'Remember the neon pattern' }
   };
+  // 게임 이름을 손님 언어로 (놀거리 화면의 바로가기도 같은 이름을 씀)
+  const NAMES = {
+    stack: ['동전 쌓기', 'Coin Stack', 'コイン積み', '叠硬币'], vinyl: ['턴테이블 꽂기', 'Turntable Pins', 'ターンテーブルピン', '唱盘插针'],
+    balloon: ['풍선 펌프', 'Balloon Pump', '風船ポンプ', '气球打气'], '369': ['369', '369', '369', '369'],
+    marble: ['GROOVE 마블', 'GROOVE Marble', 'GROOVE マーブル', 'GROOVE 大富翁'], memory: ['NEON MEMORY', 'NEON MEMORY', 'NEON MEMORY', 'NEON MEMORY']
+  };
+  L.i18n(Object.fromEntries(['ko', 'en', 'ja', 'zh'].map((lang, i) => [lang, Object.fromEntries(
+    Object.entries(NAMES).map(([k, names]) => ['duel.name.' + k, names[i]]))])));
+  for (const k of Object.keys(GAME)) Object.defineProperty(GAME[k], 'name', { get: () => L.t('duel.name.' + k) });
   const ORDER = ['stack', 'vinyl', 'balloon', '369', 'marble', 'memory'].map(k => [k, GAME[k]]);   // '369' 같은 숫자 키는 Object.entries 에서 맨 앞에 오므로 순서를 따로 둠
   const SQ = { start: ['🏁', '출발', 'Start'], hype: ['🔥', 'HYPE 10번', 'HYPE ×10'], pen: ['💀', '벌칙', 'Penalty'], song: ['🎤', '신청곡', 'Song request'],
     badge: ['🎁', '배지', 'Badge'], duel: ['⚔️', '직원과 한 판', 'Staff duel'], rest: ['💧', '쉬어가기', 'Rest'], photo: ['📸', '같이 사진', 'Group photo'],

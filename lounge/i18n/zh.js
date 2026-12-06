@@ -305,6 +305,7 @@ Lounge.i18n({zh: {
   "alerts.install": "iPhone 或 iPad 需使用 16.4 或更高版本。在 Safari 中轻点分享，选择“添加到主屏幕”。再从主屏幕打开 Lounge 并开启推送通知。",
   "alerts.unsupported": "此浏览器不支持推送通知。",
   "alerts.denied": "请在浏览器设置中允许通知。",
+  "alerts.deniedApp": "请在手机设置 → GROOVE LOUNGE → 通知中允许。",
   "alerts.failed": "无法加载或保存通知，请重试。",
   "alerts.retry": "重试",
   "alerts.lostPage": "查询失物",
