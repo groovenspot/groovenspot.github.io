@@ -10,7 +10,7 @@
 .ui-mention, .ui-hashtag { color: var(--mention); text-decoration: none; font-weight: 600; }
 /* 화면 자체 위 막대 */
 #app.own-bar > .lounge-header { display: none; }
-.ui-bar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto); align-items: center; gap: 4px; min-height: 48px; margin: -16px -16px 0; padding: 0 6px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.ui-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: grid; grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto); align-items: center; gap: 4px; min-height: 48px; margin: -16px -16px 0; padding: 0 6px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .ui-bar-side { display: flex; align-items: center; gap: 2px; }
 .ui-bar-side.is-right { justify-content: flex-end; }
 .ui-bar-title { min-width: 0; text-align: center; }

@@ -640,6 +640,19 @@
       if (appLink) {
         // 유니버설 링크·앱 링크 (그루브.site/lounge/…) → 앱 안의 같은 해시로
         try { appLink.addListener('appUrlOpen', function (event) { L.appOpenUrl(event && event.url); }); } catch (e) {}
+        // 안드로이드 뒤로 키: 열린 창이 있으면 창만 닫고, 화면이 직접 처리(글쓰기의 '버릴까요?')하면 맡기고,
+        // 아니면 앞 화면으로 — 더 돌아갈 곳이 없으면 앱을 내린다.
+        if (L.appPlatform() === 'android') {
+          try {
+            appLink.addListener('backButton', function () {
+              if (!document.getElementById('sheet').hidden) return L.closeSheet();
+              try { if (typeof cur?.back === 'function' && cur.back() === true) return; } catch (e) { console.error(e); }
+              if (L.canBack?.()) history.back();
+              else if (typeof appLink.minimizeApp === 'function') appLink.minimizeApp();
+              else if (typeof appLink.exitApp === 'function') appLink.exitApp();
+            });
+          } catch (e) {}
+        }
         try {
           var launch = await appLink.getLaunchUrl?.();
           var launchHash = launch && L.loungeHash(launch.url);

@@ -279,9 +279,10 @@
       if (atBottom) messages.scrollTop = messages.scrollHeight;
     }
 
-    function clearThread() {
+    function clearThread(keepDraft = false) {
       drawing = ''; older = []; before = null;
-      messages.replaceChildren(); form.reset();
+      messages.replaceChildren();
+      if (!keepDraft) form.reset();
       form.hidden = menu.hidden = olderButton.hidden = true;
       mutual.textContent = '';
       peer.textContent = L.t('dm.title');
@@ -291,7 +292,7 @@
       data = result;
       if (data.error) {
         const code = data.error;
-        if (['closed', 'not_found', 'auth', 'banned', 'suspended'].includes(code)) clearThread();
+        if (['closed', 'not_found', 'auth', 'banned', 'suspended'].includes(code)) clearThread(code === 'auth');
         state.innerHTML = code === 'closed' ? U.status('soon') :
           code === 'not_found' ? status('missing') : U.status('error');
         return;
@@ -332,7 +333,7 @@
       }
     }, () => {
       data = { error: 'auth' };
-      clearThread();
+      clearThread(true);
       state.innerHTML = U.status('loading', true);
     });
     dispose = stream.close;

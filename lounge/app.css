@@ -272,3 +272,7 @@ html[data-lounge-keyboard] #view .rooms-conversation { --rooms-tabs: 0px; }
 .ui-avatar.is-logo img{object-fit:contain;padding:10%;box-sizing:border-box}
 .l26-dj-b2b{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;vertical-align:middle}
 .l26-dj-b2b-x{font-weight:700;opacity:.7;font-size:13px}
+
+/* 상단 안전 영역: 앱처럼 화면이 상태바·노치 밑까지 찰 때 머리 막대가 가려지지 않게 한다 (브라우저에서는 0 이라 그대로) */
+#app { padding-top: env(safe-area-inset-top); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 6; height: env(safe-area-inset-top); background: var(--bg); pointer-events: none; }
