@@ -5638,7 +5638,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (r.ok) {
         entry.passed = true;
         if (take) {
-          state.gdone = { at: Date.now(), what: gateWhat(c), where: c.where };
+          state.gdone = { at: Date.now(), id: c.id, what: gateWhat(c), where: c.where };
           setTimeout(paintGateOffer, 8100);
         }
       } else {
@@ -5665,7 +5665,17 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.gdone && Date.now() - state.gdone.at < 8000) {
       box.className = 'goffer done'; box.hidden = false;
       box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
-      box.innerHTML = '<div class="gof-h"><b>✅ 받았어요' + (state.gdone.where ? '' : ' — 입구로 가 주세요') + '</b></div>' + gatePlaceH(state.gdone.where) + '<div class="gof-d">' + esc(state.gdone.what || '') + '</div>';
+      box.innerHTML = '<div class="gof-h"><b>✅ 받았어요' + (state.gdone.where ? '' : ' — 입구로 가 주세요') + '</b></div>' + gatePlaceH(state.gdone.where) + '<div class="gof-d">' + esc(state.gdone.what || '') + '</div>' +
+        (state.gdone.id ? '<div class="gof-b"><button type="button" class="btn" data-gundo="' + esc(state.gdone.id) + '"' + (state.gdone.busy ? ' disabled' : '') + '>잘못 눌렀어요 · 취소</button></div>' : '');
+      var ub = box.querySelector('[data-gundo]');   // ↩️ 잘못 받았어요 (2026-12-06): 받은 뒤 8초 동안 · 서버는 20초까지 받아 줌
+      if (ub) ub.addEventListener('click', function () {
+        var g = state.gdone; if (!g || g.busy) return; g.busy = true; ub.disabled = true;
+        gateSend({ a: 'gate_undo', id: g.id }, null, function (r) {
+          if (r.ok) { state.gdone = null; toast('↩️ 받기를 취소했어요. 다른 사람에게 넘어갔어요.'); }
+          else { g.busy = false; alertMsg(r.error === 'late' ? '취소할 수 있는 시간이 지났어요. 못 가면 부른 사람에게 바로 알려 주세요.' : gateErr(r)); }
+          paintGateOffer(); loadGate(true);
+        });
+      });
       return;
     }
     if (!offers.length) { box.hidden = true; box.innerHTML = ''; state.gofferId = ''; return; }
@@ -12277,7 +12287,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   function tbFloorPref() { try { return localStorage.getItem('gs_tb_floor') || 'SPOT'; } catch (e) { return 'SPOT'; } }
   function tbErr(r) {
     return { taken: '이미 다른 손님이 있는 자리예요' + (r.who ? ' (' + r.who + ')' : '') + '.', forbidden: '이 자리는 고칠 수 없어요.', day: '지난 영업일은 고칠 수 없어요.', seat: '자리를 다시 골라 주세요.',
-      empty: '손님 이름이나 인원을 넣어 주세요.', staff: '담당을 골라 주세요.', comment: '거절할 때는 이유를 적어 주세요.', text: '<, >, " 는 쓸 수 없어요.', notfound: '이미 바뀌었어요. 새로고침했어요.', state: '이미 처리된 요청이에요.' }[r.error] || '저장이 안 됐어요. 잠시 후 다시 해 주세요.';
+      empty: '손님 이름이나 인원을 넣어 주세요.', staff: '담당을 골라 주세요.', comment: '거절할 때는 이유를 적어 주세요.', text: '<, >, " 는 쓸 수 없어요.', notfound: '이미 바뀌었어요. 새로고침했어요.', changed: '방금 다른 사람이 이 손님을 바꿨어요. 이 창을 닫고 다시 열어서 확인한 뒤 고쳐 주세요.', state: '이미 처리된 요청이에요.' }[r.error] || '저장이 안 됐어요. 잠시 후 다시 해 주세요.';
   }
   function loadTb(quiet) {
     if (!state.s || state.tbFly) return;
@@ -14105,9 +14115,9 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     $('tbWinGo').addEventListener('click', function () {
       var seat = $('tbWinS').value, m = $('tbWinM'), b = this; if (!seat) { m.textContent = '자리를 골라 주세요.'; return; }
       b.disabled = true;
-      call({ a: 'tb_set', token: state.s.token, id: r.id, v: Object.assign({}, v, { seat: seat }) }).then(function (x) {
+      call({ a: 'tb_set', token: state.s.token, id: r.id, rev: r.rev || undefined, v: Object.assign({}, v, { seat: seat }) }).then(function (x) {
         if (x.error === 'auth') return toLogin(AUTH_OUT);
-        if (!x.ok) { b.disabled = false; m.textContent = x.error === 'taken' ? '그 자리에 이미 손님이 있어요.' : '안 됐어요. 다시 해 주세요.'; return; }
+        if (!x.ok) { b.disabled = false; m.textContent = x.error === 'taken' ? '그 자리에 이미 손님이 있어요.' : x.error === 'changed' ? tbErr(x) : '안 됐어요. 다시 해 주세요.'; if (x.error === 'changed') loadTb(true); return; }
         state.tb = x; state.tbAt = Date.now(); state.tbMsg = '✅ ' + seat + ' 확정했어요.'; var sh = $('sheet'); sh.hidden = true; sh.innerHTML = ''; render();
       }).catch(function () { b.disabled = false; m.textContent = '연결이 안 돼요. 다시 해 주세요.'; });
     });
@@ -14286,9 +14296,9 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (!blk && ap && !nv.st) { m.textContent = '담당을 골라 주세요.'; return; }
       if (blk && !nv.seat) { m.textContent = '막을 자리를 골라 주세요.'; return; }
       b.disabled = true; m.textContent = '';
-      var body = { a: 'tb_set', day: t.day, floor: fl, v: nv }; if (r) body.id = r.id;
+      var body = { a: 'tb_set', day: t.day, floor: fl, v: nv }; if (r) { body.id = r.id; if (r.rev) body.rev = r.rev; }   // 🔒 rev: 창을 연 뒤 다른 사람이 바꿨으면 서버가 막음 (2026-12-06)
       tbCall(body, function (x) {
-        if (!x.ok) { b.disabled = false; m.textContent = tbErr(x); return; }
+        if (!x.ok) { b.disabled = false; m.textContent = tbErr(x); if (x.error === 'changed') loadTb(true); return; }
         var row = (x.rows || []).filter(function (y) { return r ? y.id === r.id : y.floor === fl && ((y.req && y.req.seat === nv.seat && y.req.g === nv.g) || (y.cur && y.cur.seat === nv.seat && y.cur.g === nv.g)); })[0];
         tbCloseSheet(); state.tbMsg = ap ? '저장했어요.' : row && row.status === '대기' ? '승인 요청을 보냈어요. 승인되면 표에 들어가요.' : '등록했어요.'; render();
       });
