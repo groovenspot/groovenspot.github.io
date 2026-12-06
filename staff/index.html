@@ -2791,6 +2791,10 @@ html:where([data-theme="light"]) .lounge-chip-plain { color: var(--muted); }
 .lounge-entry-result:empty { display: none; }
 /* 🧥 짐 보관 */
 .coat-help { margin: 0 0 12px; color: var(--muted); }
+.coat-sw { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
+.coat-sw.off { border-color: var(--g); }
+.coat-sw p { margin: 0; flex: 1; font-size: .92rem; }
+.coat-sw .btn { flex: none; width: auto; min-height: 44px; padding: 0 14px; }
 .coat-photo { display: block; margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
 .coat-h { margin: 22px 0 8px; font-size: 1rem; }
 .coat-h small { font-weight: 600; color: var(--muted); }
@@ -9062,7 +9066,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     entryConfigPending = loungeRequest('config').then(result => result.open || {}, () => ({})).then(config => {
       entryConfig = config;
       document.querySelectorAll('[data-lounge="inviteLink"]').forEach(button => { button.hidden = config.l26_open_signup !== true; });
-      document.querySelectorAll('[data-lounge="coat"]').forEach(button => { button.hidden = config.l26_coat !== true; });
+      document.querySelectorAll('[data-lounge="coat"]').forEach(button => { button.hidden = config.l26_coat !== true && !state.s?.admin; });   // 대표는 꺼져 있어도 보임: 화면 안에서 바로 켬 (대표 요청 2026-12-06)
       const menu = document.querySelector('.lounge-menu');
       const tierMenu = menu?.querySelector('[data-tier-management]');
       if (config.l26_vip_tier !== true) tierMenu?.remove();
@@ -9109,7 +9113,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
           (page === 'entry' && entryConfig?.l26_entry !== true) || (page === 'checkin' && entryConfig?.l26_entry === true) ||
           (page === 'returnBenefits' && !Object.hasOwn(entryConfig || {}, 'l26_return')) ||
           (page === 'returnScore' && entryConfig?.l26_staff_score !== true) ||
-          (page === 'coat' && entryConfig?.l26_coat !== true) ||
+          (page === 'coat' && entryConfig?.l26_coat !== true && !state.s.admin) ||
           (page === 'djReview' && entryConfig?.l26_dj_feedback !== true) ? ' hidden' : ''))).join('') + '</div>';
   }
   function loungeQuick() {
@@ -9358,6 +9362,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!session || !state.data?.coat) return;
     const root = loungeSheet('🧥 짐 보관 / Coat check',
       '<div class="lounge-body coat">' +
+      (state.s.admin ? '<div class="coat-sw" data-coat-sw></div>' : '') +
       '<p class="coat-help">손님 앱의 <b>입장 QR</b>을 찍고 번호표 번호를 눌러 주세요. 찾을 때도 QR을 찍으면 번호가 나와요.</p>' +
       '<video playsinline muted hidden aria-label="카메라 / Camera" style="width:100%;max-height:40dvh"></video>' +
       loungeButton('📷 손님 QR 찍기 / Scan guest QR', 'type="button" data-coat-camera', true) +
@@ -9378,6 +9383,32 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       tag: '번호는 1~9999 숫자로 눌러 주세요.', tag_taken: '이미 다른 짐에 쓰고 있는 번호예요.', limit: '한 손님은 5개까지 맡길 수 있어요.',
       missing: '이미 처리됐거나 없는 짐이에요.', closed: '짐 보관 기능이 꺼져 있어요.', forbidden: '짐 보관 담당만 쓸 수 있어요.', busy: '잠시 뒤 다시 눌러 주세요.' };
     const say = (text, bad) => { msg.textContent = text; msg.classList.toggle('ok', !bad); };
+    // 대표만: 짐 보관 스위치를 이 화면에서 바로 켜고 끔 (라운지 관리 > 단계 스위치의 '짐 보관'과 같은 설정)
+    const swBox = root.querySelector('[data-coat-sw]');
+    function paintSw() {
+      if (!swBox) return;
+      if (!entryConfig) { swBox.hidden = true; loungeEntryConfig(); entryConfigPending?.then(() => { if (live() && entryConfig) paintSw(); }); return; }
+      swBox.hidden = false;
+      const on = entryConfig.l26_coat === true;
+      swBox.classList.toggle('off', !on);
+      swBox.innerHTML = '<p>' + (on ? '짐 보관이 <b>켜져 있어요</b>.' : '짐 보관이 <b>꺼져 있어요</b>. 켜야 직원이 쓸 수 있고 손님 앱에 보관 번호가 떠요.') + '</p>' +
+        loungeButton(on ? '끄기' : '짐 보관 켜기', 'type="button" data-coat-sw-btn', !on);
+      swBox.querySelector('[data-coat-sw-btn]').onclick = async function () {
+        const next = !on;
+        if (!next && !this.dataset.sure) { this.dataset.sure = '1'; this.textContent = '한 번 더 누르면 꺼요'; return; }   // 끄기는 두 번 눌러야
+        this.disabled = true;
+        try {
+          const result = await loungeRequest('adm_open_set', { changes: { l26_coat: next } }, session);
+          if (result.ok !== true || result.open?.l26_coat !== next) throw new Error('bad');
+          entryConfig = { ...(entryConfig || {}), l26_coat: next };
+          if (!live()) return;
+          paintSw(); loungeQuick();
+          say(next ? '짐 보관을 켰어요.' : '짐 보관을 껐어요.');
+          if (next) loadList().catch(() => {});
+        } catch (error) { if (live()) { this.disabled = false; say('스위치를 바꾸지 못했어요. 다시 눌러 주세요. (' + loungeError(error) + ')', true); } }
+      };
+    }
+    paintSw();
     const fail = error => say(WHY[error.message] || ('안 됐어요. 다시 눌러 주세요. (' + loungeError(error) + ')'), true);
     let stream, ticker, cameraRun = 0, busy = false, guest = null, undo = null;
 
