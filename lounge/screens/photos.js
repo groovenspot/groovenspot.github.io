@@ -11,10 +11,24 @@
   function render(root, { id } = {}) {
     // 4차: 위 막대 1줄(뒤로 + 제목) — 앨범 안에서는 앨범 목록으로, 목록에서는 피드로 돌아간다
     const view = P.page(root, { title: L.t('photos.title'), back: id ? 'photos' : 'feed' });
-    view.innerHTML = id ? '<div class="post-album-grid" data-post-layout>' +
+    const waiting = () => id ? '<div class="post-album-grid" data-post-layout>' +
       P.skeleton('square') + P.skeleton('square') + '</div>' : P.skeleton('cover');
+    view.innerHTML = waiting();
 
-    const albumIds = new Set();
+    // 앨범 목록은 '더 보기'로 펼친 만큼 맡겨 둔다 — 앨범을 보고 뒤로 오면 그대로 다시 그리고 보던 자리로 간다.
+    const kept = id ? null : L.unstash('photos');
+    const list = kept || { html: '', ids: [], before: null };
+    if (!id) L.stash('photos', list);
+    const albumIds = new Set(list.ids);
+    function moreButton(before) {
+      const page = view.querySelector('[data-page]');
+      page.innerHTML = before ? U.button(L.esc(L.t('feed.more')), 'data-more-albums') : '';
+      const button = page.querySelector('button');
+      if (button) button.onclick = () => {
+        button.disabled = true;
+        load(before);
+      };
+    }
     async function load(before) {
       const data = await L.api(id ? 'album_get' : 'albums', id ? { id } : before ? { before } : {});
       if (!view.isConnected) return;
@@ -25,8 +39,11 @@
           U.error(data);
           return;
         }
-        view.innerHTML = P.state(data.error === 'action' ? t('empty') :
-          data.error === 'missing' ? t('missing') : U.t('error'));
+        if (data.error === 'action' || data.error === 'missing') view.innerHTML = P.state(t(data.error === 'action' ? 'empty' : 'missing'));
+        else {
+          view.innerHTML = P.state(U.t('error')) + U.button(L.esc(L.t('auth.retry')), 'data-photos-retry');
+          view.querySelector('[data-photos-retry]').onclick = () => { view.innerHTML = waiting(); load(); };
+        }
         return;
       }
       if (!id) {
@@ -45,13 +62,10 @@
         if (!before) view.innerHTML = albumIds.size ? '<div class="post-album-list"></div><div data-page></div>' : P.state(t('empty'));
         if (albumIds.size) {
           view.querySelector('.post-album-list').insertAdjacentHTML('beforeend', albums);
-          const page = view.querySelector('[data-page]');
-          page.innerHTML = data.before && data.before !== before ? U.button(L.esc(L.t('feed.more')), 'data-more-albums') : '';
-          const button = page.querySelector('button');
-          if (button) button.onclick = () => {
-            button.disabled = true;
-            load(data.before);
-          };
+          list.html += albums;
+          list.ids = [...albumIds];
+          list.before = data.before && data.before !== before ? data.before : null;
+          moreButton(list.before);
         }
         return;
       }
@@ -103,7 +117,14 @@
         };
       });
     }
-    load();
+    if (kept?.html) {
+      view.innerHTML = '<div class="post-album-list">' + kept.html + '</div><div data-page></div>';
+      moreButton(kept.before);
+      L.restoreScroll();
+      return;
+    }
+    const hash = location.hash;
+    load().then(() => { if (location.hash === hash) L.restoreScroll(); });
   }
-  L.screen('photos', { nav: 'feed', auth: false, title: 'photos.title', bar: 'own', render });
+  L.screen('photos', { nav: 'feed', auth: false, title: 'photos.title', bar: 'own', keepScroll: true, render });
 })();

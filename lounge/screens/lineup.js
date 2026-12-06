@@ -108,7 +108,7 @@
     const config=await L.api('config');return config.open?.tonight5===true;
   }
   function screenRoot(root,title) {
-    root.innerHTML=L.bar({title:L.t('lineup5.'+title),back:'tonight'})+'<div class="lineup5-screen" data-lineup5-content></div>';
+    root.innerHTML=L.bar({title:L.t('lineup5.'+title),back:L.open('l26_shell')?'l26_live':'tonight'})+'<div class="lineup5-screen" data-lineup5-content></div>';
     return root.querySelector('[data-lineup5-content]');
   }
   L.tonightParts=L.tonightParts||{}; Object.assign(L.tonightParts,{lineup,parties});

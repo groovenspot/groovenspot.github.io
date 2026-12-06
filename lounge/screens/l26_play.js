@@ -156,7 +156,7 @@
         '<em>' + L.esc(L.t('l26play.duelSub')) + '</em></span>' + L.icon('chevron', { size: 18 }) + '</a><nav class="l26-duel-chips"><a href="#/duel?new=stack" style="--dc:#ffd23d">동전 쌓기</a><a href="#/duel?new=vinyl" style="--dc:#a35cff">턴테이블 꽂기</a><a href="#/duel?new=balloon" style="--dc:#ff3d6e">풍선 펌프</a><a href="#/duel?new=369" style="--dc:#ffe27a">369</a><a href="#/duel?new=marble" style="--dc:#ff7aa0">GROOVE 마블</a><a href="#/duel?new=memory" style="--dc:#3dffb0">NEON MEMORY</a></nav>' +
         '<a class="l26-duel-code" href="#/duel?code=1">' + L.esc(L.t('l26play.duelCode')) + ' →</a></section>' +
       '<div class="l26-play-member" hidden>' +
-      '<a class="l26-play-points" data-l26-points href="#/me" hidden></a><div class="l26-play-attendance" hidden></div></div>' +
+      '<a class="l26-play-points" data-l26-points href="#/' + (L.open('rewards') ? 'rewards' : 'me') + '" hidden></a><div class="l26-play-attendance" hidden></div></div>' +
       '<section class="l26-play-mission" aria-labelledby="l26-mission-title"><div class="l26-play-mission-art" aria-hidden="true">' +
       '<svg viewBox="0 0 360 142" fill="none"><g stroke="currentColor" opacity=".45">' +
       '<circle cx="180" cy="71" r="64"/><circle cx="180" cy="71" r="86" stroke-dasharray="2 5"/>' +

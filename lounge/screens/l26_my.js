@@ -44,6 +44,8 @@
     posts: ['게시물', 'Posts', '投稿', '帖子'],
     followers: ['팔로워', 'Followers', 'フォロワー', '粉丝'],
     following: ['팔로잉', 'Following', 'フォロー中', '关注'],
+    usePoints: ['포인트 쓰기', 'Use points', 'ポイントを使う', '使用积分'],
+    pointShop: ['포인트 교환소', 'Points shop', 'ポイント交換所', '积分兑换'],
     legacyRewards: ['기존 보상', 'Rewards', '既存の特典', '奖励'],
     djs: ['DJ 팔로우', 'Follow DJs', 'DJをフォロー', '关注 DJ'],
     settings: ['설정 · 탈퇴', 'Settings · Delete account', '設定・退会', '设置・注销'],
@@ -353,6 +355,7 @@
     }
 
     const tier = L.membershipTier(result.membership_tier);
+    const pointsHref = L.open('rewards') ? 'rewards' : L.open('shop') ? 'shop' : '';
     const badges = result.badges.map(key => '<li>' + text(key) + '</li>').join('');
     content.innerHTML =
       '<section class="l26-my-pass"' + (tier ? ' data-membership-tier="' + tier + '"' : '') + '><h2>GROOVE<br> MEMBERSHIP</h2>' +
@@ -361,8 +364,10 @@
       '</h2><strong data-my-visits>' + formatPoints(result.visits) + '</strong></div>' +
       (result.vip_only ? '' : '<div class="l26-my-next"><h2>' + text('next') + '</h2>' +   // 방문 혜택은 VIP·VVIP 만 — 일반 회원에게는 안 보임 (2026-11-28)
       benefitProgress(result.next_benefit, result.visits) + link('l26_benefits', 'benefits') + '</div>') + '</section>' +
-      '<section class="l26-my-card l26-my-points"><h2>' + text('points') +
-      '</h2><strong>' + formatPoints(result.points) + '</strong></section>' +
+      // 포인트 칸을 누르면 바로 쓰는 곳(보상, 없으면 교환소)으로 간다
+      (pointsHref ? '<a class="l26-my-card l26-my-points" href="#/' + pointsHref + '">' : '<section class="l26-my-card l26-my-points">') +
+      '<h2>' + text('points') + '</h2><strong>' + formatPoints(result.points) + '</strong>' +
+      (pointsHref ? '<span class="l26-my-points-go">' + text('usePoints') + L.icon('chevron', { size: 14 }) + '</span></a>' : '</section>') +
       '<div class="l26-my-awards"><h3>' + text('badges') + '</h3>' +
       (badges ? '<ul class="l26-my-badges">' + badges + '</ul>' : '<p>' + text('noBadges') + '</p>') + '</div></section>' +
       tierPerks(tier) +
@@ -371,6 +376,7 @@
       (Array.isArray(result.legacy_checkins)
         ? visitHistory('self', 'selfCheckins', result.legacy_checkins, 'noSelfCheckins', result.next_legacy_before) : '') + '</section>' +
       '<div class="l26-my-links">' + link('me', 'legacy') + '' +
+      (L.open('rewards') && L.open('shop') ? link('shop', 'pointShop') : '') +
       link('djs', 'djs') + link('me/settings', 'settings') +
       (L.open('l26_dj_feedback') ? '<a class="btn" href="#/alerts/settings">' + L.esc(L.djReviewLabel('reminder')) + '</a>' : '') + '</div>';
 
@@ -453,6 +459,6 @@
     zh: { 'l26Access.active': '账号已启用。' }
   });
   L.screen('l26_access', { title: 'nav.l26_my', nav: 'me', auth: true, render: renderAccess });
-  L.screen('l26_my', { title: 'nav.l26_my', auth: true, render: renderMy });
+  L.screen('l26_my', { title: 'nav.l26_my', auth: true, keepScroll: true, render: renderMy });
   L.screen('l26_benefits', { title: 'l26my.benefits', nav: 'me', auth: true, render: renderBenefits });
 })(window.Lounge);

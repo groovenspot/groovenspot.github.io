@@ -439,3 +439,15 @@
   font-weight: 800;
   letter-spacing: .13em;
 }
+
+/* 포인트 칸 전체가 '포인트 쓰기' 링크 */
+a.l26-my-points { color: inherit; text-decoration: none; }
+.l26-my-points-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  font-size: var(--l26-size-caption, 12px);
+  font-weight: 700;
+  opacity: .85;
+}

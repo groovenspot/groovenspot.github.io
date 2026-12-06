@@ -294,9 +294,15 @@
 
   L.screen('l26_lounge', {
     title: 'nav.l26_lounge',
+    keepScroll: true,
     async render(root, { section } = {}) {
       const ready = render(root);
-      if (section !== 'replay' && section !== 'music') return;
+      if (section !== 'replay' && section !== 'music') {
+        // 뒤로 돌아왔으면 위쪽 내용(리플레이·음악)이 자리를 잡은 뒤 보던 자리로
+        const hash = location.hash;
+        ready.then(() => { if (location.hash === hash) L.restoreScroll(); });
+        return;
+      }
       const style = document.getElementById('l26-community-css');
       const styleReady = style.sheet ? Promise.resolve() : new Promise(resolve => {
         style.addEventListener('load', resolve, { once: true });
