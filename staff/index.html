@@ -1222,6 +1222,9 @@ html:where([data-theme="light"]) .lvc .lvtt { color: #0b5cad; }
 .tbt .sxc.sx-x, .tbw .sxc.sx-x { color: #b98cff; }
 .tbn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 800; }
 .tbn b { min-width: 26px; text-align: center; font-size: 18px; }
+.lvhide { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 8px; font-weight: 800; cursor: pointer; }
+.lvhide input { width: 22px; height: 22px; flex: none; }
+.lvhide small { color: var(--muted); font-weight: 600; }
 .tbnq { display: flex; gap: 8px; margin: 0 0 12px; }
 .tbnq .chip { flex: 1; min-height: 44px; justify-content: center; font-size: 15px; }
 .tbblk span { font-size: 13px; color: var(--muted); font-weight: 800; margin-right: 4px; }
@@ -11884,7 +11887,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.lvForm) h += '<div class="lvf"><div class="lvkind" role="group" aria-label="올릴 종류">' + [['live', opIco('video') + ' 실시간'], ['tt', opIco('clock') + ' 타임테이블']].map(function (k) { return '<button type="button" data-lvk="' + k[0] + '" aria-pressed="' + ((k[0] === 'tt') === tt) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
       (tt ? '<p class="lvtth">' + opIco('info', 16) + ' 오늘 타임테이블 사진을 올리면 홈페이지에 자동으로 반영돼요</p>' : '') +
       '<textarea id="lvT" rows="2" maxlength="300" placeholder="' + (tt ? '메모 (선택) · 예) 11/22 토 타임테이블' : '지금 상황 · 예) 3층 피크 · 2층 입구 줄') + '">' + esc(state.lvText || '') + '</textarea>' +
-      (tt ? '' : '<p class="note">오늘 올린 사진·영상은 손님 라운지 매장 영상에 자동으로 보여요.</p><label>층 (선택) <select id="lvFloor"><option value="">선택</option>' +
+      (tt ? '' : '<p class="note">오늘 올린 사진·영상은 손님 라운지 매장 영상에 자동으로 보여요. 직원끼리만 볼 것은 아래 <b>직원만 보기</b>를 켜 주세요.</p><label class="lvhide"><input type="checkbox" id="lvHide"' + (lvMd().hide ? ' checked' : '') + '> 🔒 직원만 보기 <small>손님 라운지에 안 올림</small></label><label>층 (선택) <select id="lvFloor"><option value="">선택</option>' +
         ['2F', '3F'].map(function (f) { return '<option' + (lvMd().floor === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></label>') +
       '<div class="ephotos" id="lvPh" hidden></div><div class="vprog" id="lvProg" hidden aria-live="polite"></div><p class="msg" id="lvMsg"></p>' +
       '<div class="lvfb"><label class="btn">' + opIco('camera') + (tt ? ' 사진' : ' 사진·영상') + '<input type="file" id="lvFile" accept="' + (tt ? 'image/*' : 'image/*,video/*') + '" multiple hidden></label><button class="btn btn-hot" type="button" id="lvSave">올리기</button><button class="link" type="button" id="lvX">취소</button></div></div>';
@@ -11949,6 +11952,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     area.querySelectorAll('[data-lvk]').forEach(function (b) { b.addEventListener('click', function () { if (state.lvKind === b.dataset.lvk) return; state.lvKind = b.dataset.lvk; state.lvText = $('lvT').value; render(); }); });
     $('lvT').addEventListener('input', function () { state.lvText = this.value; });
     if ($('lvFloor')) $('lvFloor').onchange = function () { lvMd().floor = this.value; };
+    if ($('lvHide')) $('lvHide').onchange = function () { lvMd().hide = this.checked; };   // 🔒 직원만 보기 (기본은 손님 공개 · 대표 결정 2026-12-06)
     $('lvFile').addEventListener('change', function () { var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (fs.length) lvPick(fs); });
     $('lvX').addEventListener('click', function () { var md = lvMd(); md.vids.forEach(function (v) { v.gone = true; }); state.lvMd = null; state.lvText = ''; state.lvForm = false; state.lvKind = ''; render(); });
     $('lvSave').addEventListener('click', function () {
@@ -11967,6 +11971,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       }
       var body = { a: 'lv_add', token: state.s.token, text: t, kind: state.lvKind === 'tt' ? 'tt' : 'live' };
       if (body.kind === 'live' && md.floor) body.floor = md.floor;
+      if (body.kind === 'live' && md.hide) body.hide = true;
       if (md.photos.length) body.photos = md.photos.map(function (p) { return { type: p.type, data: p.data }; });
       if (md.vids.length) body.videos = md.vids.map(function (v) { return v.vid; });
       b.disabled = true; m.textContent = '';
