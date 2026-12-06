@@ -1,5 +1,5 @@
 /* 그루브 라운지 서비스워커 */
-const CACHE = 'groove-lounge-shell-v56';
+const CACHE = 'groove-lounge-shell-v57';
 const API = 'https://groove-lounge-api.groovenspotbusan.workers.dev/';
 const SHELL = [
   '/lounge/', '/lounge/app.css', '/lounge/core.js', '/lounge/ui.js',
@@ -23,6 +23,9 @@ const SHELL = [
   '/lounge/css/l26-signup.css', '/lounge/screens/l26_kakao.js', '/lounge/css/l26-social.css', '/lounge/screens/l26_social.js', '/lounge/assets/kakao-login-ko.png',
   '/lounge/screens/l26_my.js', '/lounge/screens/l26_play.js', '/lounge/screens/duel.js', '/lounge/css/duel.css?v=2',
   '/lounge/i18n/ja.js', '/lounge/i18n/zh.js',
+  // 입장 QR — 입구에서 신호가 약해도 QR 화면 틀은 뜨게 미리 저장
+  '/lounge/l26-entry-qr.js', '/lounge/screens/l26_entry.js', '/lounge/css/l26-entry-qr.css', '/assets/vendor/qrcode-generator-1.4.4.js',
+  '/lounge/css/l26-community.css',
   '/assets/icon.png', '/assets/icon-512.png'
 ];
 
@@ -216,14 +219,24 @@ self.addEventListener('fetch', event => {
   if (!key) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    try {
-      const response = await fetch(request, { cache: 'no-cache' });
+    // 새 파일을 먼저 받되 3초 안에 안 오면 저장본을 보여 준다 (받던 파일은 뒤에서 마저 받아 저장 — 다음에 열 때 반영).
+    const fresh = fetch(request, { cache: 'no-cache' }).then(async response => {
       if (response.ok) {
         try { await cache.put(key, response.clone()); } catch (e) {}
       }
       return response;
+    });
+    event.waitUntil(fresh.catch(() => {}));
+    let timer;
+    const slow = new Promise(resolve => { timer = setTimeout(resolve, 3000); });
+    try {
+      const response = await Promise.race([fresh, slow]);
+      if (response) return response;
+      return await cache.match(key) || await fresh;
     } catch (e) {
       return await cache.match(key) || Response.error();
+    } finally {
+      clearTimeout(timer);
     }
   })());
 });

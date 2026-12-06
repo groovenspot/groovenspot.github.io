@@ -56,7 +56,7 @@
   const hour = 3_600_000;
   const day = 24 * hour;
   const U = LoungeScreenUI;
-  let active, qrLibrary;
+  let active;
 
   function loadStyles() {
     if (document.querySelector('link[data-l26-home-css]')) return;
@@ -392,71 +392,15 @@
     paint(state, view);
   }
 
-  function qrGenerator() {
-    if (typeof window.qrcode === 'function') return Promise.resolve(window.qrcode);
-    qrLibrary ??= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = '/assets/vendor/qrcode-generator-1.4.4.js';
-      script.onload = () => typeof window.qrcode === 'function' ? resolve(window.qrcode) : reject();
-      script.onerror = reject;
-      document.head.append(script);
-    }).catch(error => { qrLibrary = undefined; throw error; });
-    return qrLibrary;
-  }
-
-  function drawQr(canvas, createQr, value) {
-    const qr = createQr(0, 'M');
-    qr.addData(value, 'Byte');
-    qr.make();
-    const count = qr.getModuleCount(), cell = 6;
-    canvas.width = canvas.height = (count + 8) * cell;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#000';
-    for (let row = 0; row < count; row++) {
-      for (let col = 0; col < count; col++) {
-        if (qr.isDark(row, col)) ctx.fillRect((col + 4) * cell, (row + 4) * cell, cell, cell);
-      }
-    }
-  }
-
+  // 입장 QR 창은 카드와 같은 부품(l26-entry-qr.js)을 쓴다 — 자동으로 새 QR 을 받고, 실패하면 '다시 시도' 가 뜬다.
   async function showEntry(state) {
-    const panel = L.sheet('<h2>' + t('entry_qr') + '</h2><p role="status">' + t('loading') + '</p>', { close: true });
-    clearTimeout(state.qrTimer);
-    const status = panel.querySelector('[role=status]');
-    const started = performance.now();
-    const serverAtStart = state.clock ? state.clock.serverNow + started - state.clock.receivedAt : Date.now();
-    const response = await L.api('l26_entry_issue');
-    if (active !== state || !panel.isConnected) return;
-    if (response.error === 'preview') return L.toast(L.t('core.previewReadOnly'));
-    if (!response.ok || typeof response.qr !== 'string' || !response.qr || response.qr.length > 2048) {
-      status.textContent = L.t('l26Home.failed');
+    try {
+      await L.loadEntryQr();
+    } catch {
+      if (active === state) L.toast(L.t('l26Home.failed'));
       return;
     }
-    try {
-      const make = await qrGenerator();
-      if (active !== state || !panel.isConnected) return;
-      const canvas = document.createElement('canvas');
-      canvas.className = 'l26-home-qr';
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', L.t('l26Home.entry_qr'));
-      const tier = document.createElement('strong');
-      tier.dataset.entryTier = '';
-      tier.textContent = L.membershipTier(response.membership_tier);
-      const expire = () => { canvas.remove(); tier.remove(); status.textContent = L.t('l26Home.expired'); };
-      if (!Number.isFinite(response.expires_at)) throw new Error('expires_at');
-      const serverNow = Number.isFinite(response.server_now) ? response.server_now : serverAtStart;
-      const remaining = response.expires_at - serverNow - (performance.now() - started);
-      if (remaining <= 0) return expire();
-      drawQr(canvas, make, response.qr);
-      status.textContent = L.t('l26Home.qrHelp');
-      if (tier.textContent) panel.append(tier);
-      panel.append(canvas);
-      state.qrTimer = setTimeout(expire, remaining);
-    } catch {
-      status.textContent = L.t('l26Home.failed');
-    }
+    if (active === state) L.showEntryQr();
   }
 
   async function castVote(state, floor) {
@@ -524,7 +468,18 @@
     state.pending = null;
     if (active !== state || revision !== state.voteRevision) return;
     if (!response.ok || !response.primary_action || !Array.isArray(response.cards)) {
-      if (!state.snapshot || ['action', 'closed', 'unimplemented'].includes(response.error)) return legacy();
+      // 기능이 꺼졌거나 로그인이 풀렸을 때만 예전 화면으로 보낸다. 신호가 약해 못 불러온 것이면 여기서 다시 시도하게 한다.
+      if (['action', 'closed', 'unimplemented', 'auth'].includes(response.error)) return legacy();
+      if (!state.snapshot) {
+        const main = state.root.querySelector('[data-home-main]');
+        main.innerHTML = '<h1>' + L.esc(L.t('nav.tonight')) + '</h1>' + L.l26Empty(L.esc(L.t('core.unavailable')), 'home', false, '',
+          '<button type="button" class="btn" data-home-retry>' + L.esc(L.t('auth.retry')) + '</button>');
+        main.querySelector('[data-home-retry]').onclick = event => {
+          event.currentTarget.disabled = true;
+          main.innerHTML = '<h1>' + L.esc(L.t('nav.tonight')) + '</h1>' + L.l26Skeleton(t('loading'));
+          refresh(state);
+        };
+      }
     } else {
       const { server_now, ...view } = response;
       if (Number.isFinite(server_now)) state.clock = { serverNow: server_now, receivedAt: performance.now() };
@@ -575,7 +530,6 @@
     leave() {
       if (!active) return;
       clearTimeout(active.timer);
-      clearTimeout(active.qrTimer);
       active.entrance?.destroy();
       active.djFeedback.destroy();
       document.removeEventListener('visibilitychange', active.refresh);

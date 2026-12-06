@@ -43,23 +43,13 @@
   const t = key => L.esc(L.t('me.' + key));
   const a = key => L.esc(L.t('auth.' + key));
 
-  let entryScript;
   function bindEntry(root) {
     const button = root.querySelector('[data-entry-open]');
     if (!button) return;
     button.onclick = async () => {
       button.disabled = true;
       try {
-        if (!L.showEntryQr) {
-          entryScript ||= new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = '/lounge/screens/l26_entry.js';
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-          }).catch(error => { entryScript = null; throw error; });
-          await entryScript;
-        }
+        await L.loadEntryQr();
         if (button.isConnected) L.showEntryQr();
       } catch {
         if (button.isConnected) button.textContent = L.t('auth.retry');

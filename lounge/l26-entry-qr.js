@@ -29,7 +29,9 @@
     return generator;
   }
 
-  L.mountEntryQr = function (root, { loginHref, onVerified, automatic = false } = {}) {
+  // always: 이미 입장 인증한 손님에게도 QR을 띄운다(창으로 여는 입장 QR). keepAwake: QR이 떠 있는 동안 화면이 꺼지지 않게 한다.
+  // onUnavailable(reason): 기능이 꺼졌거나 로그인이 풀려 카드가 숨겨질 때 알려 준다.
+  L.mountEntryQr = function (root, { loginHref, onVerified, onUnavailable, automatic = false, always = false, keepAwake = false } = {}) {
     const t = key => copy[key][Math.max(0, languages.indexOf(L.lang))];
     root.hidden = !L.open('l26_entry');
     if (root.hidden) return { refresh() {}, destroy() {} };
@@ -55,6 +57,7 @@
     const placeholder = automatic && root.querySelector('.l26-entry-placeholder');
     let member, verifiedDay, verifiedUntil = 0, expires = 0, poll, tick, pending;
     let wanted = false, checked = false, failures = 0, stopped = false;
+    let alreadyVerified = false, lock, locking = false;
     const active = () => !stopped && root.isConnected;
     const foreground = () => active() && !root.hidden && !document.hidden && navigator.onLine;
 
@@ -69,8 +72,26 @@
       button.hidden = !key;
       if (key) button.textContent = t(key);
     }
+    async function awake() {
+      if (!keepAwake || lock || locking || !navigator.wakeLock || document.hidden) return;
+      locking = true;
+      try {
+        const held = await navigator.wakeLock.request('screen');
+        if (image.hidden || !active()) held.release().catch(() => {});
+        else {
+          lock = held;
+          held.addEventListener('release', () => { if (lock === held) lock = null; });
+        }
+      } catch {} finally { locking = false; }
+    }
+    function sleep() {
+      const held = lock;
+      lock = null;
+      held?.release().catch(() => {});
+    }
     function clearQr() {
       clearTimeout(tick);
+      sleep();
       image.hidden = countdown.hidden = tier.hidden = true;
       tier.textContent = '';
       image.removeAttribute('src');
@@ -101,7 +122,7 @@
       let deadline;
       try {
         const result = await Promise.race([
-          issue ? L.api('l26_entry_issue', { skip_if_verified: true }) : L.api('l26_entry_status'),
+          issue ? L.api('l26_entry_issue', always ? {} : { skip_if_verified: true }) : L.api('l26_entry_status'),
           new Promise(resolve => { deadline = setTimeout(resolve, 8000, { error: 'network' }); })
         ]);
         if (pending !== operation || !foreground()) return;
@@ -113,18 +134,22 @@
           login.hidden = !loginHref;
           if (automatic) root.hidden = true;
           message();
+          onUnavailable?.('auth');
           return;
         }
         if (L.me?.id !== member) return;
         if (result.error === 'closed') {
           clearQr();
           root.hidden = true;
+          onUnavailable?.('closed');
           return;
         }
         if (!result.ok || typeof result.verified !== 'boolean' || !Number.isSafeInteger(result.server_now) ||
             !Number.isSafeInteger(result.day_ends_at) || !/^\d{4}-\d{2}-\d{2}$/.test(result.biz_day)) throw new Error('entry');
         checked = true;
-        if (result.verified) {
+        // 창으로 연 QR: 열 때 이미 인증된 손님은 QR을 계속 보여 주고, 보여 주는 중에 인증되면 완료 안내로 바꾼다.
+        if (always && issue) alreadyVerified = result.verified;
+        if (result.verified && !(always && alreadyVerified)) {
           const changed = verifiedDay !== result.biz_day;
           verifiedDay = result.biz_day;
           verifiedUntil = started + result.day_ends_at - result.server_now;
@@ -150,6 +175,7 @@
           qr.make();
           image.src = qr.createDataURL(7, 28);
           image.hidden = countdown.hidden = false;
+          awake();
           message(automatic ? null : 'staff');
           remaining();
           schedule(pollMs);
@@ -187,6 +213,7 @@
         root.hidden = true;
         pending = null;
         clearQr();
+        onUnavailable?.('closed');
         return;
       }
       root.hidden = false;
@@ -196,6 +223,7 @@
         checked = false;
         wanted = automatic && Boolean(member);
         verifiedDay = undefined;
+        alreadyVerified = false;
         failures = 0;
         clearQr();
       }
@@ -253,5 +281,28 @@
         root.hidden = true;
       }
     };
+  };
+
+  // 입장 QR 창 (MY·HOME 의 'QR 열기') — 카드와 같은 부품을 써서 자동으로 새 QR 을 받고, 실패하면 '다시 시도' 가 뜬다.
+  L.showEntryQr = function () {
+    if (!L.me) return L.needLogin();
+    if (!L.open('l26_entry')) return;
+    const title = copy.title[Math.max(0, languages.indexOf(L.lang))];
+    const panel = L.sheet('<h2>' + title + '</h2><section data-entry-sheet></section>', { close: true });
+    const entry = L.mountEntryQr(panel.querySelector('[data-entry-sheet]'), {
+      automatic: true, always: true, keepAwake: true,
+      onUnavailable(reason) {
+        if (!panel.isConnected) return;
+        L.closeSheet();
+        if (reason !== 'auth') L.toast(L.t('core.unavailable'));
+      }
+    });
+    // 창에는 닫힘 알림이 없어서, 창 내용이 치워지면 타이머·화면 켜짐 유지를 정리한다.
+    const watch = new MutationObserver(() => {
+      if (panel.isConnected) return;
+      watch.disconnect();
+      entry.destroy();
+    });
+    watch.observe(document.getElementById('sheet'), { childList: true });
   };
 })(window.Lounge);
