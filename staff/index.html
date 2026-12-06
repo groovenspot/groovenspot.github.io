@@ -1521,6 +1521,7 @@ html:where([data-theme="light"]) .oqbar { background: #fff4dd; color: #6b3d00; }
 @media (max-width: 380px) { .onpill b { display: none; } }
 .tabedit { margin: 0 0 4px; font-size: 13px; }
 .sync:empty { display: none; }
+#sync { display: none; }
 /* 📣 안내 띠 — 화면 위에 고정 (창·대화 위에도 보이게), 실패는 빨강 */
 .snack { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 120; width: max-content; max-width: min(520px, calc(100vw - 20px)); padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.28); background: rgba(24,22,22,.97); color: #fff; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,.55); cursor: pointer; }
 .snack.bad { border-color: #ff3b5c; background: rgba(70,10,22,.98); color: #ffe3e8; font-size: 16px; }
@@ -3443,7 +3444,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     state.reservations = null; state.rsvLoading = null; state.rsvError = ''; state.rsvPast = false;
     state.keep = null; state.kview = 'list'; state.kcur = null; state.kq = ''; state.kf = ''; state.kadd = null; state.kundo = null; state.kstale = false; state.kfly = 0; state.kmulti = false; state.kopt = {}; state.ktmp = {};
     try { localStorage.removeItem(KKEY); } catch (e) {}
-    state.bview = 'list'; state.btag = ''; state.bpost = null; state.comp = null; state.cdraft = {}; state.dm = null; state.dmView = 'list'; state.dmWith = ''; state.chat = null; state.dmDraft = {}; state.dmPick = false;
+    state.bview = 'list'; state.btag = ''; state.bpost = null; state.comp = null; state.cdraft = {}; state.dm = null; state.dmView = 'list'; state.dmWith = ''; state.chat = null; state.chatDrafts = {}; state.dmDraft = {}; state.dmPick = false;
     Object.keys(state.imgs).forEach(function (k) { try { URL.revokeObjectURL(state.imgs[k]); } catch (e) {} }); state.imgs = {};
     if ($('bell')) $('bell').hidden = true;
     $('who').hidden = true; show('loginView'); busy(false);
@@ -5326,8 +5327,9 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   }
   function bindPunch(area) {
     area.querySelectorAll('[data-punch]').forEach(function (b) { b.addEventListener('click', function () {
-      var kind = b.dataset.punch;
-      if (kind === 'out' && !armed(b, b.textContent)) return;
+      var kind = b.dataset.punch, lab = b.dataset.lab || (b.dataset.lab = b.textContent);
+      var failed = function () { b.disabled = false; b.classList.remove('arm'); b.textContent = '⚠️ 안 찍혔어요 · 다시 ' + lab; };   // 실패가 버튼 자리에 남게 (2026-12-06)
+      if (kind === 'out' && !armed(b, lab)) return;
       b.disabled = true;
       call({ a: 'wk_punch', token: state.s.token, kind: kind }).then(function (r) {
         if (r.error === 'auth') return toLogin(AUTH_OUT);
@@ -5336,8 +5338,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
           if (kind === 'in') state.data.inputLock = false;   // 출근 → 넣기·승인 가능
           saveData(state.data); render(); gateSoon(); if (kind === 'in' && r.again) alertMsg('🔁 다시 출근했어요'); else if (kind === 'in' && r.ok) openBrief(); if (kind === 'in') wherePunchGuide(); return;   // ☀️ 출근하면 오늘 브리핑 (다시 출근은 안내만)
         }
-        b.disabled = false; alertMsg(r.error === 'noin' ? '출근을 먼저 찍어 주세요.' : r.error === 'busy' ? '잠시 후 다시 해 주세요.' : '찍지 못했어요. 다시 해 주세요.');
-      }).catch(function () { b.disabled = false; alertMsg('연결이 안 돼요. 다시 해 주세요.'); });
+        failed(); alertMsg(r.error === 'noin' ? '출근을 먼저 찍어 주세요.' : r.error === 'busy' ? '안 찍혔어요. 잠시 후 다시 해 주세요.' : '찍지 못했어요. 다시 해 주세요.');
+      }).catch(function () { failed(); alertMsg('연결이 안 돼요. 다시 해 주세요.'); });
     }); });
   }
   function alertMsg(t) { toast(t); }
@@ -5649,7 +5651,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!sequential && !gateOfferEntry(c) && gateTyping()) gateOfferEntries.set(gateOfferKey(c), { until: c.dl + 5000, collapsed: true, auto: true });
     var entry = gateOfferEntry(c), compact = !!entry?.collapsed, busy = entry?.busy ? ' disabled' : '';
     var title = c.kind === SUB.KIND ? '섭레콜' : c.kind === 'md' ? '담당 없는 손님' : c.kind === 'pick' ? '나를 찾는 손님' : '안내 요청';
-    if ((!compact || entry?.auto) && state.gofferId !== gateOfferKey(c)) { state.gofferId = gateOfferKey(c); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {} }
+    if ((!compact || entry?.auto) && state.gofferId !== gateOfferKey(c)) { state.gofferId = gateOfferKey(c); state.gofferAt = Date.now(); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {} }
     box.className = 'goffer ' + (compact ? 'gof-compact' : 'gofs'); box.hidden = false;
     box.setAttribute('role', compact ? 'region' : 'alertdialog');
     box.setAttribute('aria-label', title);
@@ -5664,7 +5666,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       (compact ? '' : '<button type="button" class="btn" data-gexit' + busy + '>나가기</button>') + '</div>';
     if (c.kind === SUB.KIND) { box.classList.add('subo'); (state.subOffered = state.subOffered || {})[c.id] = state.subOffered[c.id] || 1; }   // 🍋 섭레콜
     box.querySelector('[data-gno]')?.addEventListener('click', function () { gateOfferAction(c, false, true); });
-    box.querySelector('[data-gok]').addEventListener('click', function () { gateOfferAction(c, true); });
+    box.querySelector('[data-gok]').addEventListener('click', function () {
+      if (!compact && Date.now() - (state.gofferAt || 0) < 500) return;   // 다른 걸 누르던 순간 전체 화면이 떠서 잘못 받는 것 막기 (2026-12-06)
+      gateOfferAction(c, true);
+    });
     box.querySelectorAll('[data-gpass], [data-gexit]').forEach(function (button) {
       button.addEventListener('click', function () {
         gateOfferAction(c, false);
@@ -8588,6 +8593,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!t) { s.hidden = true; return; }
     var bad = SNACK_BAD.test(t);
     s.textContent = t; s.classList.toggle('bad', bad); s.hidden = false;
+    var old = $('sync'); if (old) old.textContent = t;   // 예전 자리(#sync)에도 글자는 남김 — 화면에는 안 보임(자동 시험·보조 기기용)
     if (bad) { try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {} }
     state.toastT = setTimeout(function () { if (s.textContent === t) s.hidden = true; }, bad ? 8000 : 4000);
   }
@@ -12617,8 +12623,11 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     area.querySelectorAll('[data-ycid]').forEach(function (card) {
       var id = card.dataset.ycid, x = y.list.filter(function (q) { return q.id === id; })[0];
       card.querySelectorAll('[data-ycr]').forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; ycCall({ a: 'yc_ready', id: id, part: b.dataset.ycr, on: b.dataset.on === '1' }, function (r) { if (!r.ok) state.ycErr = ycErr(r); render(); }); }); });
-      var g = card.querySelector('[data-ycgo]'); if (g) g.addEventListener('click', function () { if (!(x.jg && (x.sul || (x.v && x.v.lounge)))) return; if (!x.mine && !armed(g, 'ㄱㄱ 시작')) return; g.disabled = true; ycCall({ a: 'yc_go', id: id }, function (r) { state.ycMsg = r.ok ? 'ㄱㄱ! DJ에게 알렸어요.' : ''; if (!r.ok) state.ycErr = ycErr(r); render(); }); });
-      var c = card.querySelector('[data-yccut]'); if (c) c.addEventListener('click', function () { c.disabled = true; ycCall({ a: 'yc_cut', id: id }, function (r) { state.ycMsg = r.ok ? '컷! 끝난 연출로 옮겼어요.' : ''; if (!r.ok) state.ycErr = ycErr(r); render(); }); });
+      var g = card.querySelector('[data-ycgo]'); if (g) g.addEventListener('click', function () { if (!(x.jg && (x.sul || (x.v && x.v.lounge)))) return; if (!x.mine && !armed(g, 'ㄱㄱ 시작')) return; g.disabled = true; ycCall({ a: 'yc_go', id: id }, function (r) { if (r.ok) (state.ycGoAt = state.ycGoAt || {})[id] = Date.now(); state.ycMsg = r.ok ? 'ㄱㄱ! DJ에게 알렸어요.' : ''; if (!r.ok) state.ycErr = ycErr(r); render(); }); });
+      var c = card.querySelector('[data-yccut]'); if (c) c.addEventListener('click', function () {
+        if (Date.now() - ((state.ycGoAt || {})[id] || 0) < 2000) return;   // ㄱㄱ 를 연달아 누르다 같은 자리에 뜬 컷이 눌리는 것 막기 (2026-12-06)
+        if (!armed(c, '컷 · 끝내기')) return;   // 컷은 되돌릴 수 없어 두 번 눌러 확인
+        c.disabled = true; ycCall({ a: 'yc_cut', id: id }, function (r) { state.ycMsg = r.ok ? '컷! 끝난 연출로 옮겼어요.' : ''; if (!r.ok) state.ycErr = ycErr(r); render(); }); });
       card.querySelectorAll('[data-ycmv]').forEach(function (b) { b.addEventListener('click', function () {
         var ids = act.map(function (q) { return q.id; }), k = ids.indexOf(id), j = k + +b.dataset.ycmv; if (j < 0 || j >= ids.length) return;
         ids.splice(k, 1); ids.splice(j, 0, id); ycCall({ a: 'yc_order', ids: ids }, function (r) { if (!r.ok) state.ycErr = ycErr(r); render(); });
@@ -13201,6 +13210,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   function chatOpen(room) {
     if (room === 'gate' && state.data && !(state.data.guard || state.data.gate)) return;
     $('chatSos').hidden = true;
+    // ✍️ 쓰던 글은 방마다 따로 (2026-12-06): 방이 바뀌어도 앞 방에서 쓰던 글이 따라와 다른 방으로 나가지 않게
+    var cin = $('chatIn'), cprev = state.chatRoom; state.chatDrafts = state.chatDrafts || {};
+    if (cprev) state.chatDrafts[cprev] = cin.value;
+    if (cprev !== room) cin.value = state.chatDrafts[room] || '';
     state.chatRoom = room; state.chat = null;
     $('chatT').textContent = cmNoEmo(CHAT_NAME[room]); $('chatL').innerHTML = '<p class="cempty">불러오는 중…</p>';
     $('chatIn').placeholder = room === 'table' ? '메시지 · 카톡처럼 쓰면 자리 신청' : room === 'guest' ? '메시지 · 카톡처럼 쓰면 게스트 반영' : room === 'yc' ? '메시지 · 카톡처럼 쓰면 연출 요청' : '메시지 · @이름 부르기';
@@ -13272,7 +13285,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       res.querySelectorAll('[data-cfgo]').forEach(function (b) { b.addEventListener('click', function () { state.cfF.id = b.dataset.cfgo; state.cfF.i = -1; res.hidden = true; cfApply(0); }); });
     }).catch(function () { res.innerHTML = '<p class="cfmsg">연결이 안 돼요. 다시 해 주세요.</p>'; });
   }
-  function chatClose() { cfClose(); chatLock(false); chatMenuClose(); $('chatBox').hidden = true; $('chatAt').hidden = true; clearInterval(state.chatTimer); state.chatRoom = ''; tabSave(); paintChatFab(); dmFitSoon(); }
+  function chatClose() { cfClose(); chatLock(false); chatMenuClose(); $('chatBox').hidden = true; $('chatAt').hidden = true; clearInterval(state.chatTimer); if (state.chatRoom) (state.chatDrafts = state.chatDrafts || {})[state.chatRoom] = $('chatIn').value; state.chatRoom = ''; tabSave(); paintChatFab(); dmFitSoon(); }
   function chatLoad(first) {
     var room = state.chatRoom; if (!room || state.chatFly) return;
     state.chatFly = 1;
@@ -14166,7 +14179,12 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         tbCloseSheet(); state.tbMsg = ap ? '저장했어요.' : row && row.status === '대기' ? '승인 요청을 보냈어요. 승인되면 표에 들어가요.' : '등록했어요.'; render();
       });
     });
-    if ($('tbOk1')) $('tbOk1').addEventListener('click', function () { tbCloseSheet(); tbJudge([r.id], true, '', null); });
+    // ✏️ 고친 뒤 '요청 승인'을 누르면 고친 내용이 버려지던 것 (2026-12-06): 바뀐 게 있으면 고친 내용으로 저장(승인하는 사람의 저장 = 바로 반영)
+    var tbSnap = function () { return JSON.stringify([pick.seat, seIn.value, pick.st, $('tbS') ? $('tbS').value : '', $('tbG') ? $('tbG').value : '', sx, n, $('tbL') ? $('tbL').value : '', $('tbM') ? $('tbM').value : '', tg, blk]); }, tbSnap0 = tbSnap();
+    if ($('tbOk1')) $('tbOk1').addEventListener('click', function () {
+      if (!(r.req && r.req.del) && tbSnap() !== tbSnap0) { $('tbSave').click(); return; }
+      tbCloseSheet(); tbJudge([r.id], true, '', null);
+    });
     if ($('tbNo1')) $('tbNo1').addEventListener('click', function () { tbRejectSheet(r); });
     if ($('tbCancel')) $('tbCancel').addEventListener('click', function () { var b = this; b.disabled = true; tbCall({ a: 'tb_cancel', id: r.id }, function (x) { if (!x.ok) { b.disabled = false; $('tbMsg').textContent = tbErr(x); return; } tbCloseSheet(); state.tbMsg = '요청을 취소했어요.'; render(); }); });
     if ($('tbDel')) $('tbDel').addEventListener('click', function () {
