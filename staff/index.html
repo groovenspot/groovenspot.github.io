@@ -2922,6 +2922,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .dec.d2.d2open .d2chev { transform: rotate(180deg); }
 .dec.d2 .d2body { display: grid; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
 .dec.d2 .d2body[hidden] { display: none; }
+.dec.d2 .dseen { width: 100%; min-height: 48px; font-size: 16px; }
 .dec.d2.d2new { border: 1.5px solid var(--g); box-shadow: 0 0 0 3px rgba(255,122,26,.14); }
 .d2more { margin: 22px 0 0; display: grid; gap: 8px; }
 .d2help { border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; background: var(--card); }
@@ -4281,7 +4282,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<b>내가 한 일·할 일은 직접 올려요</b>: 📋 업무사항 → <b>➕ 업무 추가</b> → 할 일·마감 → 추가하기 (직원은 <b>내 일</b>로 들어가요)',
         permH('decAdd', ['팀장'], ['대표']) + '는 다른 사람을 담당으로 넣을 수 있어요. 할 일·담당에 <b>이름·닉네임</b>이 나오면 그 사람에게 알림',
         '<b>한눈에 보기</b>: <b>새 업무 → 마감 지남 → 오늘 마감 → 진행 중 → 대기</b> 순서로 묶여 있어요. 카드를 누르면 펼쳐져서 상태·코멘트·세부 할 일이 나와요',
-        '<b>NEW</b>는 아직 안 본 새 업무예요 (직원은 내 이름이 나온 일). 펼쳐 보면 사라지고 <b>모두 확인</b>을 누르면 한 번에 정리돼요',
+        '<b>NEW</b>는 아직 안 본 새 업무예요 (직원은 내 이름이 나온 일). 펼쳐서 <b>✅ 확인했어요</b>를 눌러야 사라져요 (펼치기만 해서는 그대로) · <b>모두 확인</b>을 누르면 한 번에 정리돼요',
         '상태는 <b>대기 → ▶ 진행 → ✅ 완료</b>로 직접 바꿔요. 완료되면 대표에게 알림 · <b>완료한 일은 목록에서 빠지고 대표만 봐요</b> (잘못 눌렀으면 10초 안에 <b>되돌리기</b>)',
         '<b>코멘트</b>로 진행 상황을 남기고 <b>📷 사진·영상</b>도 같이 올려요 (사진 3장·영상 2개, 텍스트 없이 사진만도 돼요)',
         '<b>모두 볼 수 있어요</b> (처음엔 <b>내 일</b>만, <b>전체</b>를 누르면 다른 일도 · 완료된 일은 대표만). 상태·코멘트는 이름이 나온 사람과 팀장 이상만 · <b>🔒 비공개</b> 일은 팀장 이상·관련자만 봐요',
@@ -4739,6 +4740,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<span class="d2meta">' + cmIco('user') + '<b>' + esc(x.who || '담당 없음') + '</b>' + (x.due ? '<i>·</i><span>' + esc(md(x.due)) + (dd ? ' <em class="dd ' + ddc + '">' + dd + '</em>' : '') + '</span>' : '') + (ncm ? '<i>·</i><span>💬 ' + ncm + '</span>' : '') + (nph ? '<i>·</i><span>📷 ' + nph + '</span>' : '') + '</span></span>' +
         '<span class="d2side"><span class="st ' + esc(late ? 'late' : x.status) + '">' + esc(x.status) + '</span>' + CHEV + '</span></button>' +
         '<div class="d2body"' + (open ? '' : ' hidden') + '>' +
+        (nw ? '<button type="button" class="btn btn-hot dseen" data-dseen>✅ 확인했어요</button>' : '') +
         (x.done ? '<span class="row">완료 ' + esc(x.done.slice(5)) + '</span>' : '') +
         (x.ppl && x.ppl.length && (x.ppl.join(', ') !== String(x.who || '').trim() || x.ppl.some(nickOf)) ? '<span class="row decppl">' + cmIco('user') + x.ppl.map(function (n) { return esc(n) + nickH(n); }).join(', ') + '</span>' : '') + dxH('card', x, d);
       if (x.can) c += '<div class="decst" role="group" aria-label="상태">' + ['대기', '진행', '완료'].map(function (st) { return '<button type="button" data-decst="' + st + '" aria-pressed="' + (x.status === st) + '">' + (st === '완료' ? cmIco('check') : st === '진행' ? cmIco('play') : '') + st + '</button>'; }).join('') + '</div>';
@@ -4754,12 +4756,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     h += '<div class="d2more">' + topH + '<details class="d2help"><summary>' + cmIco('users') + '누가 볼 수 있나요 · 정리하는 법</summary><p class="note decnote"><span>모두 볼 수 있어요 · 상태·코멘트는 이름이 나온 사람과 팀장 이상만 · 🔒 비공개는 팀장 이상·관련자만</span></p>' + '<p class="note" style="margin:0 0 10px">' + (d.admin ? '완료된 일은 대표님만 봐요. <b>확인·보관</b>을 누르면 목록에서 빠지고 성과분석에는 남아요.' : '완료한 일은 목록에서 빠지고 대표님만 봐요. 잘못 눌렀으면 10초 안에 <b>되돌리기</b>를 눌러 주세요.') + '</p></details></div>';
     var ae = document.activeElement, qf = ae && ae.id === 'decQ' ? [ae.selectionStart, ae.selectionEnd] : null;   // 🔍 찾는 중에 화면이 다시 그려져도 포커스·커서 그대로
     area.innerHTML = h; bindDecAdd();
-    // 한눈에 보기 (2026-11-21): 카드 펼치기·접기(다시 그리지 않음) · NEW 카드를 펼치면 서버에 '봄'(dec_seen) — 탭을 떠날 때까지는 '새 업무' 묶음에 그대로 · 모두 확인 · 완료 묶음 펼치기 · 찾기 버튼
+    // 한눈에 보기 (2026-11-21): 카드 펼치기·접기(다시 그리지 않음) · NEW 카드는 펼친 뒤 '확인했어요'를 눌러야 서버에 '봄'(dec_seen) — 탭을 떠날 때까지는 '새 업무' 묶음에 그대로 · 모두 확인 · 완료 묶음 펼치기 · 찾기 버튼
     area.querySelectorAll('[data-d2open]').forEach(function (b) { b.addEventListener('click', function () {
       var card = b.closest('.dec'), id = card.dataset.decid, body = card.querySelector('.d2body'), o = state.decOpen = state.decOpen || {};
       o[id] = !o[id]; card.classList.toggle('d2open', !!o[id]); body.hidden = !o[id]; b.setAttribute('aria-expanded', String(!!o[id]));
-      if (o[id]) decSeenCard(card);
     }); });
+    // ✅ 확인했어요 (2026-12-06): 펼치기만 해서는 '봄'이 안 됨 — 이 버튼을 눌러야 NEW 가 사라지고 탭 숫자에서 빠짐 (스치듯 열어 보고 잊는 것 막기)
+    area.querySelectorAll('[data-dseen]').forEach(function (b) { b.addEventListener('click', function () { decSeenCard(b.closest('.dec')); b.remove(); }); });
     (function () {
       var sa = $('decSeenAll'); if (sa) sa.addEventListener('click', function () {   // 모두 확인: 지금 보이는 NEW 전부 → 응답 목록으로 다시 그림
         if (sa.disabled) return;
@@ -4895,7 +4898,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   // 🔗 알림(📡 전체 탭·폰 알림)을 누르면 업무사항 맨 위가 아니라 그 업무로 바로 가서 잠깐 주황 테두리 (대표 요청 2026-11-20)
   function decGo(id) { state.decGo = { id: String(id), t: Date.now() }; (state.decOpen = state.decOpen || {})[String(id)] = true; state.decDoneOpen = true; }   // 알림 누르고 오면 그 카드를 펼쳐서 (완료 묶음 안이면 묶음도 펼침)
   // 🆕 새 업무 NEW (대표 결정 2026-11-21): 서버가 계정마다 '본 업무'를 기억하고 줄마다 x.nw(아직 안 본 새 업무)를 준다 — 내가 추가한 일·완료된 일·예전 일은 NEW 아님.
-  // 카드를 펼치면 dec_seen 으로 '봄'(실패해도 조용히). 방금 보낸 id 는 이 화면에서도 기억해(state.decSeenL) 다음 목록이 오기 전에 NEW 가 다시 뜨지 않게 한다 — 새로고침하면 서버 값 그대로.
+  // '확인했어요'를 누르면 dec_seen 으로 '봄'(실패해도 조용히). 방금 보낸 id 는 이 화면에서도 기억해(state.decSeenL) 다음 목록이 오기 전에 NEW 가 다시 뜨지 않게 한다 — 새로고침하면 서버 값 그대로.
   function decSeenLoc(ids) {
     var k = (state.s && state.s.token) || '', L = state.decSeenL; if (!L || L.k !== k) L = state.decSeenL = { k: k, ids: {} };
     (ids || []).forEach(function (id) { L.ids[id] = 1; }); return L.ids;
@@ -5146,7 +5149,6 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       var c = document.querySelector('.dec[data-decid="' + g.id + '"]'); if (!c) return;
       try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { c.scrollIntoView(); }
       c.classList.add('decgo'); setTimeout(function () { c.classList.remove('decgo'); }, 2600);
-      if (c.classList.contains('d2open')) decSeenCard(c);   // 알림으로 와서 펼쳐진 새 업무도 '봄'
     }, 120);
   }
   // ✏️ 대표: 업무 내용(할 일·담당·마감) 고치기
