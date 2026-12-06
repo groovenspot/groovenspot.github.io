@@ -1,4 +1,36 @@
 (function (L) {
+  // 🤝 친구 데려오기: 초대 링크(#/signup?f=코드)로 들어오면 코드를 7일 기억한다 — 카카오·네이버로 가입해도 이어지게.
+  const FRIEND_KEY = 'l26_friend', FRIEND_CODE = /^G[A-Z0-9]{10}$/;
+  L.friendInvite = function (code) {
+    try {
+      if (code !== undefined) {
+        const value = String(code || '').trim().toUpperCase();
+        if (FRIEND_CODE.test(value)) localStorage.setItem(FRIEND_KEY, JSON.stringify({ c: value, at: Date.now() }));
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem(FRIEND_KEY) || 'null');
+      return saved && FRIEND_CODE.test(saved.c) && Date.now() - saved.at < 7 * 86400000 ? saved.c : undefined;
+    } catch (e) {}
+  };
+  L.friendInviteDone = function () { try { localStorage.removeItem(FRIEND_KEY); } catch (e) {} };
+  L.friendInvite((/[?&]f=([A-Za-z0-9]{11})(?:&|$)/.exec(location.hash) || [])[1]);
+  // 가입 화면 제목 아래: "○○님이 초대했어요 · 첫 입장하면 둘 다 300P"
+  L.friendNote = async function (panel) {
+    const code = L.friendInvite();
+    if (!code || !L.open('l26_friend_invite') || !panel) return;
+    const who = await L.api('l26_friend_who', { code });
+    const title = panel.querySelector('h1');
+    if (!who?.nick || !title?.isConnected || panel.querySelector('.l26-friend-note')) return;
+    const note = document.createElement('p');
+    note.className = 'l26-friend-note';
+    const nick = who.nick, points = who.reward || 300, days = who.days || 30;
+    note.textContent = ({
+      ko: nick + '님이 초대했어요. 가입하고 ' + days + '일 안에 첫 입장하면 둘 다 ' + points + 'P!',
+      ja: nick + 'さんからの招待です。登録して' + days + '日以内に初入場すると、2人とも' + points + 'P！',
+      zh: nick + ' 邀请了你。注册后 ' + days + ' 天内首次入场，双方各得 ' + points + 'P！'
+    })[L.lang] || nick + ' invited you. Join and check in within ' + days + ' days — you both get ' + points + 'P!';
+    title.after(note);
+  };
   const promoConsentVersion = '2026-11-26.1';
   const policyLocales = ['ko', 'en', 'ja', 'zh'];
   // 대표 확정 문구입니다. 바꿀 때 전문의 정적 문구와 서버 원문도 갱신합니다.
@@ -656,6 +688,7 @@
     const unavailable = label('지금은 셀프 가입을 이용할 수 없어요. 매장에서 직원 가입 QR을 요청해 주세요.',
       'Sign-up is unavailable. Ask staff for a guest sign-up QR at the club.', 'セルフ登録は現在ご利用いただけません。店内でスタッフに登録用QRをお尋ねください。', '自助注册暂未开放。请在店内向工作人员索取注册二维码。');
     const login = '<a class="shell-link" href="#/login">' + t('login') + '</a>';
+    if (params.f) L.friendInvite(params.f);
     if (L.me?.access?.locked && params.i) return unlockScreen(root, { invite: params.i });
     if (L.me) {
       const next = L.me.access?.locked ? 'l26_access' : home();
@@ -689,6 +722,7 @@
       birthField() + '</label>' + consent(true) +
       '<button type="submit" class="btn btn-hot">' + label('임시 계정 만들기', 'Create account', '仮アカウントを作成', '创建临时账号') + '</button></fieldset>' +
       '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;
+    void L.friendNote(panel);
     const form = panel.querySelector('form');
     const send = form.querySelector('[data-send]');
     const smsStatus = form.querySelector('[data-sms-status]');
@@ -782,6 +816,7 @@
       const data = new FormData(form);
       const body = { challenge, lang: L.lang, terms_version: status.terms_version, consent_version: status.promo_version };
       if (params.i !== undefined) body.invite = params.i;
+      else if (L.friendInvite()) body.friend = L.friendInvite();
       for (const field of ['phone', 'code', 'nick', 'pw', 'birth_date']) body[field] = data.get(field);
       for (const field of ['age19', 'terms', 'privacy', 'ads', 'night']) body[field] = data.has(field);
       if (!body.age19 || !body.terms || !body.privacy) return showError({ error: 'agree' });
@@ -797,6 +832,7 @@
       phone.readOnly = false;
       updateSend();
       if (!result.token || !result.me) return showError(result);
+      L.friendInviteDone();
       L.setToken(result.token);
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);
@@ -821,6 +857,7 @@
       (status.captcha_site_key ? '<div class="l26-signup-captcha" data-captcha></div>' : '') +
       '<button type="submit" class="btn btn-hot">' + label('가입하기', 'Sign up', '登録する', '注册') + '</button>' +
       '<p role="alert" class="shell-error" hidden></p><p data-recovery hidden>' + t('resetHelp') + '</p></form>' + login;
+    void L.friendNote(panel);
     const social = panel.querySelector('[data-kakao-login-options]');
     Promise.resolve(L.kakaoLogin?.(social, params)).then(() => {
       const or = panel.querySelector('[data-social-or]');
@@ -868,6 +905,7 @@
       const data = new FormData(form);
       const body = { lang: L.lang, terms_version: status.terms_version, consent_version: status.promo_version };
       if (params.i !== undefined) body.invite = params.i;
+      else if (L.friendInvite()) body.friend = L.friendInvite();
       for (const field of ['phone', 'nick', 'pw', 'birth_date']) body[field] = data.get(field);
       for (const field of ['age19', 'terms', 'privacy', 'ads', 'night']) body[field] = data.has(field);
       if (!body.age19 || !body.terms || !body.privacy) return showError({ error: 'agree' });
@@ -882,6 +920,7 @@
       submit.disabled = false;
       if (widget !== undefined) { captcha = ''; turnstile.reset(widget); }
       if (!result.token || !result.me) return showError(result);
+      L.friendInviteDone();
       L.setToken(result.token);
       L.me = result.me;
       if (result.me.lang) L.setLang(result.me.lang);

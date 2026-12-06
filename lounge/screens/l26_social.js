@@ -95,16 +95,17 @@
       '</fieldset>' + alert + '<button class="btn btn-hot" type="submit">' + text('join') + '</button></form>' +
       '<a class="shell-link" href="#/login">' + L.esc(L.t('auth.login')) + '</a></section>';
     const form = root.querySelector('form');
+    void L.friendNote?.(root);
     if (/^[가-힣A-Za-z0-9._]{2,12}$/.test(pending.nickname || '')) form.elements.nick.value = pending.nickname;
     bind(form, async data => {
       const phone = String(data.get('phone') || '').replace(/\D/g, '');
       const result = await L.api('l26_social_signup', {
         ticket: pending.ticket, terms_version: pending.terms_version, nick: data.get('nick'),
         phone, birth_date: data.get('birth_date'), age19: data.has('age19'), terms: data.has('terms'),
-        privacy: data.has('privacy'), lang: L.lang
+        privacy: data.has('privacy'), lang: L.lang, friend: L.friendInvite?.()
       });
       if (!form.isConnected) return;
-      if (result.token && result.me) return signedIn(result);
+      if (result.token && result.me) { L.friendInviteDone?.(); return signedIn(result); }
       if (result.error === 'phone_taken') return attachForm(root, pending, phone);
       return result;
     });

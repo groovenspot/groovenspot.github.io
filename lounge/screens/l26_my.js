@@ -22,6 +22,18 @@
     coatTag: ['보관 번호', 'Tag number', '預かり番号', '寄存号码'],
     coatHeld: ['찾을 때 직원에게 입장 QR을 보여 주세요.', 'Show your Entry QR to staff to collect it.', '受け取るときはスタッフに入場QRを見せてください。', '取回时请向员工出示入场二维码。'],
     coatNone: ['짐을 맡길 때 직원에게 입장 QR을 보여 주세요. 무료예요.', 'Show your Entry QR to staff to check your items. It’s free.', '荷物を預けるときはスタッフに入場QRを見せてください。無料です。', '寄存行李时请向员工出示入场二维码。免费。'],
+    friend: ['친구 데려오기', 'Bring a friend', '友だちを連れてくる', '带朋友来'],
+    friendHelp: ['친구가 내 링크로 가입하고 처음 입장하면, 나도 친구도 {points}P를 받아요.', 'When a friend joins with your link and checks in for the first time, you both get {points}P.', '友だちがあなたのリンクで登録して初めて入場すると、2人とも{points}Pもらえます。', '朋友通过你的链接注册并首次入场后，你和朋友各得 {points}P。'],
+    friendSend: ['친구에게 링크 보내기', 'Send link to a friend', '友だちにリンクを送る', '把链接发给朋友'],
+    friendQr: ['QR로 보여 주기', 'Show as QR', 'QRで見せる', '用二维码展示'],
+    friendQrHide: ['QR 닫기', 'Hide QR', 'QRを閉じる', '收起二维码'],
+    friendCopied: ['링크를 복사했어요. 친구에게 붙여 넣어 보내세요.', 'Link copied. Paste it to your friend.', 'リンクをコピーしました。友だちに貼り付けて送ってください。', '链接已复制，粘贴发给朋友吧。'],
+    friendJoined: ['가입한 친구', 'Joined', '登録した友だち', '已注册'],
+    friendEntered: ['입장한 친구', 'Checked in', '入場した友だち', '已入场'],
+    friendPoints: ['받은 포인트', 'Points earned', '獲得ポイント', '获得积分'],
+    friendMonth: ['이번 달 {used}/{max}명 · 가입 후 {days}일 안에 입장해야 해요.', 'This month {used}/{max} · friends must check in within {days} days of joining.', '今月 {used}/{max}人 · 登録後{days}日以内の入場が対象です。', '本月 {used}/{max} 人 · 朋友需在注册后 {days} 天内入场。'],
+    friendShareText: ['그루브 라운지에 같이 가자! 이 링크로 가입하고 첫 입장하면 둘 다 {points}P 받아.', 'Come to Groove with me! Join with this link and we both get {points}P on your first visit.', 'Grooveに一緒に行こう！このリンクで登録して初入場すると2人とも{points}Pもらえるよ。', '一起去 Groove 吧！用这个链接注册并首次入场，我们各得 {points}P。'],
+    friendInvitedBy: ['{nick}님 초대로 가입했어요. {date}까지 첫 입장하면 둘 다 {points}P!', 'You joined on {nick}’s invite. Check in by {date} and you both get {points}P!', '{nick}さんの招待で登録しました。{date}までに初入場すると2人とも{points}P！', '你通过 {nick} 的邀请注册。{date} 前首次入场，双方各得 {points}P！'],
     coatQr: ['입장 QR 열기', 'Open Entry QR', '入場QRを開く', '打开入场二维码'],
     entryHelp: ['입구 직원에게 QR을 보여 주세요.', 'Show the QR to staff at the entrance.', '入口でスタッフにQRを提示してください。', '请在入口向员工出示二维码。'],
     vip_only: ['VIP·VVIP 전용', 'VIP & VVIP only', 'VIP・VVIP限定', 'VIP・VVIP 专享'],
@@ -298,6 +310,15 @@
         else L.toast(L.errorText(data));
       };
     }
+    // 친구 초대로 가입한 손님: 언제까지 입장하면 포인트를 받는지 알려 준다
+    if (L.open('l26_friend_invite')) L.api('l26_friend_my').then(data => {
+      const title = root.querySelector('h1');
+      if (!live() || !data?.invited_by || !title) return;
+      const note = document.createElement('p');
+      note.className = 'l26-friend-note';
+      note.textContent = L.t('l26my.friendInvitedBy', { nick: data.invited_by.nick, date: shortDate(data.invited_by.until), points: data.reward });
+      title.after(note);
+    });
     if (L.open('l26_follow_counts')) L.api('l26_official_status').then(data => {
       if (live() && data.ok) displayOfficial(data.following);
     });
@@ -339,6 +360,61 @@
     card.hidden = false;
   }
 
+  // 🤝 친구 데려오기: 내 링크를 보내거나 QR로 보여 준다. 친구가 첫 입장 인증을 하면 둘 다 포인트.
+  const friendLink = code => 'https://xn--2i0bl1s25d.site/lounge/#/signup?f=' + code;
+  const shortDate = at => new Intl.DateTimeFormat(L.lang, { month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date(at));
+  async function friendCard(intro) {
+    const card = document.createElement('section');
+    card.className = 'l26-my-card l26-my-friend';
+    card.hidden = true;
+    intro.after(card);
+    const data = await L.api('l26_friend_my');
+    if (!card.isConnected || !data?.ok || !data.code) return card.remove();
+    const stat = (key, value) => '<li><strong>' + L.esc(String(value)) + '</strong><span>' + text(key) + '</span></li>';
+    card.innerHTML = '<h2>' + text('friend') + '</h2><p>' + text('friendHelp', { points: data.reward }) + '</p>' +
+      '<button type="button" class="btn btn-hot" data-friend-send>' + text('friendSend') + '</button>' +
+      '<button type="button" class="btn" data-friend-qr aria-expanded="false">' + text('friendQr') + '</button>' +
+      '<p class="l26-my-friend-msg" role="status" hidden></p><div class="l26-my-friend-qr" hidden></div>' +
+      '<ul class="l26-my-friend-stats">' + stat('friendJoined', data.joined) + stat('friendEntered', data.entered) +
+      stat('friendPoints', formatPoints(data.points) + 'P') + '</ul>' +
+      '<p class="muted">' + text('friendMonth', { used: data.month_used, max: data.monthly, days: data.days }) + '</p>';
+    const url = friendLink(data.code), message = card.querySelector('.l26-my-friend-msg');
+    card.querySelector('[data-friend-send]').onclick = async () => {
+      const words = L.t('l26my.friendShareText', { points: data.reward });
+      try {
+        if (L.canShare()) return await L.share({ title: 'GROOVE', text: words, url });
+        await navigator.clipboard.writeText(words + ' ' + url);
+        message.textContent = L.t('l26my.friendCopied');
+        message.hidden = false;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        message.textContent = url;   // 복사도 안 되면 주소를 그대로 보여 준다
+        message.hidden = false;
+      }
+    };
+    const toggle = card.querySelector('[data-friend-qr]'), box = card.querySelector('.l26-my-friend-qr');
+    toggle.onclick = async () => {
+      const show = box.hidden;
+      if (show && !box.firstChild) {
+        try {
+          if (typeof window.qrcode !== 'function') await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/assets/vendor/qrcode-generator-1.4.4.js';
+            script.onload = resolve; script.onerror = reject;
+            document.head.append(script);
+          });
+          const qr = window.qrcode(0, 'M');
+          qr.addData(url); qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
+        } catch { return; }
+      }
+      box.hidden = !show;
+      toggle.setAttribute('aria-expanded', String(show));
+      toggle.textContent = L.t('l26my.' + (show ? 'friendQrHide' : 'friendQr'));
+    };
+    card.hidden = false;
+  }
+
   async function renderMy(root) {
     if (L.me.access?.locked) return L.go('l26_access');
     const followers = L.open('l26_follow_counts');
@@ -355,6 +431,7 @@
       intro.insertAdjacentHTML('afterend', '<div data-l26-keep-card></div>');
       void L.mountKeepCard?.(intro.nextElementSibling);
     }
+    if (L.open('l26_friend_invite')) void friendCard(intro);
     if (L.open('l26_coat')) void coatCard(intro);
     if (followers) void showProfile(root, intro.querySelector('.l26-my-profile-stats'));
     const result = membership && await load(root, () => L.api('l26_return'));
