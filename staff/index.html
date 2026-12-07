@@ -14798,7 +14798,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function renderOrderNew(area) {
     var f = state.odForm, M = odMenuFl(f.fl), cats = [];
     M.forEach(function (m) { var c = m.k === 's' ? '세트 메뉴' : m.c; if (cats.indexOf(c) < 0) cats.push(c); });
-    cats.sort(function (a, b) { return (a === '세트 메뉴' ? -1 : 0) - (b === '세트 메뉴' ? -1 : 0); });   // 세트 메뉴 먼저
+    var catRank = function (c) { return /^프로모션/.test(c) ? -2 : c === '세트 메뉴' ? -1 : 0; };
+    cats.sort(function (a, b) { return catRank(a) - catRank(b); });   // 프로모션 맨 위 → 세트 메뉴 → 나머지
     var seg = function (name, opts, cur) { return '<div class="seg odseg' + (Object.keys(opts).length === 2 ? ' two' : '') + '" role="radiogroup">' + Object.keys(opts).map(function (k) { return '<button type="button" role="radio" data-' + name + '="' + k + '" aria-selected="' + (k === cur) + '" aria-checked="' + (k === cur) + '"' + (name === 'odpay' && k === 'unpaid' ? ' class="unp"' : '') + '>' + esc(opts[k]) + '</button>'; }).join('') + '</div>'; };
     var h = '<div class="tbh"><div><h1>발주 쓰기</h1><p class="sub">' + (f.from ? '반려된 발주를 고쳐서 다시 올려요' : '바틀·세트 메뉴만 올릴 수 있어요') + '</p></div><button type="button" class="btn" id="odBack" style="width:auto;flex:none;padding:0 14px">← 목록</button></div>' +
       '<p class="lb">층</p>' + seg('odfl', OD_FL, f.fl) + '<p class="lb">결제</p>' + seg('odpay', OD_PAY, f.pay) +
