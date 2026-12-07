@@ -4729,7 +4729,6 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         '요청을 고치면 전광 준비가 다시 풀리고 카드에 <b>✏️ 수정됨</b>이 떠요',
         '전광판 문구 옆 <b>📋 복사</b>: 서식 없는 글자만 복사돼서 아레나에 붙여 넣고 글꼴을 바로 바꿀 수 있어요 (줄바꿈 그대로)',
         '카드 댓글에도 <b>📷 사진·🎬 영상</b> (사진 3장·영상 2개, 글 없이 사진만도 돼요)',
-        '손님 <b>라운지 전광판 예약</b>은 술 준비 없이 <b>전광 준비</b>만 되면 ㄱㄱ',
         '대화창 줄임말: <code>ㅈㄱㅈㅂㅇ</code> 전광 준비 · <code>ㅅㅈㅂㅇ</code> 술 준비 · <code>ㄱㄱ</code> · <code>컷</code> · 전광만은 <code>2 전광만 바로</code> / <code>3 전광만 바로</code>'
       ]) +
       sec('🚨 경호 호출', [
@@ -11935,7 +11934,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     ['rooms', '대화방 / Chat rooms', '손님이 매장 대화방에서 이야기해요. / Guests can chat in venue rooms.'],
     ['dm', '메시지 / Direct messages', '손님이 서로 1:1 메시지를 보내요. / Guests can send each other direct messages.'],
     ['rewards', '보상 / Rewards', '손님이 스탬프 보상과 포인트 혜택을 이용해요. / Guests can use stamp and point rewards.'],
-    ['board', '매장 화면 / Venue display', '매장 화면에 순위와 투표 결과를 보여줘요. / The venue display shows rankings and poll results.'],
+    ['board', '순위 집계 공개 / Public rankings feed', '매장 화면은 종료됐고 지금 쓰는 화면은 없어요. 켜 둔 동안 순위·투표 집계만 공개돼요. / The venue display is retired; this only exposes ranking and poll totals.'],
     ['shop', '굿즈 / Shop', '손님이 매장에서 받을 굿즈를 주문해요. / Guests can order merchandise for pickup.'],
     ['sales', '테이블 문의 / Table inquiries', '손님이 담당 직원에게 테이블을 문의해요. / Guests can ask staff about tables.'],
     ['split', '조각 모집 / Shared tables', '손님이 함께 앉을 사람을 모아요. / Guests can find others to share a table.'],
@@ -12302,17 +12301,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     const block = (title, html) => panel.insertAdjacentHTML('beforeend', '<h3>' + title + '</h3>' + html);
 
     if (battle.status === 'fulfilled') {
-      const { now, results = [], vouchers = [] } = battle.value;
+      const { now, results = [] } = battle.value;
       block('층 대항전 이번 주 / Floor battle this week', '<p class="note">' + esc(now?.week || '') + ' ~</p>' + loungeBattleBar(now?.score));
       block('지난 결과 / Past results', results.length ? '<table class="lounge-table"><thead><tr><th>주 / Week</th><th>2F</th><th>3F</th>' +
         '<th>승리 / Winner</th><th>승리 회원 / Members</th></tr></thead><tbody>' + results.map(row => '<tr><td>' + esc(row.week) +
           '</td><td>' + loungeCount(row.score?.['2F']) + '</td><td>' + loungeCount(row.score?.['3F']) + '</td><td>' +
           esc(LOUNGE_FLOOR_NAMES[row.winner] || row.winner) + '</td><td>' + loungeCount(row.winners) + '</td></tr>').join('') +
         '</tbody></table>' : LOUNGE_EMPTY);
-      block('주간 1등 무료 전광판 / Weekly #1 free screen message', vouchers.length ? '<table class="lounge-table"><thead><tr>' +
-        '<th>닉네임 / Nickname</th><th>주 / Week</th><th>사용 / Used</th></tr></thead><tbody>' + vouchers.map(row =>
-          '<tr><td>' + esc(row.nick || row.mid) + '</td><td>' + esc(row.week) + '</td><td>' +
-          (row.used ? '사용함 / Used' : '남음 / Unused') + '</td></tr>').join('') + '</tbody></table>' : LOUNGE_EMPTY);
     } else unavailable('층 대항전 / Floor battle', battle);
 
     if (stats.status === 'fulfilled') {
