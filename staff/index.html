@@ -738,7 +738,15 @@ body.hasfab main { padding-bottom: calc(110px + var(--bbh)); }
 .chatl { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* 폰: 대화창을 열면 뒤 화면이 따라 움직이지 않게 (대표 제보 2026-11-19: 게스트 대화에서 밀면 뒤 순위 화면이 오르내림) */
 body.chatlock { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
-.chatl .cday { align-self: center; font-size: 11px; color: var(--muted); margin: 6px 0; }
+.chatl .cday, .chat .cday { align-self: center; font-size: 11px; color: var(--muted); margin: 6px 0; }
+.chat .cday { background: var(--card-2); border-radius: 999px; padding: 3px 12px; }
+/* 📌 메시지 방 공지 (한 줄 · 접기/펼치기) */
+.dmpin { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding: 6px 6px 6px 10px; background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid var(--g); border-radius: 10px; font-size: 13px; line-height: 1.45; }
+.dmpin[hidden] { display: none; }
+.dmpin .dpt { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--txt); font: inherit; padding: 4px 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmpin.open .dpt { white-space: pre-wrap; word-break: break-word; overflow: visible; }
+.dmpin .dpt small { color: var(--muted); }
+.dmpin .dpb { flex: none; min-width: 34px; min-height: 34px; border: 0; background: none; color: var(--muted); font-size: 14px; cursor: pointer; border-radius: 8px; }
 .chatl .cm { max-width: 82%; align-self: flex-start; }
 .chatl .cm.me { align-self: flex-end; text-align: right; }
 .chatl .cm i { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--txt); margin: 0 4px 3px; }
@@ -7647,7 +7655,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       var delLbl = function (m) { return m.mine || boss ? '🗑 모두에게서 삭제' : '🗑 내 화면에서 삭제'; };
       var me0 = c.me || (state.s && state.s.name) || '';
       if (canDel && c.msgs.length && !state.bubTip) h += '<p class="note" style="margin:0 0 4px">💡 말풍선을 <b>꾹 누르면 ↩️ 답장 · 📋 복사 · 🗑 지우기</b>(내 메시지는 상대방 화면에서도) · <b>@</b>로 이름 부르기</p>';
+      var lastDay = '';
+      if (c.pin) h += '<div class="dmpin' + (state.dmPinOpen === w ? ' open' : '') + '" id="dmPin"><span aria-hidden="true">📌</span><button type="button" class="dpt" id="dmPinGo" aria-label="공지 — 누르면 원래 메시지로 이동">' + esc(c.pin.text) + (state.dmPinOpen === w ? '<br><small>' + esc(c.pin.by) + '님이 고정</small>' : '') + '</button><button type="button" class="dpb" id="dmPinTg" aria-expanded="' + (state.dmPinOpen === w ? 'true' : 'false') + '" aria-label="공지 펼치기·접기">' + (state.dmPinOpen === w ? '▴' : '▾') + '</button>' + (c.canPin ? '<button type="button" class="dpb" id="dmPinX" aria-label="공지 내리기">✕</button>' : '') + '</div>';
       h += '<div class="chat" id="dmBox">' + (c.msgs.length ? c.msgs.map(function (m) {
+        var dayH = ''; if (m.at.slice(0, 10) !== lastDay) { lastDay = m.at.slice(0, 10); dayH = '<p class="cday">' + esc(dmDayLabel(m.at)) + '</p>'; }
         var who = grp && !m.mine && m.who !== lastWho ? '<span class="bwho">' + (m.who === '손님 문의' ? '📩 ' : '') + esc(m.who) + nickH(m.who) + '</span>' : ''; lastWho = m.mine ? '' : m.who;
         var tk = '';
         if (m.inq && m.take) tk = '<div class="itk done">✅ <b>' + esc(m.take.by) + nickH(m.take.by) + '</b> 받음 · 담당 ' + esc(m.take.st) + ' · ' + esc(md(m.take.day)) + '(' + dowOf(m.take.day) + ') ' + (m.take.fl === 'SPOT' ? '3층' : '2층') + ' 대기' + (m.take.mine ? ' <button type="button" class="link" data-iun="' + esc(m.id) + '">취소</button>' : '') + '</div>';
@@ -7656,7 +7667,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         // ↩️ 답장 인용(누르면 원래 메시지로) · 📣 @이름 굵게 · 📷🎬 (2026-11-19 밤)
         var rq = m.rep ? '<button type="button" class="brep" data-goto="' + esc(m.rep.id) + '"><b>↩️ ' + (key(m.rep.who) === key(me0) ? '나' : esc(m.rep.who)) + '에게 답장</b><span>' + esc(m.rep.text) + '</span></button>' : '';
         var hasMd = (m.photos && m.photos.length) || (m.videos && m.videos.length);
-        return '<div class="bub' + (m.mine ? ' me' : '') + (m.who === '손님 문의' ? ' inqm' : '') + (sel ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"' + (canDel ? ' data-bsel="' + esc(m.id) + '"' : '') + '>' + who + (m.text || rq || !hasMd ? '<div class="bt">' + rq + chatText(m) + '</div>' : '') + (hasMd ? chatMedia(m) : '') + tk + '<span class="bat">' + esc(m.at.slice(5)) + (grp ? (m.mine && m.seen ? ' · 읽음 ' + m.seen : '') : (m.mine && m.read ? ' · 읽음' : '')) + '</span>' +
+        return dayH + '<div class="bub' + (m.mine ? ' me' : '') + (m.who === '손님 문의' ? ' inqm' : '') + (sel ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"' + (canDel ? ' data-bsel="' + esc(m.id) + '"' : '') + '>' + who + (m.text || rq || !hasMd ? '<div class="bt">' + rq + chatText(m) + '</div>' : '') + (hasMd ? chatMedia(m) : '') + tk + '<span class="bat">' + esc(m.at.slice(11, 16)) + (grp ? (m.mine && m.seen ? ' · 읽음 ' + m.seen : '') : (m.mine && m.read ? ' · 읽음' : '')) + '</span>' +
           (sel ? '<button type="button" class="btn btn-bad bdel" data-bdel="' + esc(m.id) + '" data-dlbl="' + delLbl(m) + '">' + delLbl(m) + '</button>' : '') + '</div>';
       }).join('') : '<p class="empty">첫 메시지를 보내 보세요.</p>') + oqBubH(w) + '</div><button type="button" class="chatnew dmnew" id="dNewMsg" hidden></button>';
       if (c.sysNote) h += '<p class="note">📩 인스타·홈페이지 등으로 들어온 손님 문의가 영업팀 팀장 모두에게 동시에 와요. \'🙋 제가 받을게요\'를 누르면 담당이 정해지고 그 날짜 테이블 대기에 바로 올라가요. 손님에게는 연락처로 직접 연락해 주세요.</p>';
@@ -7672,6 +7683,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.dmMenuW && state.dmMenuW !== w) dmMenuClose();
     if (state.dmMd && state.dmMd.w !== w) dmMdReset();
     if (state.dmRep && state.dmRep.w !== w) state.dmRep = null;
+    if ($('dmPinTg')) $('dmPinTg').addEventListener('click', function () { state.dmPinOpen = state.dmPinOpen === w ? '' : w; state.keepY = dmY(); render(); });
+    if ($('dmPinGo')) $('dmPinGo').addEventListener('click', function () {
+      var id = c.pin.id, t = /^[-\w]+$/.test(id) && $('dmBox') ? $('dmBox').querySelector('.bub[data-mid="' + id + '"]') : null;
+      if (!t) return dmNote('원래 메시지가 오래됐거나 지워져서 이 화면에는 없어요.');
+      t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(function () { t.classList.remove('flash'); }, 1400);
+    });
+    if ($('dmPinX')) $('dmPinX').addEventListener('click', function () { var b = this; if (!armed(b, '✕')) return; b.disabled = true; dmPinCall(w, { off: 1 }, function () { b.disabled = false; }); });
     if ($('gMem')) $('gMem').addEventListener('click', function () { state.grInfo = !state.grInfo; render(); });
     area.querySelectorAll('[data-itake]').forEach(function (b) { b.addEventListener('click', function () { var m = c.msgs.filter(function (x) { return x.id === b.dataset.itake; })[0]; if (m) inqTakeSheet(c, m); }); });
     area.querySelectorAll('[data-bsel]').forEach(function (el) { el.addEventListener('click', function (e) {
@@ -7852,6 +7870,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var box = $('dmMenu'); if (!box) { box = document.createElement('div'); box.className = 'cmenu dmmenu'; box.id = 'dmMenu'; box.setAttribute('role', 'menu'); box.hidden = true; document.body.appendChild(box); }
     var canDel = !!(state.chat && !state.chat.sysNote && state.dmWith === w);
     box.innerHTML = (canRep ? '<button type="button" data-dmr="1">↩️ 답장</button>' : '') + (m.text ? '<button type="button" data-dmc="1">📋 복사</button>' : '') + (canDel ? '<button type="button" data-dmd="1">🗑 지우기</button>' : '');
+    var canPin = !!(m.text && state.chat && state.chat.canPin && state.dmWith === w);
+    if (canPin) box.innerHTML = box.innerHTML.replace('<button type="button" data-dmd="1">', '<button type="button" data-dmp="1">📌 공지로 고정</button><button type="button" data-dmd="1">');
     if (!box.innerHTML) return;
     box.hidden = false; state.dmMenuW = w;
     var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, top = r.top - bh - 6;
@@ -7860,9 +7880,21 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     box.style.left = Math.max(8, Math.min(window.innerWidth - bw - 8, (m.mine ? r.right - bw : r.left))) + 'px';
     if (box.querySelector('[data-dmr]')) box.querySelector('[data-dmr]').addEventListener('click', function () { dmMenuClose(); dmReplyTo(m, w); });
     if (box.querySelector('[data-dmc]')) box.querySelector('[data-dmc]').addEventListener('click', function () { dmMenuClose(); dmCopy(m.text); });
+    if (box.querySelector('[data-dmp]')) box.querySelector('[data-dmp]').addEventListener('click', function () { dmMenuClose(); dmPinCall(w, { id: m.id }); });
     if (box.querySelector('[data-dmd]')) box.querySelector('[data-dmd]').addEventListener('click', function () { dmMenuClose(); if (state.dmWith !== w) return; state.keepY = dmY(); state.bubSel = m.id; state.bubTip = 1; render(); var b = document.querySelector('.bub.sel .bdel'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); });
     setTimeout(function () { document.addEventListener('touchstart', dmMenuOut, { passive: true }); document.addEventListener('mousedown', dmMenuOut); var bx = dmBox(); if (bx) bx.addEventListener('scroll', dmMenuClose, { once: true }); window.addEventListener('scroll', dmMenuClose, { once: true, passive: true }); }, 0);
   }
+  function dmDayLabel(at) { var p = String(at).slice(0, 10).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return p[0] + '년 ' + +p[1] + '월 ' + +p[2] + '일 ' + TB_DAYS[d.getUTCDay()] + '요일'; }   // 📅 날짜 구분선 '2026년 12월 7일 월요일'
+  function dmPinCall(w, body, fin) {   // 📌 메시지 방 공지 고정·해제 (서버가 권한·길이를 다시 검사)
+    var y = dmY();
+    call(Object.assign({ a: 'dm_pin', token: state.s.token, with: w }, body)).then(function (r) {
+      if (fin) fin(); if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (!r.ok) return dmNote({ forbidden: grpOnly(w) ? '만든 사람·대표만 공지를 고정할 수 있어요.' : '고정하지 못했어요.', long: '공지는 200자까지예요.', text: '글자 메시지만 공지로 고정할 수 있어요.', sys: '이 방에서는 공지를 쓸 수 없어요.', notfound: '그 메시지가 지워졌어요.', busy: '너무 자주 했어요. 잠시 뒤 다시 해 주세요.' }[r.error] || '처리가 안 됐어요.');
+      if (state.dmWith !== w) return;
+      state.chat = r; state.keepY = y; render();
+    }).catch(function () { if (fin) fin(); dmNote('연결이 안 돼요. 다시 해 주세요.'); });
+  }
+  function grpOnly(w) { return /^@g\//.test(w); }
   function dmMenuOut(e) { var b = $('dmMenu'); if (b && !b.contains(e.target)) { state.dmMenuShut = Date.now(); dmMenuClose(); } }
   function dmMenuClose() { var b = $('dmMenu'); if (b) b.hidden = true; state.dmMenuW = ''; document.removeEventListener('touchstart', dmMenuOut); document.removeEventListener('mousedown', dmMenuOut); }
   function dmCopy(t) {
