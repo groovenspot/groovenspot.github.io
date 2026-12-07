@@ -15150,6 +15150,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var h = '<div class="tbh"><div><h1>🧾 발주</h1><p class="sub">' + (ap ? '승인 대기 ' + pend.length + '건 · 입금 대기 ' + pay.length + '건' : '내가 올린 발주만 보여요') + '</p></div>' +
       (D.boss ? '<button type="button" class="btn" id="odSet" style="width:auto;flex:none;padding:0 12px">⚙ 설정 · 지난 발주</button>' : '') + '</div>';
     if (D.can) h += '<button class="btn btn-hot odnew" type="button" id="odNew">+ 발주 쓰기</button>';
+    if (ap) h += '<button class="btn odnew" type="button" id="odRecent">📋 완료 내역 <small>최근 45영업일 · 보기만</small></button>';   // 승인권자·대표: 끝난 발주(입금 완료·카드 승인·반려·취소) 읽기 전용 (대표 지시 2026-12-07)
     if (state.odMsg) { h += '<p class="msg ok">' + esc(state.odMsg) + '</p>'; state.odMsg = ''; }
     var sec = function (t, l, empty) { return '<h2 class="sec">' + t + ' <span class="osn">' + l.length + '</span></h2>' + (l.length ? '<div class="odl">' + l.map(odCardH).join('') + '</div>' : empty ? '<p class="empty">' + empty + '</p>' : ''); };
     if (ap) {
@@ -15164,6 +15165,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     area.innerHTML = h;
     if ($('odNew')) $('odNew').addEventListener('click', function () { odFormOpen(null); });
     if ($('odSet')) $('odSet').addEventListener('click', odAdminSheet);
+    if ($('odRecent')) $('odRecent').addEventListener('click', function () { odRecentSheet(); });
     area.querySelectorAll('[data-odid]').forEach(function (card) {
       var id = card.dataset.odid, x = L.filter(function (o) { return o.id === id; })[0]; if (!x) return;
       var q = function (s) { return card.querySelector(s); };
@@ -15361,6 +15363,44 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     };
     var load = function () { call({ a: 'od_admin', token: state.s.token, site: site }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); paint(r); }).catch(function () { paint({ error: 'net' }); }); };
     odSiteMenu().then(function (m) { site = m; load(); });
+  }
+  // 📋 완료 내역 (승인권자·대표, 최근 45영업일, 읽기 전용) — 열 때만 서버에 물어봄(od_recent · 접근 기록 남음). 버튼 없음. 더 오래된 것·CSV·월 합계는 대표님 '지난 발주'에서.
+  var OD_RES = { '카드 승인': 'pay', '입금 완료': 'pay', '반려': 'rej', '반려 확인': 'rej', '취소': '', '취소(입금 전)': 'bad' };
+  function odRecentCardH(x) {
+    var md = function (t) { return esc(String(t || '').slice(5, 16).replace('-', '/')); };
+    var h = '<div class="odc sm' + (OD_RES[x.result] === 'rej' ? ' rej' : '') + '"><div class="odc-h"><span class="odst ' + (OD_RES[x.result] || '') + '">' + esc(x.result === '반려 확인' ? '반려' : x.result) + '</span><span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span>' +
+      (x.edited ? '<span class="oddays cash">수정됨</span>' : '') + '<b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
+      '<p class="odmeta">' + odv((x.items || []).map(function (i) { return esc(i.n) + ' ×' + i.q; }).join(' · ')) + '</p>';
+    var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : '', x.memo ? esc(x.memo) : ''].filter(String).join(' · ');
+    if (info) h += '<p class="odinfo">' + odv(info) + '</p>';
+    h += '<p class="odmeta">올림 ' + esc(x.by) + nickH(x.by) + ' · ' + md(x.at) + (x.judge ? ' · ' + (/반려/.test(x.result) ? '반려' : '승인') + ' ' + esc(x.judge) + (x.judgeAt ? ' ' + md(x.judgeAt) : '') : '') +
+      (x.paidAt ? ' · 입금 완료 ' + md(x.paidAt) : '') + (x.voidBy ? ' · 취소 ' + esc(x.voidBy) : '') + (!x.paidAt && !x.voidBy && x.endAt && x.result !== '반려' ? ' · 끝 ' + md(x.endAt) : '') + '</p>';
+    if (x.edited) h += '<p class="odmeta">✏️ 수정 ' + x.edited.n + '번 · 원래 ' + odv(odWon(x.edited.from)) + ' → ' + odv(odWon(x.total)) + (x.edited.by ? ' · ' + esc(x.edited.by) : '') + '</p>';
+    if (x.reason && /반려/.test(x.result)) h += '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>';
+    if (x.voidReason) h += '<p class="odreason"><b>취소 사유</b>' + esc(x.voidReason) + '</p>';
+    return h + '</div>';
+  }
+  function odRecentSheet() {
+    state.odSheet = true; setTimeout(odGuard, 0);
+    showSheet('<h2>📋 완료 내역 <small>최근 45영업일 · 보기만</small></h2><div id="odRc"><p class="load">불러오는 중…</p></div>');
+    var session = state.s.token;
+    call({ a: 'od_recent', token: session }).then(function (r) {
+      if (!$('odRc') || !state.s || state.s.token !== session) return;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (!r.ok) { $('odRc').innerHTML = '<p class="msg">' + esc(odErr(r)) + '</p>'; return; }
+      var L = r.list || [], shown = 0, STEP = 50;
+      var box = $('odRc');
+      box.innerHTML = '<p class="sub">' + esc(String(r.from || '').slice(5).replace('-', '/')) + ' 영업일부터 · ' + r.n + '건' + (r.more ? ' (최신 ' + L.length + '건만)' : '') + '</p>' +
+        (r.bad ? '<p class="msg">⚠️ 열쇠가 달라 못 푼 기록 ' + r.bad + '건</p>' : '') +
+        (L.length ? '<div class="odl arch" id="odRcL"></div><button type="button" class="btn" id="odRcMore" hidden>더 보기</button>' : '<p class="empty">최근 45영업일에 끝난 발주가 없어요.</p>') +
+        '<p class="note">입금 완료·카드 승인·반려·취소된 발주를 보기만 할 수 있어요. 캡처·공유 금지.' + (r.more ? ' 최신 ' + L.length + '건까지만 보여요.' : '') + (r.boss ? ' 그보다 오래된 기록·CSV·월 합계는 ‘⚙ 설정 · 지난 발주’에서.' : ' 그보다 오래된 기록은 대표님만 볼 수 있어요.') + '</p>';
+      var more = function () {
+        var el = $('odRcL'); if (!el) return;
+        el.insertAdjacentHTML('beforeend', L.slice(shown, shown + STEP).map(odRecentCardH).join('')); shown = Math.min(L.length, shown + STEP);
+        var b = $('odRcMore'); if (b) { b.hidden = shown >= L.length; b.textContent = '더 보기 (' + (L.length - shown) + '건 남음)'; }
+      };
+      if (L.length) { more(); $('odRcMore').addEventListener('click', more); }
+    }).catch(function () { if ($('odRc')) $('odRc').innerHTML = '<p class="msg">' + esc(odErr({ error: 'net' })) + '</p>'; });
   }
   function odArchSheet(month) {
     state.odSheet = true; setTimeout(odGuard, 0);
