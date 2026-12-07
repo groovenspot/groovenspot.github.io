@@ -2437,6 +2437,64 @@ html:where([data-theme="light"]) .wwk small { color: var(--g-ink); }
 .wsw small { color: var(--muted); font-size: 13px; }
 .wsw .btn { min-height: 48px; min-width: 72px; flex: none; }
 .wswd .wr, .wpsd .wr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
+/* 🏆 내 점수 (2026-12-07, 스위치 my_score — 꺼져 있으면 이 화면들은 아예 안 그려짐) */
+.msc { background: var(--card); border: 1px solid var(--line-2); border-radius: 16px; padding: 14px; margin: 14px 0; }
+.msc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.msc-h h2 { margin: 0; font-size: 18px; font-weight: 900; }
+.msc-h small { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.msc-big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.msc-big div { background: var(--card-2); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.msc-big small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.msc-big b { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.msc-big i { font-style: normal; font-size: 14px; color: var(--muted); font-weight: 700; margin-left: 3px; }
+.msc h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 900; color: var(--muted); }
+.msc .load { padding: 14px 0; }
+.msc .msnone { margin: 0; padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--muted); text-align: center; font-weight: 700; }
+.msc .note { margin: 12px 0 0; font-size: 12px; }
+.msi { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.msi li { display: grid; gap: 5px; min-width: 0; }
+.msi .r { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.msi .r b { font-size: 15px; overflow-wrap: anywhere; min-width: 0; }
+.msi .r span { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+.msi .r span i { font-style: normal; color: var(--muted); font-weight: 700; font-size: 13px; }
+.msi .r .wait { color: var(--warn); font-size: 13px; }
+.msi .bar { height: 6px; border-radius: 3px; background: var(--card-2); overflow: hidden; }
+.msi .bar i { display: block; height: 100%; background: var(--g); border-radius: 3px; }
+.msi p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.mst { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mst li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); }
+.mst li.me { box-shadow: 0 0 0 1px var(--g) inset; }
+.mst .msr { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mst li:nth-child(-n+3) .msr { color: var(--gold); }
+.mst b { overflow-wrap: anywhere; } .mst b small { color: var(--muted); font-weight: 700; font-size: 12px; margin-left: 4px; }
+.mst span { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.msp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.msp button { min-height: 52px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; display: grid; gap: 1px; }
+.msp button[aria-pressed="true"] { border-color: var(--g); }
+.msp button small { color: var(--muted); font-size: 12px; font-weight: 700; }
+.msp button b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.msback { width: 100%; margin-top: 8px; }
+.msw .btn, .msw .btn-hot { width: auto; }
+.kfil.msk { flex-wrap: wrap; overflow-x: visible; }
+.msa-up { width: 100%; min-height: 48px; margin: 12px 0 0; }
+.msa-w { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.msa-w select { flex: 1 1 160px; min-width: 0; } .msa-w .btn { flex: none; width: auto; }
+.msa-l { display: grid; gap: 6px; }
+.msa-l details { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 0 12px; }
+.msa-l summary { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 46px; cursor: pointer; list-style: none; font-variant-numeric: tabular-nums; }
+.msa-l summary::-webkit-details-marker { display: none; }
+.msa-l summary i { font-style: normal; font-weight: 900; color: var(--muted); } .msa-l summary small { color: var(--muted); font-weight: 700; margin-left: 4px; }
+.msa-l details[open] { padding-bottom: 12px; }
+.msa-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.msa-log li { padding: 8px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; } .msa-log small { color: var(--muted); }
+.msu label { display: block; font-weight: 800; font-size: 14px; margin: 12px 0 4px; }
+.msu textarea { width: 100%; box-sizing: border-box; min-height: 160px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow: auto; }
+.msu-ex { margin: 8px 0 0; } .msu-ex summary { cursor: pointer; font-weight: 800; font-size: 14px; min-height: 40px; display: flex; align-items: center; }
+.msu-ex pre { margin: 6px 0; padding: 10px; border-radius: 10px; background: var(--card-2); font-size: 12px; line-height: 1.5; overflow: auto; white-space: pre; }
+.msu-pre { margin: 12px 0 0; padding: 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-2); }
+.msu-pre h3 { margin: 0 0 8px; font-size: 15px; }
+.msu-warn { margin: 10px 0 0; padding: 0 0 0 18px; color: var(--warn); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.msu .btn-hot { margin-top: 12px; }
 span.wc.empty { display: block; text-align: center; color: var(--muted); }
 /* 더보기 시트 */
 .sheet-in .mhd { margin: 0 0 12px; }
@@ -3785,6 +3843,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (state.tab === 'board' && state.bview !== 'edit') refresh(true);
       if (state.tab === 'dm') enterDm();
       if (state.tab === 'me' && state.me) loadMe();
+      if (state.tab === 'me' && state.data && state.data.myScore && state.ms) msLoad('');   // 🏆 내 점수: 탭에 들어올 때 새로
       if (state.tab === 'work' && state.work) loadWork();
       if (state.tab === 'gate') loadGate();
       if (state.tab === 'all') loadAll();
@@ -5154,7 +5213,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!evaluationAllowed(d)) return;
     var mode = state.evaluationMode || 'live', period = state.evaluationPeriod || 'month', range = evaluationDates(period);
     var h = '<div class="tbh"><div><h1>평가</h1><p class="sub">대표 전용 · 임시 배점</p></div></div>' +
-      '<div class="kfil d2pk" role="group" aria-label="평가 보기">' + [['live', '실제 집계'], ['rubric', '전체 점수표'], ['peer', '동료평가 예시']].map(function (entry) {
+      '<div class="kfil d2pk msk" role="group" aria-label="평가 보기">' + [['live', '실제 집계'], ['rubric', '전체 점수표'], ['peer', '동료평가 예시'], ['score', '주간 점수표']].map(function (entry) {
         return '<button type="button" data-evaluation-mode="' + entry[0] + '" aria-pressed="' + (mode === entry[0]) + '">' + entry[1] + '</button>';
       }).join('') + '</div>';
     var query = state.evaluation;
@@ -5175,14 +5234,220 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
           return '<option value="' + esc(p.name) + '"' + (selected.name === p.name ? ' selected' : '') + '>' + esc(p.name) + '</option>';
         }).join('') + '</select></div>' + evaluationDetail(selected);
       }
-    } else h += mode === 'rubric' ? evaluationRubric() : evaluationPeerExample();
+    } else h += mode === 'score' ? msAdminH() : mode === 'rubric' ? evaluationRubric() : evaluationPeerExample();
     area.innerHTML = h;
     area.querySelectorAll('[data-evaluation-mode]').forEach(function (b) { b.addEventListener('click', function () { state.evaluationMode = b.dataset.evaluationMode; render(); }); });
     if (mode === 'peer') bindEvaluationPeer(area);
+    if (mode === 'score') msAdminBind(area);   // 🏆 주간 점수표 (내 점수)
     if (mode !== 'live') return;
     $('evaluationPeriod').addEventListener('change', function () { state.evaluationPeriod = this.value; render(); });
     $('evaluationRefresh').addEventListener('click', function () { state.evaluation = null; render(); });
     if ($('evaluationStaff')) $('evaluationStaff').addEventListener('change', function () { state.evaluationStaff = this.value; render(); });
+  }
+
+  // ── 🏆 내 점수 (대표 결정 2026-12-07, 서버 스위치 my_score — 꺼져 있으면 목록에 myScore 가 없어 아무것도 안 그림) ──
+  // 직원: 👤 내 프로필에 '내 점수' 카드 — 서버가 본인 것 + 상위 5명만 내려준다(score_me). 대표: 평가 탭 '주간 점수표'에서 켜고 끄기·올리기(score_put)·이력.
+  function msN(v) { var n = Number(v); return isFinite(n) ? String(Math.round(n * 100) / 100) : '-'; }
+  function msRange(w, to) { return w ? md(w) + '~' + md(to || addDays(w, 6)) : ''; }
+  function msLoad(week) {
+    if (!state.s) return;
+    var prev = state.ms, q = state.ms = { token: state.s.token, week: week || '', busy: true, data: prev && prev.token === state.s.token ? prev.data : null };
+    var fin = function (r) {
+      if (state.ms !== q || !state.s || q.token !== state.s.token) return;
+      q.busy = false;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok && Array.isArray(r.top)) { q.data = r; q.err = ''; } else if (r.error === 'unknown' || r.error === 'forbidden' || r.error === 'off') { q.off = true; q.data = null; } else q.err = r.error || 'net';
+      if (state.tab === 'me') renderSoon();
+    };
+    call({ a: 'score_me', token: q.token, week: q.week }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function msItemsH(items) {
+    return '<ul class="msi">' + (items || []).map(function (x) {
+      var wait = x.score == null, mx = x.max != null && +x.max > 0 ? +x.max : 0, pct = !wait && mx ? Math.max(0, Math.min(100, Math.round(+x.score / mx * 100))) : 0;
+      return '<li><div class="r"><b>' + esc(x.label) + '</b>' + (wait ? '<span class="wait">집계 준비 중</span>' : '<span>' + esc(msN(x.score)) + (mx ? '<i> / ' + esc(msN(mx)) + '</i>' : '점') + '</span>') + '</div>' +
+        (!wait && mx ? '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function msTopH(top, mine) {
+    return '<ol class="mst">' + (top || []).map(function (x) {
+      return '<li' + (mine && key(mine.name) === key(x.name) && mine.rank === x.rank ? ' class="me"' : '') + '><i class="msr">' + esc(msN(x.rank)) + '</i><b>' + esc(x.name) + (x.part ? '<small>' + esc(x.part) + '</small>' : '') + '</b><span>' + esc(msN(x.total)) + '점</span></li>';
+    }).join('') + '</ol>';
+  }
+  function msCardH(d) {
+    if (!d || !d.myScore || !state.s) return '';
+    var q = state.ms; if (!q || q.token !== state.s.token) { msLoad(''); q = state.ms; }
+    if (q.off) return '';
+    var r = q.data, h = '<section class="msc" id="msCard" aria-label="내 점수"><div class="msc-h"><h2>🏆 내 점수</h2>' + (r && r.week ? '<small>' + esc(msRange(r.week, r.to)) + ' 주간</small>' : '') + '</div>';
+    if (!r) return h + (q.busy ? '<p class="load" role="status">불러오는 중…</p>' : '<p class="msnone" role="status">점수를 불러오지 못했어요. <button type="button" class="link" id="msRetry">다시 불러오기</button></p>') + '</section>';
+    if (!r.week) return h + '<p class="msnone">아직 올라온 점수표가 없어요.<br>매주 점수표가 올라오면 여기에서 볼 수 있어요.</p></section>';
+    var m = r.mine, now = r.week === r.latest;
+    if (m) h += '<div class="msc-big"><div><small>총점</small><b>' + esc(msN(m.total)) + '<i>점</i></b></div><div><small>내 순위</small><b>' + esc(msN(m.rank)) + '<i>위 / ' + esc(msN(r.of)) + '명 중</i></b></div></div>' +
+      (m.items && m.items.length ? '<h3>항목별 점수와 근거</h3>' + msItemsH(m.items) : '');
+    else h += '<p class="msnone" id="msNone">' + (now ? '이번 주 점수 대상이 아니에요.' : '이 주는 점수 대상이 아니었어요.') + '</p>';
+    if (r.top && r.top.length) h += '<h3>🏅 상위 ' + r.top.length + '명</h3>' + msTopH(r.top, m);
+    if (r.past && r.past.length) h += '<h3>지난 주 <small>최근 ' + r.past.length + '주</small></h3><div class="msp">' + r.past.map(function (p) {
+      return '<button type="button" data-msw="' + esc(p.week) + '" aria-pressed="' + (p.week === r.week) + '"><small>' + esc(msRange(p.week, p.to)) + '</small><b>' + (p.none ? '대상 아님' : esc(msN(p.total)) + '점 · ' + esc(msN(p.rank)) + '위/' + esc(msN(p.of)) + '명') + '</b></button>';
+    }).join('') + '</div>';
+    if (!now) h += '<button type="button" class="btn msback" data-msw="">가장 최근 주(' + esc(msRange(r.latest)) + ')로 돌아가기</button>';
+    return h + '<p class="note">내 점수·순위·근거는 나에게만 보여요. 상위 5명(이름·파트·점수·순위)만 모두에게 공개돼요.</p></section>';
+  }
+  function msBind(area) {
+    area.querySelectorAll('#msCard [data-msw]').forEach(function (b) { b.addEventListener('click', function () { msLoad(b.dataset.msw); }); });
+    if ($('msRetry')) $('msRetry').addEventListener('click', function () { msLoad(''); render(); });
+  }
+  // 대표: 평가 탭 '주간 점수표'
+  function msLastMonday() { var day = bizToday(); return addDays(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7) - 7); }
+  function msErr(r) {
+    var W = { name: '이름이 비어 있어요', dup: '같은 이름이 두 번 나와요', same: '다른 줄(' + (r.other || '') + ')과 같은 계정이에요', total: '총점이 숫자가 아니에요', rank: '순위가 1 이상의 숫자가 아니에요', rankmix: '순위는 모두 적거나 모두 비워 주세요', items: '항목이 너무 많거나 모양이 틀려요(한 사람 20개까지)', label: '항목 이름이 비어 있어요', score: '항목 점수·만점이 숫자가 아니에요' };
+    if (r.error === 'row') return r.at + '번째 줄' + (r.name ? '(' + r.name + ')' : '') + ': ' + (W[r.what] || '틀린 값이 있어요');
+    return { week: '주는 월요일 날짜로 골라 주세요(아직 안 온 주는 안 돼요).', rows: '점수표에 사람이 한 명도 없어요.', many: '한 번에 ' + (r.max || 80) + '명까지 올릴 수 있어요.', big: '점수표가 너무 커요. 근거 글을 줄여 주세요.', busy: '너무 자주 올렸어요. 잠시 뒤 다시 해 주세요.', forbidden: '대표님만 할 수 있어요.', notfound: '그 주의 점수표가 없어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
+  }
+  function msWarnText(w) {
+    return w.why === 'noacc' ? '「' + w.name + '」 계정 이름과 안 맞아요 — 이 줄은 아무에게도 ‘내 점수’로 안 보여요' : w.why === 'alias' ? '「' + w.name + '」 → ' + w.to + ' 계정으로 맞췄어요' : w.why === 'guard' ? '「' + w.name + '」 경호팀 계정이에요 (점수 대상이 아닌 팀)' :
+      w.why === 'boss' ? '「' + w.name + '」 대표 계정이에요' : w.why === 'part' ? '「' + w.name + '」 파트 ‘' + (w.part || '빈칸') + '’ — 운영·영업·DJ 가 아니에요' : '「' + w.name + '」 확인해 주세요';
+  }
+  function msCells(text, sep) {   // 표 글자 → 줄·칸 (따옴표 안의 줄바꿈·구분 글자·"" 도 읽음)
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === '') q = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
+      else cell += c;
+    }
+    row.push(cell); rows.push(row);
+    return rows.map(function (r) { return r.map(function (x) { return x.trim(); }); }).filter(function (r) { return r.some(String); });
+  }
+  function msPick(o, keys) { for (var i = 0; i < keys.length; i++) if (o && o[keys[i]] != null) return o[keys[i]]; return undefined; }
+  function msParse(text) {   // 붙여넣은 글 → { rows, week? } | { error }
+    text = String(text || '').replace(/^﻿/, '').trim();
+    if (!text) return { error: '점수표를 붙여넣어 주세요.' };
+    if (text[0] === '[' || text[0] === '{') {
+      var j; try { j = JSON.parse(text); } catch (e) { return { error: 'JSON 모양이 틀렸어요: ' + String(e.message || e).slice(0, 80) }; }
+      var list = Array.isArray(j) ? j : msPick(j, ['rows', '점수표', '직원']);
+      if (!Array.isArray(list)) return { error: 'JSON 안에 rows(사람 목록)가 없어요.' };
+      return { week: Array.isArray(j) ? '' : String(msPick(j, ['week', '주']) || ''), rows: list.map(function (p) {
+        var its = msPick(p, ['items', '항목']);
+        return { name: msPick(p, ['name', '이름']), part: msPick(p, ['part', '파트']), total: msPick(p, ['total', '총점']), rank: msPick(p, ['rank', '순위']),
+          items: Array.isArray(its) ? its.map(function (x) { return { label: msPick(x, ['label', '항목', '이름']), score: msPick(x, ['score', '점수']), max: msPick(x, ['max', '만점']), note: msPick(x, ['note', '근거']) }; }) : its };
+      }) };
+    }
+    var first = text.split(/\r?\n/)[0], cells = msCells(text, first.indexOf('\t') >= 0 ? '\t' : ','), head = cells[0] || [], col = { name: -1, part: -1, total: -1, rank: -1 }, items = [];
+    head.forEach(function (hd, i) {
+      var k = hd.replace(/\s+/g, '');
+      if (col.name < 0 && /^(이름|name)$/i.test(k)) col.name = i;
+      else if (col.part < 0 && /^(파트|part)$/i.test(k)) col.part = i;
+      else if (col.total < 0 && /^(총점|합계|total)$/i.test(k)) col.total = i;
+      else if (col.rank < 0 && /^(순위|rank)$/i.test(k)) col.rank = i;
+      else if (/(근거|비고|메모)$/.test(k) || /^note$/i.test(k)) {   // '출근 근거' → 출근 항목의 근거 · '근거' → 바로 앞 항목의 근거
+        var base = hd.replace(/\s*(근거|비고|메모)$/, '').trim(), it = base ? items.filter(function (x) { return x.label === base; })[0] : items[items.length - 1];
+        if (it && it.note < 0) it.note = i;
+      } else if (k) { var m = hd.match(/^(.*?)\s*[(（\/]\s*(\d+(?:\.\d+)?)\s*점?\s*[)）]?$/); items.push({ label: (m ? m[1] : hd).trim(), max: m ? +m[2] : null, col: i, note: -1 }); }
+    });
+    if (col.name < 0 || col.total < 0) return { error: '첫 줄(제목 줄)에 ‘이름’과 ‘총점’ 칸이 있어야 해요.' };
+    if (cells.length < 2) return { error: '제목 줄 아래에 사람 줄이 없어요.' };
+    return { week: '', rows: cells.slice(1).map(function (r) {
+      return { name: r[col.name] || '', part: col.part < 0 ? '' : r[col.part] || '', total: r[col.total] || '', rank: col.rank < 0 ? '' : r[col.rank] || '',
+        items: items.map(function (it) { var o = { label: it.label, score: r[it.col] == null ? '' : r[it.col] }; if (it.max != null) o.max = it.max; if (it.note >= 0 && r[it.note]) o.note = r[it.note]; return o; }) };
+    }) };
+  }
+  function msAdminLoad(week) {
+    if (!evaluationAllowed(state.data)) return;
+    var prev = state.msA, q = state.msA = { token: state.s.token, busy: true, data: prev && prev.token === state.s.token ? prev.data : null };
+    var fin = function (r) {
+      if (state.msA !== q || !state.s || q.token !== state.s.token) return;
+      q.busy = false;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok && Array.isArray(r.weeks)) q.data = r; else q.err = r.error || 'net';
+      if (state.tab === 'evaluation') renderSoon();
+    };
+    call({ a: 'score_admin', token: q.token, week: week || '' }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function msAdminH() {
+    var q = state.msA; if (!q || q.token !== state.s.token) { msAdminLoad(''); q = state.msA; }
+    var r = q.data;
+    if (!r) return q.busy ? '<p class="empty" role="status">주간 점수표를 불러오는 중…</p>' : '<p class="empty" role="status">주간 점수표를 불러오지 못했어요. <button type="button" class="link" id="msaRetry">다시 불러오기</button></p>';
+    var h = '<div class="wsw msw"><div><b>🏆 직원에게 ‘내 점수’ 보여 주기</b><small>' + (r.on ? '켜짐 · 직원은 내 프로필에서 본인 점수와 상위 5명만 봐요' : '꺼짐 · 직원에게는 아무것도 안 보여요 (지금까지와 같아요)') + '</small></div><button type="button" class="btn' + (r.on ? '' : ' btn-hot') + '" id="msSw" data-on="' + (r.on ? '0' : '1') + '">' + (r.on ? '끄기' : '켜기') + '</button></div>' +
+      '<p class="note" style="margin:8px 0 0">꺼 둔 채로 먼저 올려서 확인한 뒤 켜도 돼요. 다른 사람 점수는 서버가 직원에게 내려주지 않아요. 이 화면의 다른 평가 점수·설정은 바뀌지 않아요.</p>' +
+      '<button type="button" class="btn btn-hot msa-up" id="msUpBtn">📤 주간 점수표 올리기</button><p class="msg" id="msaMsg"></p>';
+    h += '<h2 class="sec">올린 점수표</h2>';
+    if (!r.weeks.length) h += '<p class="empty">아직 올린 점수표가 없어요.</p>';
+    else {
+      h += '<div class="msa-w"><select id="msaWeek" aria-label="주 고르기">' + r.weeks.map(function (w) { return '<option value="' + esc(w.week) + '"' + (w.week === r.week ? ' selected' : '') + '>' + esc(msRange(w.week, w.to)) + ' · ' + w.n + '명</option>'; }).join('') + '</select>' +
+        '<button type="button" class="btn btn-bad" id="msaDel" data-week="' + esc(r.week) + '">이 주 지우기</button></div>' +
+        '<div class="msa-l">' + r.rows.map(function (x) {
+          return '<details><summary><i>' + esc(msN(x.rank)) + '위</i><b>' + esc(x.name) + '<small>' + esc(x.part) + (x.key ? '' : ' · ⚠️ 계정 없음') + '</small></b><span>' + esc(msN(x.total)) + '점</span></summary>' + (x.items.length ? msItemsH(x.items) : '<p class="note" style="margin:0">항목이 없어요.</p>') + '</details>';
+        }).join('') + '</div>';
+    }
+    h += '<h2 class="sec">올린 이력</h2>' + (r.log.length ? '<ul class="msa-log">' + r.log.map(function (l) {
+      return '<li><b>' + esc(msRange(l.week)) + '</b> · ' + (l.kind === 'del' ? '지움 ' : '올림 ') + l.n + '명' + (l.warn ? ' · ⚠️ 경고 ' + l.warn : '') + '<br><small>' + esc(l.by) + ' · ' + esc(l.at) + '</small></li>';
+    }).join('') + '</ul>' : '<p class="empty">아직 이력이 없어요.</p>');
+    return h;
+  }
+  function msAdminBind(area) {
+    var say = function (t) { if ($('msaMsg')) $('msaMsg').textContent = t; };
+    var send = function (btn, body, done) {
+      btn.disabled = true;
+      call(Object.assign({ token: state.s.token }, body)).then(function (r) {
+        btn.disabled = false;
+        if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) return say(msErr(r));
+        state.msA = { token: state.s.token, busy: false, data: r }; state.ms = null; if (done) done(r); render();
+      }).catch(function () { btn.disabled = false; say(msErr({ error: 'net' })); });
+    };
+    if ($('msaRetry')) $('msaRetry').addEventListener('click', function () { msAdminLoad(''); render(); });
+    if ($('msSw')) $('msSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'score_set', on: on }, function () { refresh(true); }); });
+    if ($('msUpBtn')) $('msUpBtn').addEventListener('click', msUploadSheet);
+    if ($('msaWeek')) $('msaWeek').addEventListener('change', function () { msAdminLoad(this.value); });
+    if ($('msaDel')) $('msaDel').addEventListener('click', function () { if (armed(this, '지우기')) send(this, { a: 'score_del', week: this.dataset.week }, function () { toast('그 주 점수표를 지웠어요.'); }); });
+  }
+  var MS_EX_TABLE = '이름\t파트\t총점\t순위\t출근(20)\t출근 근거\t업무(50)\t업무 근거\t동료평가(30)\n김동기\t운영\t86\t1\t20\t지각 0회\t46\t업무 12건 완료\t\n수연\t영업\t71.5\t2\t18\t지각 1회 (12/3 10분)\t38\t게스트 21팀\t';
+  var MS_EX_JSON = '{ "week": "2026-11-30", "rows": [\n  { "name": "김동기", "part": "운영", "total": 86, "rank": 1, "items": [\n    { "label": "출근", "score": 20, "max": 20, "note": "지각 0회" },\n    { "label": "동료평가", "score": null, "max": 30 } ] }\n] }';
+  function msUploadSheet() {
+    if (!evaluationAllowed(state.data)) return;
+    var up = state.msUp = { week: msLastMonday(), pre: null };
+    showSheet('<div class="msu"><h2>📤 주간 점수표 올리기</h2><p class="sub">대표님만 · 한 주 표를 통째로 올려요. 같은 주를 다시 올리면 덮어써요.</p>' +
+      '<label for="msuWeek">주 (그 주 월요일)</label><input type="date" id="msuWeek" value="' + esc(up.week) + '"> <span id="msuRange" class="sub"></span>' +
+      '<label for="msuText">점수표 붙여넣기</label><textarea id="msuText" spellcheck="false" autocomplete="off" placeholder="엑셀·구글 시트에서 표를 복사해 붙여넣거나, JSON 을 붙여넣어 주세요"></textarea>' +
+      '<details class="msu-ex"><summary>붙여넣는 형식 보기</summary><p class="note" style="margin:0">① 표: 첫 줄은 제목 줄 — <b>이름 · 파트 · 총점 · 순위</b>(순위는 비워도 돼요 → 총점 순), 그 뒤는 항목 칸. 항목 제목에 <b>출근(20)</b>처럼 만점을 적을 수 있고, <b>출근 근거</b> 칸은 그 항목의 근거 글이에요. 점수 칸을 비우면 ‘집계 준비 중’으로 보여요. 칸은 탭(시트에서 복사) 또는 쉼표로 나눠요.</p><pre id="msuExT"></pre>' +
+      '<p class="note" style="margin:0">② JSON: score 가 null 이면 ‘집계 준비 중’, max·note·rank 는 빼도 돼요.</p><pre id="msuExJ"></pre><button type="button" class="btn" id="msuFill">표 예시 넣어 보기</button></details>' +
+      '<button type="button" class="btn btn-hot" id="msuPrev">미리보기</button><div id="msuPre"></div><p class="msg" id="msuMsg"></p></div>');
+    $('msuExT').textContent = MS_EX_TABLE.replace(/\t/g, ' ⇥ '); $('msuExJ').textContent = MS_EX_JSON;
+    var say = function (t) { if ($('msuMsg')) $('msuMsg').textContent = t; }, alive = function () { return state.msUp === up && $('msuText'); };
+    var range = function () { var w = $('msuWeek').value; $('msuRange').textContent = /^\d{4}-\d\d-\d\d$/.test(w) ? msRange(w) + (new Date(w + 'T00:00:00Z').getUTCDay() === 1 ? '' : ' · 월요일이 아니에요') : ''; };
+    var reset = function () { up.pre = null; $('msuPre').innerHTML = ''; say(''); }; range();
+    $('msuWeek').addEventListener('change', function () { range(); reset(); });
+    $('msuText').addEventListener('input', reset);
+    $('msuFill').addEventListener('click', function () { $('msuText').value = MS_EX_TABLE; reset(); });
+    $('msuPrev').addEventListener('click', function () {
+      var btn = this, p = msParse($('msuText').value); reset();
+      if (p.error) return say(p.error);
+      if (p.week && /^\d{4}-\d\d-\d\d$/.test(p.week)) { $('msuWeek').value = p.week; range(); }
+      var body = { week: $('msuWeek').value, rows: p.rows };
+      btn.disabled = true;
+      call({ a: 'score_put', token: state.s.token, week: body.week, rows: body.rows, dry: true }).then(function (r) {
+        if (!alive()) return; btn.disabled = false;
+        if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) return say(msErr(r));
+        up.pre = body;
+        $('msuPre').innerHTML = '<div class="msu-pre"><h3>미리보기 · ' + esc(msRange(r.week, r.to)) + ' · <b id="msuN">' + r.n + '</b>명</h3>' + (r.replaces ? '<p class="note" style="margin:0 0 8px;color:var(--warn)">이 주에 이미 올린 표(' + r.replaces + '명)가 있어요 — 올리면 덮어써요.</p>' : '') +
+          '<p class="note" style="margin:0 0 6px">상위 ' + r.top.length + '명 (모두에게 공개)</p>' + msTopH(r.top, null) +
+          (r.warn.length ? '<ul class="msu-warn" id="msuWarn">' + r.warn.map(function (w) { return '<li>' + esc(msWarnText(w)) + '</li>'; }).join('') + '</ul>' : '<p class="note" style="margin:10px 0 0">이름이 모두 계정과 맞아요.</p>') +
+          '<button type="button" class="btn btn-hot" id="msuGo">이대로 올리기</button></div>';
+        $('msuGo').addEventListener('click', function () {
+          var go = this; if (!up.pre || !armed(go, '올리기')) return;
+          go.disabled = true;
+          call({ a: 'score_put', token: state.s.token, week: up.pre.week, rows: up.pre.rows }).then(function (r2) {
+            if (!alive()) return; go.disabled = false;
+            if (r2.error === 'auth') return toLogin(AUTH_OUT);
+            if (!r2.ok || !r2.saved) return say(msErr(r2));
+            state.msA = { token: state.s.token, busy: false, data: r2 }; state.ms = null; state.msUp = null;
+            var s = $('sheet'); s.hidden = true; s.innerHTML = ''; toast('점수표를 올렸어요 · ' + r2.n + '명'); render();
+          }).catch(function () { go.disabled = false; say(msErr({ error: 'net' })); });
+        });
+      }).catch(function () { btn.disabled = false; say(msErr({ error: 'net' })); });
+    });
   }
 
   function decPerfSheet(keep) {   // keep: 열려 있는 창을 그 자리에서 다시 그림 (스크롤 그대로)
@@ -6093,7 +6358,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 
   function meHead(d) {   // 👤 내 프로필 머리: 이름·팀·역할 + 내 정보 바꾸기 + 출근·퇴근
     var role = state.s.admin ? '대표' : state.s.role === '부팀장' ? '부팀장' : state.s.role === '수습' ? '수습' : state.s.lead ? '팀장' : '직원';
-    return '<div class="gh prof"><span class="meav" aria-hidden="true">' + esc(String(state.s.name || '?').slice(-2, -1) || state.s.name) + '</span><div><h1>' + esc(state.s.name) + nickH(state.s.name) + '</h1><span class="range">' + esc(state.s.team || '팀 없음') + ' · ' + role + '</span></div><button type="button" class="btn" id="meEdit"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>내 정보 바꾸기</button></div>' + '<button type="button" class="btn mealbtn" id="meAlerts">🔔 지난 알림 <small>놓친 알림 다시 보기 · 24시간</small></button>' + punchBar(d) + profileWorkHtml(d) + loungeMenu() + loungeSignupStats(state.meWho ? null : state.me?.lounge) +
+    return '<div class="gh prof"><span class="meav" aria-hidden="true">' + esc(String(state.s.name || '?').slice(-2, -1) || state.s.name) + '</span><div><h1>' + esc(state.s.name) + nickH(state.s.name) + '</h1><span class="range">' + esc(state.s.team || '팀 없음') + ' · ' + role + '</span></div><button type="button" class="btn" id="meEdit"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>내 정보 바꾸기</button></div>' + '<button type="button" class="btn mealbtn" id="meAlerts">🔔 지난 알림 <small>놓친 알림 다시 보기 · 24시간</small></button>' + punchBar(d) + msCardH(d) + profileWorkHtml(d) + loungeMenu() + loungeSignupStats(state.meWho ? null : state.me?.lounge) +
       '<div class="mequick">' + '<button type="button" class="btn" id="meBrief"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><span>오늘 브리핑<small>손님·킵·업무</small></span></button>' + '<button type="button" class="btn pprefb" id="pushPrefB"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>알림 설정<small>종류별 켜기·끄기</small></span></button>' +
       (state.s.admin ? '<button type="button" class="btn meroar" id="meRoar"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>사자후<small>전 직원 · 골라서 화면 가득</small></span></button>' : '') + '</div>' + themeRow();
   }
@@ -6334,6 +6599,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   }
   function bindMe(area) {
     bindProfileWork(area);
+    msBind(area);   // 🏆 내 점수
     bindLoungeMenu(area);
     bindPunch(area); if ($('meEdit')) $('meEdit').addEventListener('click', openMe);
     if ($('meAlerts')) $('meAlerts').addEventListener('click', alertsSheet);
