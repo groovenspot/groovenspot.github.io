@@ -14479,6 +14479,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     window.addEventListener('beforeprint', function () { if (document.body.classList.contains('odon')) document.body.classList.add('odblur'); });
     // 누르고 있는 동안만 보기 (손 떼면 다시 가림)
     document.addEventListener('pointerdown', function (e) {
+      if (document.body.classList.contains('odblur') && document.visibilityState === 'visible') unblur();   // 앱 전환에서 돌아왔는데 focus 가 안 오는 폰(일부 아이폰 홈 화면 앱) 대비
       if (!document.body.classList.contains('odon') || !e.target.closest) return;
       var c = e.target.closest('.odc, .odsum'); if (!c || e.target.closest('button, a, input, textarea, select')) return;
       c.classList.add('peek');
@@ -14489,7 +14490,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odErr(r) {
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
-      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
+      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
       notfound: '이미 처리됐거나 없는 발주예요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
