@@ -4008,6 +4008,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (loungeReportsTarget(h)) { loungeReportsNext = true; h = ''; }
     if (/^chat:(table|yc|guest|ops|gate|live)$/.test(h)) { h = h.slice(5); state.chatOpenNext = h; }
     var dh = /^dec:([-\w]{1,40})$/.exec(h); if (dh) { decGo(dh[1]); h = 'dec'; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // 🔗 업무 알림 → 그 업무로
+    var wl = /^wkl:(plan|late)$/.exec(h); if (wl) { h = wl[1] === 'plan' ? 'work' : 'dec'; if (wl[1] === 'plan') state.wkPlanOpen = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // 🔔 팀장 설정 알림 → 근무표 '예정 시각' 펼침 · 업무사항
     var pm = /^pop:(table|yc|guest|ops|gate|live)$/.exec(h); if (pm) { state.pop = pm[1]; h = pm[1]; document.body.classList.add('popmode'); try { document.title = CHAT_NAME[pm[1]]; } catch (e) {} }
     var lh = /^live:([a-f0-9]{12})$/.exec(h);
     if (lh) { state.lvJump = lh[1]; h = 'live'; }
@@ -7507,6 +7508,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function wkSwitchH(L, G) {
     return '<details class="wgrid wswd"' + (state.wkSwOpen ? ' open' : '') + '><summary>🔘 근무표 기능 켜고 끄기 (대표님만)</summary>' +
       '<div class="wsw"><div><b>👥 팀장이 자기 팀원 근무표 보기</b><small>' + (L.on ? '켜짐 · 팀장이 팀원 예정 시각을 정하고 잘못 찍힌 기록을 고쳐요' : '꺼짐 · 근무표는 대표님만 봐요 (지금까지와 같아요)') + '</small></div><button type="button" class="btn' + (L.on ? '' : ' btn-hot') + '" id="wkSwLead" data-on="' + (L.on ? '0' : '1') + '">' + (L.on ? '끄기' : '켜기') + '</button></div>' +
+      (L.nudge != null ? '<div class="wsw"><div><b>🔔 팀장 설정 누락 알림</b><small>' + (L.nudge ? '켜짐 · 팀원 예정 출근 시각을 아직 안 정했거나 마감 지난 업무가 쌓이면 <u>해당 팀 팀장에게만</u> 알려요 (대표님께는 안 와요)' : '꺼짐 · 알림 없음') + '</small></div><button type="button" class="btn' + (L.nudge ? '' : ' btn-hot') + '" id="wkSwNudge" data-on="' + (L.nudge ? '0' : '1') + '">' + (L.nudge ? '끄기' : '켜기') + '</button></div>' : '') +
       (G.on != null && G.radius != null ? '<div class="wsw"><div><b>📍 출근 버튼 위치 확인</b><small>' + (G.on ? '켜짐 · 매장에서 ' + (+G.radius) + 'm 안에서만 출근이 찍혀요' : G.set ? '꺼짐 · 매장 위치는 정해져 있어요' : '꺼짐 · 먼저 매장 위치를 정해 주세요') + '</small></div><button type="button" class="btn' + (G.on || !G.set ? '' : ' btn-hot') + '" id="wkSwGeo" data-on="' + (G.on ? '0' : '1') + '"' + (!G.on && !G.set ? ' disabled' : '') + '>' + (G.on ? '끄기' : '켜기') + '</button></div>' +
         '<div class="wr"><b>거리</b><label>매장에서<input type="number" id="wkGeoRad" inputmode="numeric" min="30" max="1000" step="10" value="' + (+G.radius) + '" style="width:6em"> m 안</label><button type="button" class="btn" id="wkGeoRadS">저장</button></div>' +
         '<div class="wr"><b>매장 위치</b><span style="flex:1">' + (G.set ? '정해져 있어요' : '아직 없어요') + '</span><button type="button" class="btn" id="wkGeoHere">지금 내 위치를 매장 위치로</button></div>' +
@@ -7521,6 +7523,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     area.querySelectorAll('[data-wpe]').forEach(function (b) { b.addEventListener('click', function () { var p = (w.plans || []).filter(function (x) { return x.name === b.dataset.wpe; })[0]; if (p) wkPlanSheet(w, { name: p.name, plan: p.plan }); }); });
     area.querySelectorAll('[data-wkst]').forEach(function (b) { b.addEventListener('click', function () { area.querySelectorAll('[data-wkst]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); wkStatLoad(b.dataset.wkst); $('wkStatBox').innerHTML = wkStatH(); }); });
     if ($('wkSwLead')) $('wkSwLead').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) set(this, { a: 'wk_lead_set', on: on }); });
+    if ($('wkSwNudge')) $('wkSwNudge').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) set(this, { a: 'lead_nudge_set', on: on }); });
     if ($('wkSwGeo')) $('wkSwGeo').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) set(this, { a: 'wk_geo_set', on: on }); });
     if ($('wkGeoRadS')) $('wkGeoRadS').addEventListener('click', function () { set(this, { a: 'wk_geo_set', radius: +$('wkGeoRad').value }); });
     if ($('wkGeoHere')) $('wkGeoHere').addEventListener('click', function () {
@@ -13156,6 +13159,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (t === 'sos' && state.data) { loadSos(); return; }   // 🚨 경호 호출: 탭이 아니라 위쪽 빨간 줄
     if (t === 'gate' && state.data && !(state.data.guard || state.data.gate)) { loadGate(); return; }   // MD·운영팀: 받을 호출만 새로
     if (t === 'rsv' && state.data) { goTab(t); refresh(true); return; }
+    if (t === 'work' && (e.data && e.data.ref) === 'wkl:plan') state.wkPlanOpen = 1;   // 🔔 팀장 설정 알림: 근무표의 '예정 시각'을 펼쳐서
     var dr = /^dec:([-\w]{1,40})$/.exec((e.data && e.data.ref) || ''); if (dr && t === 'dec') decGo(dr[1]);   // 🔗 업무 알림 → 그 업무로
     if (t && state.data) { state.tab = t; state.tabPick = ''; if (t === 'keep') { state.kview = 'list'; state.kcur = null; } render(); if (t === 'keep') loadKeep(); if (t === 'table') loadTb(); if (t === 'yc') loadYc(); if (t === 'lost') loadLost(); if (t === 'gate') loadGate(); if (t === 'all') loadAll(); if (t === 'ops') loadOps(); if (t === 'live') loadLive(); }
   });
