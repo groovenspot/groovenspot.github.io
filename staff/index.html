@@ -3377,7 +3377,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odedited b { color: var(--warn); }
 .odbtn { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
 .odbtn .btn { flex: 1 1 120px; min-height: 46px; }
-.odseg { grid-template-columns: repeat(3, 1fr); margin: 0 0 12px; } .odseg.two { grid-template-columns: repeat(2, 1fr); }
+.odseg { grid-template-columns: repeat(3, 1fr); margin: 0 0 12px; } .odseg.two { grid-template-columns: repeat(2, 1fr); } .odseg.four { grid-template-columns: repeat(2, 1fr); }
+.odpay.mix { border-color: var(--ok); color: #8cc4ff; } .odst.rcw { border-color: #4da3ff; color: #8cc4ff; } .odst.part { border-color: var(--ok); color: var(--ok); }
+.odmix { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; font-size: 13px; } .odmix span { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); } .odmix span.ok { border-color: var(--ok); color: var(--ok); }
+.odrcpt { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--line-2); font-size: 13px; } .odrcpt.has { border-style: solid; border-color: var(--ok); } .odrcpt b { margin-right: 6px; } .odrcpt ul { margin: 4px 0 0; padding-left: 18px; color: var(--sub, #aaa); }
+.odrcimgs { display: grid; gap: 8px; margin: 8px 0; } .odrcimgs img { width: 100%; border-radius: 10px; -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+.odrcadd { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; } .odrcadd img { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; pointer-events: none; }
+.odsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; } .odsplit label { font-size: 13px; } .odsplit input { width: 100%; }
 .odseg.seg button.unp[aria-selected="true"] { background: var(--bad); color: #fff; }
 .odwarn { color: var(--bad) !important; margin: -6px 0 10px; }
 .odcat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 8px; }
@@ -15058,7 +15064,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // ── 🧾 발주 (대표 지시 2026-12-07, 서버 스위치 order_on — 꺼져 있으면 목록에 order 가 없어 탭이 안 보임) ──
   //   직원: 바틀·세트 골라 발주 쓰기 + 내 발주만 · 승인권자(대표·김동기·양진호): 승인·반려·입금 완료 · 대표: 설정·지난 발주(보관함)·CSV.
   //   금액은 화면에서 미리 보여 주기만 하고, 서버가 메뉴 가격으로 다시 계산한다. 손님 이름·테이블·메모는 서버에 암호화돼 저장된다.
-  var OD_PAY = { card: '카드', cash: '현금', unpaid: '미불' }, OD_FL = { '3F': '3층', '2F': '2층' };
+  var OD_PAY = { card: '카드', cash: '현금', unpaid: '미불', mix: '카드+현금' }, OD_FL = { '3F': '3층', '2F': '2층' };
   function odWon(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   // 🛡 캡처 억제 (대표 지시 2026-12-07): 웹페이지는 폰 스크린샷을 완전히 막을 수 없어서 — 금액·품목·손님은 누르고 있는 동안만 · 앱 전환·다른 창이면 흐림 · 복사·길게누르기·인쇄 막기 (워터마크는 앱 전체 작업에서 따로)
   function odv(h) { return '<span class="odv-plain">' + h + '</span>'; }   // 금액·품목·손님은 가리지 않고 그냥 보여요 (대표 지시 2026-12-07)   // h = 이미 esc 한 글자
@@ -15089,7 +15095,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
       many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', variant: '딥·킹·퀸 종류를 골라 주세요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
-      notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
+      notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', rcphoto: '영수증 사진은 jpg·png 1~2장만 올릴 수 있어요.', norc: '카드 영수증 사진을 먼저 올려 주세요.', split: '카드 금액과 현금 금액을 1원 이상으로, 합이 합계와 같게 적어 주세요.', receipt: '설정 값을 다시 확인해 주세요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
     if (!state.s || state.odFly) return;
@@ -15121,7 +15127,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odItemsH(x) { return '<ul class="odits">' + (x.items || []).map(function (i) { return '<li><span>' + odv(esc(i.n) + (i.k === 's' ? ' <small class="odset">세트</small>' : '')) + '</span><b>' + odv('×' + i.q) + '</b><em>' + odv(odWon(i.p * i.q)) + '</em></li>'; }).join('') + '</ul>'; }
   function odCardH(x) {
     var st = x.status, unpaid = x.pay === 'unpaid', wait = st === '입금 대기';
-    var chip = st === '대기' ? '<span class="odst wait">승인 대기</span>' : st === '반려' ? '<span class="odst rej">반려</span>' : wait ? '<span class="odst ' + (unpaid ? 'bad' : 'pay') + '">입금 대기</span>' : '<span class="odst">' + esc(st) + '</span>';
+    var chip = st === '대기' ? '<span class="odst wait">승인 대기</span>' : st === '반려' ? '<span class="odst rej">반려</span>' : wait ? '<span class="odst ' + (unpaid ? 'bad' : 'pay') + '">입금 대기</span>' : st === '결제 확인 대기' ? '<span class="odst rcw">결제 확인 대기</span>' : st === '부분 완료' ? '<span class="odst part">부분 완료 · ' + (x.mix && x.mix.cardDone ? '카드 확인됨 · 현금 대기' : '현금 입금됨 · 카드 대기') + '</span>' : '<span class="odst">' + esc(st) + '</span>';
     var h = '<div class="odc' + (unpaid && wait ? ' unpaid' : '') + (st === '반려' ? ' rej' : '') + '" data-odid="' + esc(x.id) + '">' +
       '<div class="odc-h">' + chip + '<span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span>' +
       (unpaid && wait ? '<span class="oddays">미불 ' + x.days + '일째</span>' : x.pay === 'cash' && wait && x.days > 1 ? '<span class="oddays cash">' + x.days + '일째</span>' : '') + '</div>' +
@@ -15131,9 +15137,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<p class="odmeta">' + esc(x.by) + nickH(x.by) + ' · ' + esc(String(x.at).slice(5).replace('-', '/')) + (x.judge ? ' · ' + (st === '반려' ? '반려' : '승인') + ' ' + esc(x.judge) : '') + '</p>';
     if (st === '반려' && x.reason) h += '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>';
     if (x.edited) h += '<p class="odedited' + (x.total > x.edited.from ? ' up' : '') + '"><b>✏️ 수정됨</b> ' + odv(odWon(x.edited.from) + ' → ' + odWon(x.total)) + (x.edited.n > 1 ? ' · ' + x.edited.n + '번' : '') + (x.edited.by ? ' · ' + esc(x.edited.by) : '') + '</p>';   // 합계가 늘면 눈에 띄게
+    if (x.mix) h += '<p class="odmix"><span class="' + (x.mix.cardDone ? 'ok' : '') + '">💳 카드 ' + odv(odWon(x.mix.card)) + (x.mix.cardDone ? ' ✓' : '') + '</span><span class="' + (x.mix.cashDone ? 'ok' : '') + '">💵 현금 ' + odv(odWon(x.mix.cash)) + (x.mix.cashDone ? ' ✓ ' + esc(x.mix.cashBy) : '') + '</span></p>';
+    if (x.rcHist) h += odRcInfoH(x);
     var b = '';
     if (x.canJudge) b += '<button type="button" class="btn btn-hot" data-odok="1">승인</button><button type="button" class="btn btn-bad" data-odno="1">반려</button>';
-    if (x.canPaid) b += '<button type="button" class="btn btn-ok" data-odpaid="1">💰 입금 완료</button>';
+    if (x.canPaid) b += '<button type="button" class="btn btn-ok" data-odpaid="1">💰 ' + (x.mix ? '현금분 ' : '') + '입금 완료</button>';
+    if (x.canRc) b += '<button type="button" class="btn' + (x.rc ? '' : ' btn-hot') + '" data-odrc="1">📷 영수증 ' + (x.rc ? '교체' : '올리기') + '</button>';
+    if (x.rcHist && x.rcHist.length) b += '<button type="button" class="btn" data-odrcsee="1">🧾 영수증 보기</button>';
+    if (x.canRcDone) b += '<button type="button" class="btn btn-ok" data-odrcdone="1">✅ ' + (x.mix ? '카드분 확인' : '완료') + '</button>';
     if (x.canAck) b += '<button type="button" class="btn btn-hot" data-odre="1">고쳐서 다시 올리기</button><button type="button" class="btn" data-odack="1">확인 · 목록에서 치우기</button>';
     if (x.canCancel) b += '<button type="button" class="btn" data-odcancel="1">발주 취소</button>';
     if (x.canEdit) b += '<button type="button" class="btn" data-odedit="1">✏️ 술 수정</button>';   // 입금 대기(현금·미불): 올린 본인·승인권자·대표
@@ -15155,7 +15166,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (!state.od) { area.innerHTML = state.odErr ? '<p class="empty">' + esc(state.odErr) + '</p>' : '<p class="load">불러오는 중…</p>'; if (!state.odFly) loadOd(); return; }
     if (state.odView === 'new') return renderOrderNew(area);
     var D = state.od, L = D.list || [], ap = D.appr;
-    var pend = L.filter(function (x) { return x.status === '대기'; }), pay = L.filter(function (x) { return x.status === '입금 대기'; }), rej = L.filter(function (x) { return x.status === '반려'; });
+    var pend = L.filter(function (x) { return x.status === '대기'; }), pay = L.filter(function (x) { return x.status === '입금 대기'; }), rej = L.filter(function (x) { return x.status === '반려'; }), rcw = L.filter(function (x) { return x.status === '결제 확인 대기' || x.status === '부분 완료'; });
     pay.sort(function (a, b) { return (b.pay === 'unpaid') - (a.pay === 'unpaid') || (b.days || 0) - (a.days || 0); });   // 미불 먼저 · 오래된 것 먼저
     var h = '<div class="tbh"><div><h1>🧾 발주</h1><p class="sub">' + (ap ? '승인 대기 ' + pend.length + '건 · 입금 대기 ' + pay.length + '건' : '내가 올린 발주만 보여요') + '</p></div>' +
       (D.boss ? '<button type="button" class="btn" id="odSet" style="width:auto;flex:none;padding:0 12px">⚙ 설정 · 지난 발주</button>' : '') + '</div>';
@@ -15167,11 +15178,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (ap) {
       h += sec('승인 대기', pend, '승인할 발주가 없어요.');
       h += sec('입금 대기 <small class="secs">현금·미불 · 입금되면 ‘입금 완료’</small>', pay, '입금 기다리는 발주가 없어요.');
+      if (rcw.length || D.rcOn) h += sec('결제 확인 대기 <small class="secs">카드 영수증 사진 · 카드+현금</small>', rcw, '영수증 기다리는 발주가 없어요.');
       if (rej.length) h += sec('내 반려된 발주', rej);
     } else {
       h += L.length ? '<div class="odl">' + L.map(odCardH).join('') + '</div>' : '<p class="empty">진행 중인 내 발주가 없어요.<br>승인·입금이 끝난 발주는 목록에서 빠져요.</p>';
     }
-    h += '<p class="lfinfo">' + opIco('info', 18) + '<span>' + (ap ? '카드는 승인하면 끝나요. 현금·미불은 승인 뒤 ‘입금 대기’로 남고, 입금되면 ‘입금 완료’를 눌러 주세요. ' : '내 발주는 나와 승인권자(대표·김동기·양진호)만 봐요. 카드는 승인되면, 현금·미불은 입금이 확인되면 목록에서 빠져요. ') + '손님 이름·테이블·메모는 암호화해서 저장해요.</span></p>';
+    if (D.rcOn) h += '<p class="lfinfo">' + opIco('info', 18) + '<span>카드는 승인 뒤 ‘결제 확인 대기’로 남아요. 올린 사람(또는 승인권자)이 카드 영수증 사진을 올리고 ‘완료’를 눌러야 끝나요. 카드+현금은 카드분 영수증 확인과 현금분 입금 완료가 둘 다 끝나야 끝나요. 현금·미불은 승인 뒤 ‘입금 대기’ → ‘입금 완료’. 손님 이름·테이블·메모·영수증 사진은 암호화해서 저장해요.</span></p>';
+    else h += '<p class="lfinfo">' + opIco('info', 18) + '<span>' + (ap ? '카드는 승인하면 끝나요. 현금·미불은 승인 뒤 ‘입금 대기’로 남고, 입금되면 ‘입금 완료’를 눌러 주세요. ' : '내 발주는 나와 승인권자(대표·김동기·양진호)만 봐요. 카드는 승인되면, 현금·미불은 입금이 확인되면 목록에서 빠져요. ') + '손님 이름·테이블·메모는 암호화해서 저장해요.</span></p>';
     if (state.odErr) h += '<p class="msg">' + esc(state.odErr) + '</p>';
     area.innerHTML = h;
     odRoomBarBind();
@@ -15183,7 +15196,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var q = function (s) { return card.querySelector(s); };
       if (q('[data-odok]')) q('[data-odok]').addEventListener('click', function () { odJudgeSheet(x, true); });
       if (q('[data-odno]')) q('[data-odno]').addEventListener('click', function () { odJudgeSheet(x, false); });
-      if (q('[data-odpaid]')) q('[data-odpaid]').addEventListener('click', function () { if (armed(this, '입금 완료')) odSend(this, { a: 'od_paid', id: id }, function () { state.odMsg = '입금 완료 — 목록에서 뺐어요.'; }); });
+      if (q('[data-odpaid]')) q('[data-odpaid]').addEventListener('click', function () { if (armed(this, '입금 완료')) odSend(this, { a: 'od_paid', id: id }, function (r) { state.odMsg = r.done === '현금분 입금 완료' ? '현금분 입금 완료 — 카드 영수증 확인이 남았어요.' : '입금 완료 — 목록에서 뺐어요.'; }); });
+      if (q('[data-odrc]')) q('[data-odrc]').addEventListener('click', function () { odRcSheet(x); });
+      if (q('[data-odrcsee]')) q('[data-odrcsee]').addEventListener('click', function () { odRcView(x, x.rcHist.length - 1); });
+      if (q('[data-odrcdone]')) q('[data-odrcdone]').addEventListener('click', function () { if (armed(this, x.mix ? '카드분 확인' : '완료')) odSend(this, { a: 'od_rcdone', id: id }, function (r) { state.odMsg = r.done === '카드분 확인' ? '카드분 확인 — 현금분 입금 완료가 남았어요.' : '완료 — 목록에서 뺐어요.'; }); });
       if (q('[data-odcancel]')) q('[data-odcancel]').addEventListener('click', function () { if (armed(this, '취소')) odSend(this, { a: 'od_cancel', id: id }, function () { state.odMsg = '발주를 취소했어요.'; }); });
       if (q('[data-odack]')) q('[data-odack]').addEventListener('click', function () { odSend(this, { a: 'od_ack', id: id }); });
       if (q('[data-odre]')) q('[data-odre]').addEventListener('click', function () { odFormOpen(x); });
@@ -15239,10 +15255,53 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     showSheet('<h2>🍾 오늘 술 준비 인원</h2><p class="load">불러오는 중…</p>', true);
     call({ a: 'od_room_get', token: state.s.token }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); draw(r); }).catch(function () { draw({}, '연결이 안 돼요.'); });
   }
+  // 📷 카드 영수증 (서버 스위치 od_receipt) — 사진은 서버에서 암호화돼 저장되고, 볼 때마다 서버가 풀어서 보내요(이미지 주소 없음)
+  function odRcInfoH(x) {
+    var hs = x.rcHist || [];
+    return '<div class="odrcpt' + (x.rc ? ' has' : '') + '"><b>' + (x.rc ? '🧾 영수증 있음 · ' + x.rc + '장' : (x.mix && x.mix.cardDone ? '🧾 카드 영수증 확인됨' : '🧾 카드 영수증 아직 없음')) + '</b>' +
+      (hs.length ? '<ul>' + hs.map(function (y) { return '<li>' + esc(String(y.at).slice(5).replace('-', '/')) + ' · ' + esc(y.by) + ' · ' + esc(y.act) + ' ' + y.n + '장</li>'; }).join('') + '</ul>' : '') + '</div>';
+  }
+  function odRcSheet(x) {   // 영수증 올리기·교체 (jpg·png 1~2장 → 폰에서 줄여서 jpg 로)
+    state.odSheet = true; setTimeout(odGuard, 0);
+    var add = [];
+    var paint = function () {
+      $('odRcAdd').innerHTML = add.map(function (y, i) { return '<span class="ph"><img src="' + esc(y.url) + '" alt="" draggable="false"><button type="button" data-rcx="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') +
+        (add.length < 2 ? '<label class="addph">📷 사진<input type="file" id="odRcFile" accept="image/jpeg,image/png" multiple hidden></label>' : '');
+      $('odRcGo').disabled = !add.length;
+      $('odRcAdd').querySelectorAll('[data-rcx]').forEach(function (b) { b.addEventListener('click', function () { add.splice(+b.dataset.rcx, 1); paint(); }); });
+      if ($('odRcFile')) $('odRcFile').addEventListener('change', function () {
+        var fs = [].slice.call(this.files || []).filter(function (f) { return /^image\/(jpeg|png)$/.test(f.type); }).slice(0, 2 - add.length);
+        if (!fs.length) { $('odRcMsg').textContent = odErr({ error: 'rcphoto' }); return; }
+        Promise.all(fs.map(shrink)).then(function (l) { add = add.concat(l).slice(0, 2); $('odRcMsg').textContent = ''; paint(); }).catch(function () { $('odRcMsg').textContent = odErr({ error: 'rcphoto' }); });
+      });
+    };
+    showSheet('<h2>📷 카드 영수증 ' + (x.rc ? '교체' : '올리기') + '</h2><p class="sub">카드 영수증 사진 1~2장 (jpg·png). ' + (x.rc ? '교체해도 예전 사진은 기록으로 남아요. ' : '') + '사진은 암호화해서 저장하고 올린 사람·승인권자·대표님만 볼 수 있어요.</p>' +
+      odRcInfoH(x) + '<div class="odrcadd ephotos" id="odRcAdd"></div><p class="msg" id="odRcMsg"></p><button type="button" class="btn btn-hot" id="odRcGo" disabled>올리기</button>');
+    paint();
+    $('odRcGo').addEventListener('click', function () {
+      if (!add.length) return;
+      odSend(this, { a: 'od_receipt', id: x.id, photos: add.map(function (y) { return { type: y.type, data: y.data }; }) }, function () {
+        var s = $('sheet'); s.hidden = true; s.innerHTML = '';
+        state.odMsg = '영수증 사진을 올렸어요. ‘' + (x.mix ? '카드분 확인' : '완료') + '’를 누르면 끝나요.';
+      }).then(function (r) { if (r && !r.ok && $('odRcMsg')) $('odRcMsg').textContent = odErr(r); });
+    });
+  }
+  function odRcView(x, v) {   // 영수증 보기 (v = 몇 번째로 올린 것 · 예전 것도)
+    state.odSheet = true; setTimeout(odGuard, 0);
+    var hs = x.rcHist || [], cur = hs[v] || hs[hs.length - 1]; if (!cur) return;
+    showSheet('<h2>🧾 카드 영수증</h2>' + odRcInfoH(x) +
+      (hs.length > 1 ? '<div class="seg odseg" role="radiogroup">' + hs.map(function (y) { return '<button type="button" data-rcv="' + y.v + '" aria-selected="' + (y.v === cur.v) + '">' + (y.v === hs.length - 1 ? '지금 것' : esc(String(y.at).slice(11, 16)) + ' ' + esc(y.act)) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="odrcimgs" id="odRcImgs"><p class="load">불러오는 중…</p></div><p class="note">캡처·공유 금지 · 볼 때마다 기록돼요.</p>');
+    $('sheet').querySelectorAll('[data-rcv]').forEach(function (b) { b.addEventListener('click', function () { odRcView(x, +b.dataset.rcv); }); });
+    var tok = state.s.token, out = [];
+    var one = function (n) { return call({ a: 'od_rcimg', token: tok, id: x.id, v: cur.v, n: n }).then(function (r) { out[n] = r && r.ok ? '<img alt="영수증 ' + (n + 1) + '" draggable="false" src="data:' + esc(r.type) + ';base64,' + r.data + '">' : '<p class="msg">' + esc(odErr(r || {})) + '</p>'; }); };
+    var ns = []; for (var i = 0; i < cur.n; i++) ns.push(i);
+    Promise.all(ns.map(one)).then(function () { if ($('odRcImgs')) $('odRcImgs').innerHTML = out.join(''); }).catch(function () { if ($('odRcImgs')) $('odRcImgs').innerHTML = '<p class="msg">' + esc(odErr({ error: 'net' })) + '</p>'; });
+  }
   function odJudgeSheet(x, ok) {   // 승인 창 · 반려 창 (반려는 사유 필수)
     state.odSheet = true; setTimeout(odGuard, 0);
     showSheet('<h2>' + (ok ? '이 발주를 승인할까요?' : '반려하기') + '</h2><div class="sheetc">' + odCardH(Object.assign({}, x, { canJudge: false, canPaid: false, canCancel: false, canAck: false, canEdit: false, canVoid: false, mine: false })) + '</div>' +
-      (ok ? '<p class="sub">' + (x.pay === 'card' ? '카드 — 승인하면 바로 끝나고 목록에서 빠져요.' : (x.pay === 'unpaid' ? '미불' : '현금') + ' — 승인하면 ‘입금 대기’로 남아요. 입금되면 ‘입금 완료’를 눌러 주세요.') + '</p>' :
+      (ok ? '<p class="sub">' + (x.pay === 'mix' ? '카드+현금 — 승인하면 ‘결제 확인 대기’로 남아요. 카드분은 영수증 사진, 현금분은 ‘입금 완료’가 둘 다 끝나야 끝나요.' : x.pay === 'card' && state.od && state.od.rcOn ? '카드 — 승인하면 ‘결제 확인 대기’로 남아요. 카드 영수증 사진을 올리고 ‘완료’를 눌러야 끝나요.' : x.pay === 'card' ? '카드 — 승인하면 바로 끝나고 목록에서 빠져요.' : (x.pay === 'unpaid' ? '미불' : '현금') + ' — 승인하면 ‘입금 대기’로 남아요. 입금되면 ‘입금 완료’를 눌러 주세요.') + '</p>' :
         '<label class="lb" for="odWhy">반려 사유 <small>(꼭 적어 주세요 · 올린 사람에게 보여요)</small></label><textarea id="odWhy" maxlength="100" rows="2" placeholder="예) 3층 가격으로 다시 올려 주세요"></textarea>') +
       '<p class="msg" id="odJMsg"></p><button type="button" class="btn ' + (ok ? 'btn-hot' : 'btn-bad') + '" id="odJGo">' + (ok ? '✅ 승인' : '↩️ 반려 보내기') + '</button>');
     $('odJGo').addEventListener('click', function () {
@@ -15250,7 +15309,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (!ok && !why) { $('odJMsg').textContent = odErr({ error: 'reason' }); return; }
       odSend(this, { a: 'od_judge', id: x.id, ok: ok, reason: why }, function (r) {
         var s = $('sheet'); s.hidden = true; s.innerHTML = '';
-        state.odMsg = r.done === '반려' ? '반려했어요. 올린 사람에게 알림이 가요.' : r.done === '카드 승인' ? '승인했어요(카드 · 끝).' : '승인했어요. 입금되면 ‘입금 완료’를 눌러 주세요.';
+        state.odMsg = r.done === '반려' ? '반려했어요. 올린 사람에게 알림이 가요.' : r.done === '카드 승인' ? '승인했어요(카드 · 끝).' : r.done === '결제 확인 대기' ? '승인했어요. 카드 영수증 사진을 올리면 끝나요.' : '승인했어요. 입금되면 ‘입금 완료’를 눌러 주세요.';
       }).then(function (r) { if (r && !r.ok && $('odJMsg')) $('odJMsg').textContent = odErr(r); });
     });
   }
@@ -15295,6 +15354,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odTotalPaint() {
     var p = odPick(), n = p.reduce(function (a, x) { return a + x.q; }, 0), t = p.reduce(function (a, x) { return a + x.q * x.m.p; }, 0);
     if ($('odPrev')) $('odPrev').innerHTML = p.length ? '<p class="lb">고른 품목 <small>미리보기</small></p><ul class="odits">' + p.map(function (x) { return '<li><span>' + esc(x.v ? odVarName(x.m, x.v) : x.m.n) + ' ×' + x.q + '</span><b>' + odWon(x.q * x.m.p) + '</b></li>'; }).join('') + '</ul>' : '';
+    if ($('odCash')) { var cd = Math.floor(+String($('odCard').value || '').replace(/[^\d]/g, '') || 0); $('odCash').value = cd > 0 && t - cd > 0 ? odWon(t - cd) : ''; }
     if ($('odSum')) $('odSum').innerHTML = n ? '<span>' + p.length + '가지 · ' + n + '병/세트</span><b>' + odWon(t) + '</b>' : '<span>아직 고른 술이 없어요</span><b>0원</b>';
   }
   function renderOrderNew(area) {
@@ -15306,7 +15366,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     M.forEach(function (m) { var c = m.k === 's' ? '세트 메뉴' : m.c; if (cats.indexOf(c) < 0) cats.push(c); });
     var catRank = function (c) { return /^프로모션/.test(c) ? -2 : c === '세트 메뉴' ? -1 : 0; };
     cats.sort(function (a, b) { return catRank(a) - catRank(b); });   // 프로모션 맨 위 → 세트 메뉴 → 나머지
-    var seg = function (name, opts, cur) { return '<div class="seg odseg' + (Object.keys(opts).length === 2 ? ' two' : '') + '" role="radiogroup">' + Object.keys(opts).map(function (k) { return '<button type="button" role="radio" data-' + name + '="' + k + '" aria-selected="' + (k === cur) + '" aria-checked="' + (k === cur) + '"' + (name === 'odpay' && k === 'unpaid' ? ' class="unp"' : '') + '>' + esc(opts[k]) + '</button>'; }).join('') + '</div>'; };
+    var seg = function (name, opts, cur) { return '<div class="seg odseg' + (Object.keys(opts).length === 2 ? ' two' : Object.keys(opts).length === 4 ? ' four' : '') + '" role="radiogroup">' + Object.keys(opts).map(function (k) { return '<button type="button" role="radio" data-' + name + '="' + k + '" aria-selected="' + (k === cur) + '" aria-checked="' + (k === cur) + '"' + (name === 'odpay' && k === 'unpaid' ? ' class="unp"' : '') + '>' + esc(opts[k]) + '</button>'; }).join('') + '</div>'; };
     var gone = f.edit ? Object.keys(f.q).filter(function (k) { return !M.some(function (m) { return m.id === k.split('|')[0]; }); }).length : 0;
     var h = f.edit ? '<div class="tbh"><div><h1>술 수정</h1><p class="sub">입금 대기 발주의 술만 바꿔요 · 층·결제·테이블은 그대로</p></div><button type="button" class="btn" id="odBack" style="width:auto;flex:none;padding:0 14px">← 목록</button></div>' +
       '<p class="lb">테이블 · 손님 이름</p><div class="odrow"><input id="odTable" readonly value="' + esc(f.table) + '"><input id="odCust" readonly value="' + esc(f.cust) + '"></div>' +
@@ -15316,7 +15376,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       '<div class="tbh"><div><h1>발주 쓰기</h1><p class="sub">' + (f.from ? '반려된 발주를 고쳐서 다시 올려요' : '바틀·세트 메뉴만 올릴 수 있어요') + '</p></div><button type="button" class="btn" id="odBack" style="width:auto;flex:none;padding:0 14px">← 목록</button></div>' +
       '<p class="lb">테이블 <small>(필수 · ' + (mySeats ? '내 담당 손님 목록' : '목록에서 고르거나 직접 적어요') + ')</small> · 손님 이름 <small>(선택)</small></p><div class="odrow">' + (mySeats ? '<select id="odTable"><option value="">' + (mySeats.length ? '내 테이블 고르기' : '담당 테이블이 없어요') + '</option>' + mySeats.map(function (x) { return '<option value="' + esc(x.seat) + '"' + (x.seat === f.table ? ' selected' : '') + '>' + esc(x.seat + (x.g ? ' · ' + x.g : '')) + '</option>'; }).join('') + '</select>' : '<input id="odTable" maxlength="12" placeholder="테이블 (예: 3L7)" value="' + esc(f.table) + '">') + '<input id="odCust" maxlength="20" placeholder="손님 이름 (선택)" value="' + esc(f.cust) + '"></div>' +
       (allSeats ? (allSeats.length ? '<div class="odseats" role="group" aria-label="오늘 테이블 현황">' + allSeats.slice().sort(function (a, b) { return (b.st === state.tb.me) - (a.st === state.tb.me); }).map(function (x) { return '<button type="button" class="odseat' + (x.st === state.tb.me ? ' me' : '') + (x.seat === f.table ? ' on' : '') + '" data-odseat="' + esc(x.seat) + '" data-odg="' + esc(x.g) + '">' + esc(x.seat + (x.g ? ' · ' + x.g : '') + (x.st && x.st !== state.tb.me ? ' (' + x.st + ')' : '')) + '</button>'; }).join('') + '</div>' : '<p class="note">오늘 테이블 현황에 앉은 자리가 아직 없어요. 직접 적어도 돼요.</p>') : '') +
-      '<p class="lb">층</p>' + seg('odfl', OD_FL, f.fl) + '<p class="lb">결제</p>' + seg('odpay', OD_PAY, f.pay) +
+      '<p class="lb">층</p>' + seg('odfl', OD_FL, f.fl) + '<p class="lb">결제</p>' + seg('odpay', (state.od && state.od.pays) || OD_PAY, f.pay) +
+      (f.pay === 'mix' ? '<div class="odsplit"><label>💳 카드 금액<input id="odCard" inputmode="numeric" placeholder="예) 100000" value="' + esc(f.card || '') + '"></label><label>💵 현금 금액 <small>(합계 − 카드)</small><input id="odCash" readonly value=""></label></div><p class="note">카드분은 승인 뒤 영수증 사진, 현금분은 ‘입금 완료’가 둘 다 끝나야 끝나요.</p>' : '') +
       (f.pay === 'unpaid' ? '<p class="note odwarn">미불은 입금될 때까지 목록에 빨갛게 남아요.</p>' : '') +
       '<p class="lb">술 고르기 <small>' + esc(OD_FL[f.fl]) + ' 가격</small></p><p class="note odwarn" id="odLockNote"' + (odLocked(f) ? '' : ' hidden') + '>테이블을 먼저 골라 주세요.</p>';
     if (!M.length) h += '<p class="empty">이 층 메뉴가 아직 없어요. 대표님께 알려 주세요.</p>';
@@ -15346,6 +15407,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       area.querySelectorAll('[data-odd="1"], [data-ovpick]').forEach(function (b) { b.disabled = lk; });
     };
     ['odTable', 'odCust', 'odMemo'].forEach(function (k) { $(k).addEventListener('input', keepTxt); });
+    if ($('odCard')) $('odCard').addEventListener('input', function () { f.card = this.value; odTotalPaint(); });
     area.querySelectorAll('[data-odseat]').forEach(function (b) { b.addEventListener('click', function () {   // 현황 테이블 버튼: 자리·손님 이름 채우기
       $('odTable').value = b.dataset.odseat; if (b.dataset.odg && !$('odCust').value.trim()) $('odCust').value = b.dataset.odg; keepTxt();
       area.querySelectorAll('[data-odseat]').forEach(function (o) { o.classList.toggle('on', o === b); });
@@ -15375,7 +15437,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (f.edit) return odSend(this, { a: 'od_edit', id: f.edit, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; return o; }) }, function () {
         state.odView = 'list'; state.odForm = null; state.odMsg = '술을 수정했어요. 승인권자에게 알림이 가요.';
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
-      odSend(this, { a: 'od_add', fl: f.fl, pay: f.pay, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() }, function (r) {
+      var body = { a: 'od_add', fl: f.fl, pay: f.pay, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() };
+      if (f.pay === 'mix') {   // 💳+💵 카드 금액 + 현금 금액 = 합계 (서버가 다시 확인)
+        var tot = p.reduce(function (a, x) { return a + x.q * x.m.p; }, 0), cd = Math.floor(+String(f.card || '').replace(/[^\d]/g, '') || 0);
+        if (!(cd > 0 && tot - cd > 0)) { $('odMsg').textContent = odErr({ error: 'split' }); return; }
+        body.card = cd; body.cash = tot - cd;
+      }
+      odSend(this, body, function (r) {
         state.odView = 'list'; state.odForm = null; state.odMsg = '발주를 올렸어요. 승인되면 알림이 와요.';
         if (from) call({ a: 'od_ack', id: from, token: state.s.token }).then(function () { loadOd(); });   // 고쳐서 다시 올리면 반려된 것은 치움
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
@@ -15436,6 +15504,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         '<div class="wsw"><div><b>💬 발주 대화 켜기</b><small>' + (r.room ? '켜짐 · 대표·승인권자 + 그날 지정한 🍾 술 준비 인원만 오늘 승인된 발주를 봐요' : '꺼짐 · 지금까지와 같아요') + '</small></div><button type="button" class="btn' + (r.room ? '' : ' btn-hot') + '" id="odRoomSw" data-on="' + (r.room ? '0' : '1') + '">' + (r.room ? '끄기' : '켜기') + '</button></div>' +
         '<p class="odline">' + keyH + '</p><p class="odline">' + menuH + ' · ' + siteH + '</p>' +
         (r.siteOk && !r.siteSame ? '<button type="button" class="btn" id="odMenu">홈페이지 메뉴로 맞추기</button>' : '') +
+        '<div class="wsw"><div><b>카드 영수증 사진 받기</b><small>' + (r.receipt ? '켜짐 · 카드 승인 뒤 영수증 사진을 올리고 완료해야 끝나요 · 카드+현금 결제도 열려요' : '꺼짐 · 카드는 승인하면 바로 끝나요 (지금까지와 같아요)') + '</small></div><button type="button" class="btn' + (r.receipt ? '' : ' btn-hot') + '" id="odRcSw" data-on="' + (r.receipt ? '0' : '1') + '">' + (r.receipt ? '끄기' : '켜기') + '</button></div>' +
         '<p class="lb">누가 보나요</p><div class="odrow"><select id="odScope"><option value="boss"' + (r.scope === 'all' ? '' : ' selected') + '>대표님만</option><option value="all"' + (r.scope === 'all' ? ' selected' : '') + '>직원도 (내 발주만 · 승인권자는 전체)</option></select><button type="button" class="btn" id="odScopeGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">승인권자 <small>대표님은 늘 포함 · 쉼표로 구분</small></p><div class="odrow"><input id="odNames" value="' + esc(r.names.join(', ')) + '"><button type="button" class="btn" id="odNamesGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">보관 기간</p><div class="odrow"><select id="odKeep">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '"' + (n === r.keep ? ' selected' : '') + '>' + n + '년</option>'; }).join('') + '</select><button type="button" class="btn" id="odKeepGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
@@ -15446,6 +15515,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       $('odSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', on: on }); });
       $('odRoomSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', room: on }); });
       if ($('odMenu')) $('odMenu').addEventListener('click', function () { send(this, { a: 'od_set', menu: site }); });
+      $('odRcSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', receipt: on }); });
       $('odNamesGo').addEventListener('click', function () { send(this, { a: 'od_set', names: $('odNames').value.split(/[,，·\n]/).map(function (s) { return s.trim(); }).filter(String) }); });
       $('odScopeGo').addEventListener('click', function () { send(this, { a: 'od_set', scope: $('odScope').value }); });
       $('odKeepGo').addEventListener('click', function () { send(this, { a: 'od_set', keep: +$('odKeep').value }); });
@@ -15504,7 +15574,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (r.keyChanged || r.bad) h += '<p class="msg">⚠️ 열쇠가 달라 못 푼 기록 ' + r.bad + '건</p>';
       h += r.list.length ? '<div class="odl arch">' + r.list.map(function (x) {
         var sec = x.sec || {};
-        return '<div class="odc sm"><div class="odc-h"><span class="odst">' + esc(x.result) + '</span><span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span><b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
+        return '<div class="odc sm"><div class="odc-h"><span class="odst">' + esc(x.result) + '</span><span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + (x.pay === 'mix' && x.sec && x.sec.mix ? ' ' + odv(odWon(x.sec.mix.card) + '+' + odWon(x.sec.mix.cash)) : '') + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span><b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
           '<p class="odmeta">' + esc(x.day) + ' · ' + esc(x.by) + (x.judge ? ' · 처리 ' + esc(x.judge) : '') + (x.paidAt ? ' · 입금 ' + esc(String(x.paidAt).slice(5, 16)) : '') + '</p>' +
           '<p class="odmeta">' + odv((x.items || []).map(function (i) { return esc(i.n) + ' ×' + i.q; }).join(' · ')) + '</p>' +
           ((sec.table || sec.cust || sec.memo) ? '<p class="odinfo">' + odv([sec.table ? '테이블 ' + esc(sec.table) : '', sec.cust ? '손님 ' + esc(sec.cust) : '', sec.memo ? esc(sec.memo) : ''].filter(String).join(' · ')) + '</p>' : '') +
