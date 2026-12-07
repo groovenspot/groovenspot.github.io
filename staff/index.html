@@ -739,6 +739,7 @@ body.hasfab main { padding-bottom: calc(110px + var(--bbh)); }
 /* 폰: 대화창을 열면 뒤 화면이 따라 움직이지 않게 (대표 제보 2026-11-19: 게스트 대화에서 밀면 뒤 순위 화면이 오르내림) */
 body.chatlock { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
 .chatl .cday, .chat .cday { align-self: center; font-size: 11px; color: var(--muted); margin: 6px 0; }
+.cday.cnote { color: var(--txt); }
 .chat .cday { background: var(--card-2); border-radius: 999px; padding: 3px 12px; }
 /* 📌 메시지 방 공지 (한 줄 · 접기/펼치기) */
 .dmpin { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding: 6px 6px 6px 10px; background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid var(--g); border-radius: 10px; font-size: 13px; line-height: 1.45; }
@@ -3453,6 +3454,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   <div class="chathelp" id="chatHelp" hidden></div>
   <div class="chatfind" id="chatFind" hidden><div class="cfind"><input id="cfQ" type="search" placeholder="이 대화에서 찾기 (글·이름)" autocomplete="off" enterkeyhint="search"><span class="cfn" id="cfN"></span><button type="button" id="cfUp" aria-label="이전(위)">▲</button><button type="button" id="cfDn" aria-label="다음(아래)">▼</button><button type="button" id="cfX" aria-label="검색 닫기">✕</button></div><div class="cfmsg" id="cfMsg"></div><div class="cfres" id="cfRes" hidden></div></div>
   <div class="chatpin" id="chatPin" hidden aria-live="polite"></div>
+  <div class="dmpin chnote" id="chatNote" hidden></div>
   <div class="chatl" id="chatL"></div>
   <button type="button" class="chatnew" id="chatNew" hidden>⬇ 새 메시지</button>
   <div class="chatat" id="chatAt" hidden></div>
@@ -8162,8 +8164,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (canDel && c.msgs.length && !state.bubTip) h += '<p class="note" style="margin:0 0 4px">💡 말풍선을 <b>꾹 누르면 ↩️ 답장 · 📋 복사 · 🗑 지우기</b>(내 메시지는 상대방 화면에서도) · <b>@</b>로 이름 부르기</p>';
       var lastDay = '';
       if (c.pin) h += '<div class="dmpin' + (state.dmPinOpen === w ? ' open' : '') + '" id="dmPin"><span aria-hidden="true">📌</span><button type="button" class="dpt" id="dmPinGo" aria-label="공지 — 누르면 원래 메시지로 이동">' + esc(c.pin.text) + (state.dmPinOpen === w ? '<br><small>' + esc(c.pin.by) + '님이 고정</small>' : '') + '</button><button type="button" class="dpb" id="dmPinTg" aria-expanded="' + (state.dmPinOpen === w ? 'true' : 'false') + '" aria-label="공지 펼치기·접기">' + (state.dmPinOpen === w ? '▴' : '▾') + '</button>' + (c.canPin ? '<button type="button" class="dpb" id="dmPinX" aria-label="공지 내리기">✕</button>' : '') + '</div>';
-      h += '<div class="chat" id="dmBox">' + (c.msgs.length ? c.msgs.map(function (m) {
+      h += '<div class="chat" id="dmBox">' + (c.msgs.length ? c.msgs.map(function (m, mi) {
         var dayH = ''; if (m.at.slice(0, 10) !== lastDay) { lastDay = m.at.slice(0, 10); dayH = '<p class="cday">' + esc(dmDayLabel(m.at)) + '</p>'; }
+        if (noteLine(m.text) && !((m.photos && m.photos.length) || (m.videos && m.videos.length))) { lastWho = ''; return dayH + '<p class="cday cnote" data-note="' + esc(m.id) + '">' + esc(m.text) + '</p>'; }
+        var tailT = !sameTail(m, c.msgs[mi + 1], function (x) { return x.at; });   // 같은 분 연속이면 마지막 말풍선에만 시각
         var who = grp && !m.mine && m.who !== lastWho ? '<span class="bwho">' + (m.who === '손님 문의' ? '📩 ' : '') + esc(m.who) + nickH(m.who) + '</span>' : ''; lastWho = m.mine ? '' : m.who;
         var tk = '';
         if (m.inq && m.take) tk = '<div class="itk done">✅ <b>' + esc(m.take.by) + nickH(m.take.by) + '</b> 받음 · 담당 ' + esc(m.take.st) + ' · ' + esc(md(m.take.day)) + '(' + dowOf(m.take.day) + ') ' + (m.take.fl === 'SPOT' ? '3층' : '2층') + ' 대기' + (m.take.mine ? ' <button type="button" class="link" data-iun="' + esc(m.id) + '">취소</button>' : '') + '</div>';
@@ -8172,7 +8176,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         // ↩️ 답장 인용(누르면 원래 메시지로) · 📣 @이름 굵게 · 📷🎬 (2026-11-19 밤)
         var rq = m.rep ? '<button type="button" class="brep" data-goto="' + esc(m.rep.id) + '"><b>↩️ ' + (key(m.rep.who) === key(me0) ? '나' : esc(m.rep.who)) + '에게 답장</b><span>' + esc(m.rep.text) + '</span></button>' : '';
         var hasMd = (m.photos && m.photos.length) || (m.videos && m.videos.length);
-        return dayH + '<div class="bub' + (m.mine ? ' me' : '') + (m.who === '손님 문의' ? ' inqm' : '') + (sel ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"' + (canDel ? ' data-bsel="' + esc(m.id) + '"' : '') + '>' + who + (m.text || rq || !hasMd ? '<div class="bt">' + rq + chatText(m) + '</div>' : '') + (hasMd ? chatMedia(m) : '') + tk + '<span class="bat">' + esc(m.at.slice(11, 16)) + (grp ? (m.mine && m.seen ? ' · 읽음 ' + m.seen : '') : (m.mine && m.read ? ' · 읽음' : '')) + '</span>' +
+        return dayH + '<div class="bub' + (m.mine ? ' me' : '') + (m.who === '손님 문의' ? ' inqm' : '') + (sel ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"' + (canDel ? ' data-bsel="' + esc(m.id) + '"' : '') + '>' + who + (m.text || rq || !hasMd ? '<div class="bt">' + rq + chatText(m) + '</div>' : '') + (hasMd ? chatMedia(m) : '') + tk + (tailT ? '<span class="bat">' + esc(m.at.slice(11, 16)) + (grp ? (m.mine && m.seen ? ' · 읽음 ' + m.seen : '') : (m.mine && m.read ? ' · 읽음' : '')) + '</span>' : '') +
           (sel ? '<button type="button" class="btn btn-bad bdel" data-bdel="' + esc(m.id) + '" data-dlbl="' + delLbl(m) + '">' + delLbl(m) + '</button>' : '') + '</div>';
       }).join('') : '<p class="empty">첫 메시지를 보내 보세요.</p>') + oqBubH(w) + '</div><button type="button" class="chatnew dmnew" id="dNewMsg" hidden></button>';
       if (c.sysNote) h += '<p class="note">📩 인스타·홈페이지 등으로 들어온 손님 문의가 영업팀 팀장 모두에게 동시에 와요. \'🙋 제가 받을게요\'를 누르면 담당이 정해지고 그 날짜 테이블 대기에 바로 올라가요. 손님에게는 연락처로 직접 연락해 주세요.</p>';
@@ -8389,6 +8393,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (box.querySelector('[data-dmd]')) box.querySelector('[data-dmd]').addEventListener('click', function () { dmMenuClose(); if (state.dmWith !== w) return; state.keepY = dmY(); state.bubSel = m.id; state.bubTip = 1; render(); var b = document.querySelector('.bub.sel .bdel'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); });
     setTimeout(function () { document.addEventListener('touchstart', dmMenuOut, { passive: true }); document.addEventListener('mousedown', dmMenuOut); var bx = dmBox(); if (bx) bx.addEventListener('scroll', dmMenuClose, { once: true }); window.addEventListener('scroll', dmMenuClose, { once: true, passive: true }); }, 0);
   }
+  function noteLine(t) { return /^📌 .{1,30}님이 공지를 (고정했어요|내렸어요)$/.test(String(t || '')); }   // 📌 공지 고정·내림 안내 줄(서버가 방에 남김) — 가운데 줄로 그림
+  function sameTail(m, nx, key) { return !!(nx && !noteLine(nx.text) && nx.mine === m.mine && nx.who === m.who && key(nx) === key(m)); }   // 같은 사람이 같은 분(날짜 포함)에 연달아 보낸 말풍선 → 마지막에만 시각
   function dmDayLabel(at) { var p = String(at).slice(0, 10).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return p[0] + '년 ' + +p[1] + '월 ' + +p[2] + '일 ' + TB_DAYS[d.getUTCDay()] + '요일'; }   // 📅 날짜 구분선 '2026년 12월 7일 월요일'
   function dmPinCall(w, body, fin) {   // 📌 메시지 방 공지 고정·해제 (서버가 권한·길이를 다시 검사)
     var y = dmY();
@@ -15263,7 +15269,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var m = state.chat && state.chat.list.filter(function (x) { return x.id === id; })[0]; if (!m) return;
     try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
     var box = $('chatMenu');
-    box.innerHTML = ceIco('<button type="button" data-cmr="1">↩️ 답장</button>' + (m.text ? '<button type="button" data-cmc="1">📋 복사</button>' : '') + '<button type="button" data-cma="1">' + (m.acked ? '✅ 확인 취소' : '✅ 확인') + '</button>');
+    box.innerHTML = ceIco('<button type="button" data-cmr="1">↩️ 답장</button>' + (m.text ? '<button type="button" data-cmc="1">📋 복사</button>' : '') + '<button type="button" data-cma="1">' + (m.acked ? '✅ 확인 취소' : '✅ 확인') + '</button>' + (m.text && state.chat.canNote && !noteLine(m.text) ? '<button type="button" data-cmp="1">📌 공지로 고정</button>' : ''));
     box.hidden = false;
     var r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, top = r.top - h - 6;
     if (top < 8) top = r.bottom + 6;
@@ -15271,6 +15277,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     box.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, (m.mine ? r.right - w : r.left))) + 'px';
     box.querySelector('[data-cmr]').addEventListener('click', function () { chatMenuClose(); chatReplyTo(m); });
     if (box.querySelector('[data-cmc]')) box.querySelector('[data-cmc]').addEventListener('click', function () { chatMenuClose(); copyText(m.text); });
+    if (box.querySelector('[data-cmp]')) box.querySelector('[data-cmp]').addEventListener('click', function () { chatMenuClose(); chatNoteCall({ id: m.id }); });
     box.querySelector('[data-cma]').addEventListener('click', function () { chatMenuClose(); var p = $('chatL').querySelector('[data-cmid="' + id + '"] > p') || el; chatAck(id, p); });
     setTimeout(function () { document.addEventListener('touchstart', chatMenuOut, { passive: true }); document.addEventListener('mousedown', chatMenuOut); $('chatL').addEventListener('scroll', chatMenuClose, { once: true }); }, 0);
   }
@@ -15287,6 +15294,29 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     bar.innerHTML = '<div><b>' + ceSvg('reply') + ' ' + esc(state.chatReply.who) + '에게 답장</b><span>' + esc(state.chatReply.text) + '</span></div><button type="button" id="chatRepX" aria-label="답장 취소">✕</button>';
     bar.hidden = false; $('chatRepX').addEventListener('click', function () { chatReplyTo(null); });
     $('chatIn').focus();
+  }
+  // 📌 💬 방 공지 한 줄 (✉️ 방과 같은 모양 · 대표·팀장만 고정/내리기) — 접기/펼치기 · 누르면 원래 글로 이동
+  function chatNotePaint(r) {
+    var box = $('chatNote'), n = r.note, open = !!(n && (state.chatNoteOpen || {})[r.room]), sig = JSON.stringify([n, open, !!r.canNote]);
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = !n; if (!n) { box.innerHTML = ''; return; }
+    box.classList.toggle('open', open);
+    box.innerHTML = '<span aria-hidden="true">📌</span><button type="button" class="dpt" id="cnGo" aria-label="공지 — 누르면 원래 글로 이동"></button><button type="button" class="dpb" id="cnTg" aria-expanded="' + open + '" aria-label="공지 펼치기·접기">' + (open ? '▴' : '▾') + '</button>' + (r.canNote ? '<button type="button" class="dpb" id="cnX" aria-label="공지 내리기">✕</button>' : '');
+    $('cnGo').textContent = n.text; if (open) { var sm = document.createElement('small'); sm.textContent = n.by + '님이 고정'; $('cnGo').appendChild(document.createElement('br')); $('cnGo').appendChild(sm); }
+    $('cnTg').addEventListener('click', function () { state.chatNoteOpen = state.chatNoteOpen || {}; state.chatNoteOpen[r.room] = !open; chatNotePaint(state.chat); });
+    $('cnGo').addEventListener('click', function () {
+      var t = /^[-\w]+$/.test(n.id) ? $('chatL').querySelector('[data-cmid="' + n.id + '"]') : null;
+      if (!t) { var L = $('chatL'), p = document.createElement('p'); p.className = 'cempty'; p.textContent = '원래 글이 오래돼서 이 화면에는 없어요.'; L.appendChild(p); setTimeout(function () { p.remove(); }, 2500); return; }
+      t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(function () { t.classList.remove('flash'); }, 1400);
+    });
+    if ($('cnX')) $('cnX').addEventListener('click', function () { var b = this; if (!armed(b, '✕')) return; b.disabled = true; chatNoteCall({ off: 1 }, function () { b.disabled = false; }); });
+  }
+  function chatNoteCall(body, fin) {
+    var room = state.chatRoom; if (!room) return;
+    call(Object.assign({ a: 'chat_pin', token: state.s.token, room: room }, body)).then(function (r) {
+      if (fin) fin(); if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (!r.ok) { var L = $('chatL'), p = document.createElement('p'); p.className = 'cempty'; p.textContent = { forbidden: '대표·팀장만 공지를 고정할 수 있어요.', long: '공지는 200자까지예요.', text: '글자 메시지만 공지로 고정할 수 있어요.', notfound: '그 글이 지워졌어요.', busy: '너무 자주 했어요. 잠시 뒤 다시 해 주세요.' }[r.error] || '처리가 안 됐어요.'; p.style.color = 'var(--bad)'; L.appendChild(p); setTimeout(function () { p.remove(); }, 3000); return; }
+      if (state.chatRoom === room) { chatPaint(r, false); flushPush(); }
+    }).catch(function () { if (fin) fin(); });
   }
   // 🆘 긴급모집: 인원이 다 찰 때까지 테이블 대화 맨 위에 고정 (대표 요청 2026-11-19)
   function chatPin(p) {
@@ -15495,12 +15525,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var lastId = r.list[r.list.length - 1].id; state.chatSeenSent = state.chatSeenSent || {};
       if (state.chatSeenSent[r.room] !== lastId) { state.chatSeenSent[r.room] = lastId; (function (rm, id) { fetch(API, { method: 'POST', body: JSON.stringify({ a: 'chat_seen', token: state.s.token, room: rm }) }).catch(function () { if (state.chatSeenSent[rm] === id) state.chatSeenSent[rm] = ''; }); })(r.room, lastId); }
     }
-    chatPin(r.room === 'table' ? r.pin || [] : []);
+    chatPin(r.room === 'table' ? r.pin || [] : []); chatNotePaint(r);
     if (same && !toEnd) return;
     var near = L.scrollHeight - L.scrollTop - L.clientHeight < 80, day = '', h = '', ro = false;
-    r.list.forEach(function (m) {
+    r.list.forEach(function (m, mi) {
       if (m.day !== day) { day = m.day; h += '<p class="cday">' + esc(tbDayLabel(m.day)) + '</p>'; }
-      h += '<div class="cm' + (m.mine ? ' me' : '') + (m.me ? ' hit' : '') + (m.req === '🆘긴급모집' && m.ops && m.ops.status === '대기' ? ' urg' : '') + (m.acked ? ' acked' : '') + '" data-cmid="' + esc(m.id) + '">' + (m.mine ? '' : '<i>' + esc(m.who) + nickH(m.who) + (m.org ? '<span class="org">' + esc(m.org) + '</span>' : '') + '</i>') + (m.mine ? '<small>' + (m.seen ? '읽음 ' + m.seen + ' · ' : '') + esc(m.hm) + '</small>' + (ro ? '' : '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>') : '') + (m.text || m.reply ? '<p>' + (m.reply ? '<span class="crep" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.who) + '에게 답장</b><span>' + esc(m.reply.text) + '</span></span>' : '') + chatText(m) + '</p>' : '') + chatMedia(m) + (m.req ? m.req.split('\n').map(function (l) { return '<em class="creq' + (/^⚠️/.test(l) ? ' bad' : '') + '">' + ceIco(esc(l)) + '</em>'; }).join('') : '') + (m.sos ? ceIco('<em class="csos' + (m.sos.status === '해결' ? ' ok' : '') + '">🚨 경호 호출 · ' + (m.sos.status === '호출' ? '출동 대기' : m.sos.status === '출동' ? '🏃 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : m.sos.status === '해결' ? '✅ 해결 ' + esc(m.sos.doneBy) + (m.sos.go.length ? ' · 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : '') : '취소됨') + '</em>') : '') + (m.ops ? ceIco('<em class="cops' + (m.ops.status === '확정' ? ' ok' : '') + '">🛎 운영 요청 · ' + esc(m.ops.kind) + ' · ' + (m.ops.status === '확정' ? '✅ 담당 ' + esc(m.ops.took.map(function (k) { return k.who; }).join(', ')) : m.ops.status === '취소' ? '취소됨' : '운영팀 확인 대기' + (m.ops.need > 1 ? ' (' + m.ops.took.length + '/' + m.ops.need + ')' : '')) + '</em>' + (m.ops.status === '대기' && !m.ops.me && opsCrewMe() && !(state.data && state.data.guard) ? '<button type="button" class="copsb" data-copst="' + esc(m.ops.id) + '">✅ 내가 할게요</button>' : '')) : '') + (m.where ? chatWhere(m, r) : '') + (m.ack && m.ack.length ? '<em class="cack">' + ceSvg('check') + ' 확인 · 담당 ' + esc(m.ack[0].who) + ' ' + esc(m.ack[0].hm) + (m.ack.length > 1 ? ' · ' + m.ack.slice(1).map(function (k) { return esc(k.who) + nickH(k.who); }).join(', ') : '') + '</em>' : '') + (m.mine ? '' : '<small>' + esc(m.hm) + '</small>') + (!m.mine && r.admin ? '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>' : '') + '</div>';
+      if (noteLine(m.text) && !m.req && !m.photos.length && !m.videos.length) { h += '<p class="cday cnote" data-note="' + esc(m.id) + '">' + esc(m.text) + '</p>'; return; }
+      var tailT = !sameTail(m, r.list[mi + 1], function (x) { return x.day + ' ' + x.hm; });
+      h += '<div class="cm' + (m.mine ? ' me' : '') + (m.me ? ' hit' : '') + (m.req === '🆘긴급모집' && m.ops && m.ops.status === '대기' ? ' urg' : '') + (m.acked ? ' acked' : '') + '" data-cmid="' + esc(m.id) + '">' + (m.mine ? '' : '<i>' + esc(m.who) + nickH(m.who) + (m.org ? '<span class="org">' + esc(m.org) + '</span>' : '') + '</i>') + (m.mine ? (tailT ? '<small>' + (m.seen ? '읽음 ' + m.seen + ' · ' : '') + esc(m.hm) + '</small>' : '') + (ro ? '' : '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>') : '') + (m.text || m.reply ? '<p>' + (m.reply ? '<span class="crep" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.who) + '에게 답장</b><span>' + esc(m.reply.text) + '</span></span>' : '') + chatText(m) + '</p>' : '') + chatMedia(m) + (m.req ? m.req.split('\n').map(function (l) { return '<em class="creq' + (/^⚠️/.test(l) ? ' bad' : '') + '">' + ceIco(esc(l)) + '</em>'; }).join('') : '') + (m.sos ? ceIco('<em class="csos' + (m.sos.status === '해결' ? ' ok' : '') + '">🚨 경호 호출 · ' + (m.sos.status === '호출' ? '출동 대기' : m.sos.status === '출동' ? '🏃 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : m.sos.status === '해결' ? '✅ 해결 ' + esc(m.sos.doneBy) + (m.sos.go.length ? ' · 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : '') : '취소됨') + '</em>') : '') + (m.ops ? ceIco('<em class="cops' + (m.ops.status === '확정' ? ' ok' : '') + '">🛎 운영 요청 · ' + esc(m.ops.kind) + ' · ' + (m.ops.status === '확정' ? '✅ 담당 ' + esc(m.ops.took.map(function (k) { return k.who; }).join(', ')) : m.ops.status === '취소' ? '취소됨' : '운영팀 확인 대기' + (m.ops.need > 1 ? ' (' + m.ops.took.length + '/' + m.ops.need + ')' : '')) + '</em>' + (m.ops.status === '대기' && !m.ops.me && opsCrewMe() && !(state.data && state.data.guard) ? '<button type="button" class="copsb" data-copst="' + esc(m.ops.id) + '">✅ 내가 할게요</button>' : '')) : '') + (m.where ? chatWhere(m, r) : '') + (m.ack && m.ack.length ? '<em class="cack">' + ceSvg('check') + ' 확인 · 담당 ' + esc(m.ack[0].who) + ' ' + esc(m.ack[0].hm) + (m.ack.length > 1 ? ' · ' + m.ack.slice(1).map(function (k) { return esc(k.who) + nickH(k.who); }).join(', ') : '') + '</em>' : '') + (m.mine || !tailT ? '' : '<small>' + esc(m.hm) + '</small>') + (!m.mine && r.admin ? '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>' : '') + '</div>';
     });
     L.innerHTML = h ? (ro ? '' : '<p class="chint">' + ceIco('두 번 누르면 ✅ 확인 · 꾹 누르면 ↩️ 답장') + '</p>') + h : '<p class="cempty">아직 대화가 없어요.' + (ro ? '' : ' 첫 메시지를 남겨 보세요.') + '</p>';
     oqPaintChat(); chatVoPaint();
