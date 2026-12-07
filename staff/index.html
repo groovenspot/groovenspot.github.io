@@ -3407,6 +3407,11 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odline { margin: 8px 0; font-size: 14px; }
 .odk { font-weight: 800; } .odk.ok { color: var(--ok); } .odk.bad { color: var(--bad); } .odk.warn { color: var(--warn); }
 .odl.arch .odc.sm { padding: 10px 12px; } .odtotsm { margin-left: auto; }
+/* 🗑 지난 발주 '삭제됨' 도장 (대표만 · 한 건씩 · 두 번 눌러 확인 · 기록은 남고 삭제 취소 가능) */
+.odc-f { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; } .odxdel { background: none; border: 1px solid var(--line, rgba(255,255,255,.18)); color: inherit; opacity: .7; font-size: 12px; line-height: 1.3; padding: 4px 10px; border-radius: 8px; max-width: 100%; cursor: pointer; } .odxdel.arm { opacity: 1; border-color: #e5484d; color: #e5484d; font-weight: 600; } .odxdel:disabled { opacity: .4; }
+.oddelc { margin-top: 8px; padding: 8px; border: 1px dashed #e5484d; border-radius: 8px; } .oddelc p { margin: 0 0 6px; font-size: 13px; } .oddelc input { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.odc.sm.oddead { opacity: .62; } .odc.sm.oddead .odtotsm { text-decoration: line-through; } .oddl { margin: 6px 0 0; font-size: 12px; color: #e5484d; } .oddl b { margin-right: 4px; } .oddlog { margin: 2px 0 0; font-size: 11px; opacity: .7; }
+.oddtog { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 8px 0; }
 .sheetc { margin: 0 0 12px; }
 body.odon #listArea, body.odon #sheet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body.odon #listArea input, body.odon #listArea textarea, body.odon #sheet input, body.odon #sheet textarea { -webkit-user-select: text; user-select: text; }
@@ -15089,7 +15094,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
       many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', variant: '딥·킹·퀸 종류를 골라 주세요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
-      notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
+      notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', ids: '지울 기록을 골라 주세요.', toomany: '한 번에 ' + (r.max || 50) + '건까지예요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
     if (!state.s || state.odFly) return;
@@ -15495,30 +15500,59 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odArchSheet(month) {
     state.odSheet = true; setTimeout(odGuard, 0);
     showSheet('<h2>📦 지난 발주 <small>대표님만</small></h2><div id="odR"><p class="load">불러오는 중…</p></div>');
-    call({ a: 'od_arch', token: state.s.token, month: month }).then(function (r) {
+    call({ a: 'od_arch', token: state.s.token, month: month, deleted: !!state.odShowDel }).then(function (r) {
       if (!$('odR')) return;
       if (r.error === 'auth') return toLogin(AUTH_OUT);
       if (!r.ok) { $('odR').innerHTML = '<p class="msg">' + esc(odErr(r)) + '</p>'; return; }
       var S = r.sum, h = (r.months.length ? '<div class="odrow"><select id="odMon">' + r.months.map(function (m) { return '<option' + (m === r.month ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select><button type="button" class="btn" id="odCsv" style="flex:none;width:auto;padding:0 12px">⬇ CSV</button></div>' : '') +
         '<div class="sum odc odsumc"><div><small>카드</small><b>' + odv(odWon(S.card)) + '</b></div><div><small>현금</small><b>' + odv(odWon(S.cash)) + '</b></div><div><small>미불 입금</small><b>' + odv(odWon(S.unpaid)) + '</b></div><div><small>반려·취소</small><b>' + S.rej + '건</b></div></div>';
       if (r.keyChanged || r.bad) h += '<p class="msg">⚠️ 열쇠가 달라 못 푼 기록 ' + r.bad + '건</p>';
+      if (r.delN || r.showDel) h += '<label class="oddtog"><input type="checkbox" id="odShowDel"' + (r.showDel ? ' checked' : '') + '> 삭제된 건 보기 (' + (r.delN || 0) + '건 · 합계엔 안 들어가요)</label>';
       h += r.list.length ? '<div class="odl arch">' + r.list.map(function (x) {
-        var sec = x.sec || {};
-        return '<div class="odc sm"><div class="odc-h"><span class="odst">' + esc(x.result) + '</span><span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span><b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
+        var sec = x.sec || {}, dl = x.dl;
+        return '<div class="odc sm' + (dl ? ' oddead' : '') + '" data-odcid="' + esc(x.id) + '">' + (dl ? '<p class="oddl"><b>🗑 삭제됨</b>' + esc(dl.by || '') + ' · ' + esc(String(dl.at || '').slice(5, 16)) + (dl.why ? ' · ' + esc(dl.why) : '') + '</p>' : '') + '<div class="odc-h"><span class="odst">' + esc(x.result) + '</span><span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span><b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
           '<p class="odmeta">' + esc(x.day) + ' · ' + esc(x.by) + (x.judge ? ' · 처리 ' + esc(x.judge) : '') + (x.paidAt ? ' · 입금 ' + esc(String(x.paidAt).slice(5, 16)) : '') + '</p>' +
           '<p class="odmeta">' + odv((x.items || []).map(function (i) { return esc(i.n) + ' ×' + i.q; }).join(' · ')) + '</p>' +
           ((sec.table || sec.cust || sec.memo) ? '<p class="odinfo">' + odv([sec.table ? '테이블 ' + esc(sec.table) : '', sec.cust ? '손님 ' + esc(sec.cust) : '', sec.memo ? esc(sec.memo) : ''].filter(String).join(' · ')) + '</p>' : '') +
-          (x.reason ? '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>' : '') + '</div>';
-      }).join('') + '</div>' : '<p class="empty">이 달 지난 발주가 없어요.</p>';
+          (x.reason ? '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>' : '') +
+          ((x.dlog || []).length ? '<p class="oddlog">이력: ' + x.dlog.map(function (l) { return esc(l.act) + ' ' + esc(l.by || '') + ' ' + esc(String(l.at || '').slice(5, 16)); }).join(' → ') + '</p>' : '') +
+          '<div class="odc-f">' + (dl ? '<button type="button" class="odxdel" data-odundel="' + esc(x.id) + '">삭제 취소</button>' : '<button type="button" class="odxdel" data-oddel="' + esc(x.id) + '" data-odtot="' + (+x.total || 0) + '">지우기</button>') + '</div></div>';   // 🗑 한 건씩만 (월 전체·여러 건 한꺼번에는 없음 — 실수 방지)
+      }).join('') + '</div>' : '<p class="empty">' + (r.delN ? '이 달 남은 지난 발주가 없어요. (삭제된 건 ' + r.delN + '건)' : '이 달 지난 발주가 없어요.') + '</p>';
       h += '<p class="note">지난 발주는 암호화돼 있고, 대표님이 열 때만 풀어서 보여 줘요. 보관 기간 ' + r.keep + '년.</p>' + (r.expired ? '<button type="button" class="btn btn-bad" id="odPurge">보관 기간 지난 기록 ' + r.expired + '건 지우기</button>' : '');
       $('odR').innerHTML = h;
       if ($('odMon')) $('odMon').addEventListener('change', function () { odArchSheet(this.value); });
       if ($('odCsv')) $('odCsv').addEventListener('click', function () {
         var b = this; b.disabled = true;
-        call({ a: 'od_csv', token: state.s.token, month: r.month }).then(function (c) {
+        call({ a: 'od_csv', token: state.s.token, month: r.month, deleted: !!state.odShowDel }).then(function (c) {   // 기본 = 삭제됨 빼고(정산용) · '삭제된 건 보기' 켜면 상태 칸 '삭제됨'으로 함께
           b.disabled = false; if (!c.ok) return toast(odErr(c));
           var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + c.csv], { type: 'text/csv;charset=utf-8' })); a.download = c.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
         }).catch(function () { b.disabled = false; toast(odErr({ error: 'net' })); });
+      });
+      if ($('odShowDel')) $('odShowDel').addEventListener('change', function () { state.odShowDel = this.checked; odArchSheet(r.month); });
+      // 🗑 '삭제됨' 도장 (대표 지시 2026-12-07): 기록은 지우지 않고 도장만 — 목록·합계·인센티브·CSV 정산에서 빠짐 · '삭제 취소'로 걷을 수 있음
+      function odStampCall(b, a, extra) {
+        b.disabled = true;
+        call(Object.assign({ a: a, token: state.s.token, ids: [b.dataset.oddel || b.dataset.odundel], month: r.month, deleted: !!state.odShowDel }, extra || {})).then(function (x) {
+          if (x.error === 'auth') return toLogin(AUTH_OUT);
+          if (!x.ok) { b.disabled = false; return toast(odErr(x)); }
+          var n = a === 'od_del' ? x.deleted : x.restored;
+          toast(n ? (a === 'od_del' ? '삭제됨으로 표시했어요. (기록은 남아요)' : '삭제를 취소했어요.') : '이미 처리됐거나 없는 기록이에요.');
+          odArchSheet(r.month);   // 목록·합계 다시 불러오기
+        }).catch(function () { b.disabled = false; toast(odErr({ error: 'net' })); });
+      }
+      $('odR').querySelectorAll('[data-oddel]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var card = b.closest('.odc'); if (card.querySelector('.oddelc')) return;
+          var box = document.createElement('div'); box.className = 'oddelc';
+          box.innerHTML = '<p>지우기: 1건, 합계 ' + esc(odWon(b.dataset.odtot)) + ' — 목록·합계·인센티브에서 빠지고, 원래 기록은 남아요(삭제 취소 가능).</p><input class="oddelwhy" maxlength="100" placeholder="사유 (선택, 예: 시험으로 올린 건)"><div class="odc-f"><button type="button" class="odxdel" data-odx="1">닫기</button><button type="button" class="odxdel" data-odgo="1">삭제됨으로 표시</button></div>';
+          card.appendChild(box); b.hidden = true;
+          box.querySelector('[data-odx]').addEventListener('click', function () { box.remove(); b.hidden = false; });
+          var go = box.querySelector('[data-odgo]'); go.dataset.oddel = b.dataset.oddel;
+          go.addEventListener('click', function () { if (go.disabled || !armed(go, '삭제됨으로 표시')) return; odStampCall(go, 'od_del', { why: box.querySelector('.oddelwhy').value.trim() }); });
+        });
+      });
+      $('odR').querySelectorAll('[data-odundel]').forEach(function (b) {
+        b.addEventListener('click', function () { if (b.disabled || !armed(b, '삭제 취소')) return; odStampCall(b, 'od_undel'); });
       });
       if ($('odPurge')) $('odPurge').addEventListener('click', function () { if (armed(this, '지우기')) call({ a: 'od_purge', token: state.s.token }).then(function (x) { if (x.ok) { toast(x.purged + '건 지웠어요.'); odArchSheet(r.month); } else toast(odErr(x)); }); });
     }).catch(function () { if ($('odR')) $('odR').innerHTML = '<p class="msg">' + esc(odErr({ error: 'net' })) + '</p>'; });
