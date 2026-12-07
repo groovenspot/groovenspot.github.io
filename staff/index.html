@@ -14972,7 +14972,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   var OD_PAY = { card: '카드', cash: '현금', unpaid: '미불' }, OD_FL = { '3F': '3층', '2F': '2층' };
   function odWon(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   // 🛡 캡처 억제 (대표 지시 2026-12-07): 웹페이지는 폰 스크린샷을 완전히 막을 수 없어서 — 금액·품목·손님은 누르고 있는 동안만 · 앱 전환·다른 창이면 흐림 · 복사·길게누르기·인쇄 막기 (워터마크는 앱 전체 작업에서 따로)
-  function odv(h) { return '<span class="odv"><span class="r">' + h + '</span><span class="m" aria-hidden="true">•••</span></span>'; }   // h = 이미 esc 한 글자
+  function odv(h) { return '<span class="odv-plain">' + h + '</span>'; }   // 금액·품목·손님은 가리지 않고 그냥 보여요 (대표 지시 2026-12-07)   // h = 이미 esc 한 글자
   function odGuard() {   // 발주 탭·발주 창일 때만 body.odon (가림·흐림·복사 막기)
     var on = !!(state.s && state.data && state.data.order && (state.tab === 'order')) || !!state.odSheet, b = document.body;
     if (!state.odObs && $('sheet') && window.MutationObserver) { state.odObs = new MutationObserver(function () { if ($('sheet').hidden && state.odSheet) { state.odSheet = false; odGuard(); } }); state.odObs.observe($('sheet'), { attributes: true, attributeFilter: ['hidden'] }); }
@@ -15035,7 +15035,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var h = '<div class="odc' + (unpaid && wait ? ' unpaid' : '') + (st === '반려' ? ' rej' : '') + '" data-odid="' + esc(x.id) + '">' +
       '<div class="odc-h">' + chip + '<span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span>' +
       (unpaid && wait ? '<span class="oddays">미불 ' + x.days + '일째</span>' : x.pay === 'cash' && wait && x.days > 1 ? '<span class="oddays cash">' + x.days + '일째</span>' : '') + '</div>' +
-      odItemsH(x) + '<div class="odtot"><span>합계 <small>누르고 있으면 보여요</small></span><b>' + odv(odWon(x.total)) + '</b></div>';
+      odItemsH(x) + '<div class="odtot"><span>합계</span><b>' + odv(odWon(x.total)) + '</b></div>';
     var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : ''].filter(String).join(' · ');
     if (info || x.memo) h += '<p class="odinfo">' + odv(info + (x.memo ? (info ? '<br>' : '') + '<span>' + esc(x.memo) + '</span>' : '')) + '</p>';
     h += '<p class="odmeta">' + esc(x.by) + nickH(x.by) + ' · ' + esc(String(x.at).slice(5).replace('-', '/')) + (x.judge ? ' · ' + (st === '반려' ? '반려' : '승인') + ' ' + esc(x.judge) : '') + '</p>';
