@@ -5659,7 +5659,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       ev.preventDefault(); var m = $('djM'); m.textContent = '';
       if (E.music.some(function (x) { return !x.k; }) || E.light.some(function (x) { return !x.f2 && !x.f3; })) { m.textContent = '이름을 고르지 않은 줄이 있어요.'; return; }
       $('djSave').disabled = true;
-      call({ a: 'dj_put', token: S.token, day: E.day, ver: E.ver, music: E.music, light: E.light, draft: E.draft === true }, { q: 0 }).then(function (r) {
+      call({ a: 'dj_put', token: S.token, day: E.day, ver: E.ver, music: E.music, light: E.light, draft: E.draft === true, mode: E.mode }, { q: 0 }).then(function (r) {
         if (state.dj !== S) return;
         if (r.error === 'auth') return toLogin(AUTH_OUT);
         if (r.error === 'stale') { S.edit = null; S.msg = ''; S.err = DJ_ERR.stale; djLoad(S.week); render(); return; }
@@ -5750,15 +5750,15 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     return S.plan.rank;
   }
   function djPlanH(R) {
-    var S = djS(), P = S.plan, day = P.day || S.day || R.today, h = '<button class="btn back" id="djPBack" type="button">← 타임표로</button><div class="dj-top"><h2>🪄 ' + esc(djMd(day)) + ' 타임표 짜기</h2></div>';
+    var S = djS(), P = S.plan, day = P.day || S.day || R.today, mode = P.mode || R.planMode || 'rank', h = '<button class="btn back" id="djPBack" type="button">← 타임표로</button><div class="dj-top"><h2>🪄 ' + esc(djMd(day)) + ' 타임표 짜기</h2></div>';
     h += '<p class="sub" style="margin:0">쉬는 DJ를 고르면 DJ 순위와 ‘평가·타임 배정 기준’에 맞춰 음악·조명 <b>초안</b>을 만들어요. 초안은 저장되지 않아요 — 고쳐서 저장해야 확정돼요.</p>';
     h += '<div class="dj-card"><h3>오늘 쉬는 DJ</h3><div class="dj-offs" role="group" aria-label="쉬는 DJ">' + (R.people || []).map(function (p) { return '<label class="' + (P.off[p.key] ? 'on' : '') + '"><input type="checkbox" data-djoff="' + esc(p.key) + '"' + (P.off[p.key] ? ' checked' : '') + '>' + esc(p.nick || p.name) + '</label>'; }).join('') + '</div>' +
-      '<button type="button" class="btn btn-hot" id="djPMake" style="width:100%;margin-top:12px;min-height:48px"' + (P.busy ? ' disabled' : '') + '>' + (P.draft ? '다시 짜기' : '초안 만들기') + '</button><p class="msg" id="djPM" role="alert">' + esc(P.msg || '') + '</p></div>';
+      '<h3 style="margin-top:14px">이번 주 배정 방식</h3><div class="dj-chips" role="group" aria-label="배정 방식"><button type="button" data-djmode="rank" aria-pressed="' + (mode === 'rank') + '">순위대로 배정</button><button type="button" data-djmode="consult" aria-pressed="' + (mode === 'consult') + '">협의 주차</button></div><p class="sub" style="margin:8px 0 0">' + (mode === 'rank' ? '순위·배정 기준대로 짜요.' : '순위 기준으로 먼저 짜고 ‘협의 주차’로 표시해요. 협의한 뒤 칸을 고쳐 주세요.') + '</p>' + '<button type="button" class="btn btn-hot" id="djPMake" style="width:100%;margin-top:12px;min-height:48px"' + (P.busy ? ' disabled' : '') + '>' + (P.draft ? '다시 짜기' : '초안 만들기') + '</button><p class="msg" id="djPM" role="alert">' + esc(P.msg || '') + '</p></div>';
     var d = P.draft;
     if (d) {
       var m = d.meta, v = djDraftView(R, d);
       h += '<div class="dj-card"><h3>초안 요약</h3><ul class="dj-meta"><li>순위 출처: <b>' + esc(m.src === 'score' ? '앱 주간 점수 순위' : m.src === 'manual' ? '손으로 넣은 순위 목록' : '순위 없음(이름순)') + '</b> · 일하는 DJ ' + esc(m.n) + '명</li>' +
-        '<li>' + esc(m.week) + '주차 ' + (m.consult ? '<b>· 협의 주차</b> <small>(순위 기준으로 먼저 짰어요. 협의해서 고쳐 주세요)</small>' : '<small>· 순위대로 배정하는 주차</small>' + '<br><small>(주 = 월~일 · 점수표 주 ' + esc(md(m.weekKey)) + '~' + (m.rankWeek ? ' · 순위 출처 점수표 ' + esc(md(m.rankWeek)) + '~' + (m.rankStale ? ' ⚠️ 오래된 점수표' : '') : '') + ')</small>') + '</li></ul>' +
+        '<li>배정 방식: <b>' + esc(m.mode === 'consult' ? '협의 주차' : '순위대로 배정') + '</b>' + (m.consult ? ' <small>(순위 기준 초안 · 협의 후 고쳐 주세요)</small>' : '') + '</li><li><small>주 ' + esc(md(m.weekKey) + '~' + md(addDays(m.weekKey, 6))) + (m.rankWeek ? ' · 순위 출처 점수표 ' + esc(md(m.rankWeek)) + '~' + (m.rankStale ? ' ⚠️ 오래된 점수표' : '') : '') + '</small></li></ul>' +
         '<div class="dj-tot" style="margin-top:8px">' + m.people.map(function (p) { return '<span>' + esc(p.name) + (p.tier ? ' · ' + esc(DJ_TIER[p.tier]) : '') + ' ' + esc(p.total) + '타임</span>'; }).join('') + '</div></div>';
       h += djWarnH(d.warns, '초안에 붙는 경고예요. 고쳐서 저장할 때 다시 검사해요.');
       h += '<div class="dj-pair">' + djMusicH(v) + djLightH(v) + '</div>';
@@ -5778,7 +5778,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<label>3층 칸(분)' + sel('djC3', [20, 30, 40, 50, 60, 90, 120], c.m3) + '</label><label>2층 칸(분)' + sel('djC2', [20, 30, 40, 50, 60, 90, 120], c.m2) + '</label>' +
         '<label>조명 칸(분)' + sel('djCl', [20, 30, 40, 50, 60, 90, 120], c.ml) + '</label>' +
         '<label>피크 시작' + sel('djCps', DJ_TIMES, c.peakS) + '</label><label>피크 끝' + sel('djCpe', DJ_TIMES, c.peakE) + '</label>' +
-        '<label>순위대로 짜는 주차<select id="djCr"><option value="1,2"' + (c.rankWeeks.join() === '1,2' ? ' selected' : '') + '>1·2주차</option><option value="1,2,3"' + (c.rankWeeks.join() === '1,2,3' ? ' selected' : '') + '>1~3주차</option><option value="1,2,3,4,5"' + (c.rankWeeks.join() === '1,2,3,4,5' ? ' selected' : '') + '>모든 주차</option></select></label>' +
+        '' +
         '<label>순위 동점<select id="djCt"><option value="name"' + (c.tie === 'name' ? ' selected' : '') + '>이름순</option><option value="account"' + (c.tie === 'account' ? ' selected' : '') + '>계정 만든 순</option></select></label>' +
         '</div><button type="button" class="btn" id="djCfgSave" style="width:100%;min-height:46px">설정 저장</button><p class="msg" id="djCfgM" role="alert"></p></details>';
     }
@@ -5788,9 +5788,10 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var S = djS(), P = S.plan;
     $('djPBack').addEventListener('click', function () { S.view = 'table'; render(); });
     area.querySelectorAll('[data-djoff]').forEach(function (b) { b.addEventListener('change', function () { if (b.checked) P.off[b.dataset.djoff] = 1; else delete P.off[b.dataset.djoff]; b.parentNode.classList.toggle('on', b.checked); }); });
+    area.querySelectorAll('[data-djmode]').forEach(function (b) { b.addEventListener('click', function () { P.mode = b.dataset.djmode; P.draft = null; render(); }); });
     $('djPMake').addEventListener('click', function () {
       P.busy = true; P.msg = ''; this.disabled = true;
-      call({ a: 'dj_plan', token: S.token, day: P.day || S.day, off: Object.keys(P.off) }, { q: 0 }).then(function (r) {
+      call({ a: 'dj_plan', token: S.token, day: P.day || S.day, off: Object.keys(P.off), mode: P.mode || R.planMode || 'rank' }, { q: 0 }).then(function (r) {
         if (state.dj !== S) return; P.busy = false;
         if (r.error === 'auth') return toLogin(AUTH_OUT);
         if (r.ok) P.draft = r; else P.msg = r.error === 'nodj' ? '일할 DJ가 없어요. 쉬는 사람을 다시 골라 주세요.' : djErr(r);
@@ -5799,7 +5800,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     });
     if ($('djPEdit')) $('djPEdit').addEventListener('click', function () {
       var d = P.draft, cur = R.days.filter(function (x) { return x.day === d.day; })[0];
-      S.edit = { day: d.day, ver: cur && cur.has ? cur.ver : '', draft: true, warns: d.warns, music: d.music.map(function (x) { return { floor: x.floor, s: x.s, e: x.e, k: x.k }; }), light: d.light.map(function (x) { return { s: x.s, e: x.e, f2: x.f2, f3: x.f3 }; }) };
+      S.edit = { day: d.day, ver: cur && cur.has ? cur.ver : '', draft: true, mode: d.meta.mode, warns: d.warns, music: d.music.map(function (x) { return { floor: x.floor, s: x.s, e: x.e, k: x.k }; }), light: d.light.map(function (x) { return { s: x.s, e: x.e, f2: x.f2, f3: x.f3 }; }) };
       S.view = 'table'; S.eMsg = ''; render(); window.scrollTo(0, 0);
     });
     area.querySelectorAll('[data-djrk]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.djrk, j = i + +b.dataset.d, o = P.rank; if (j < 0 || j >= o.length) return; var t = o[i]; o[i] = o[j]; o[j] = t; P.rkMsg = ''; render(); }); });
@@ -5812,7 +5813,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     });
     if ($('djCfgSave')) $('djCfgSave').addEventListener('click', function () {
       var m = $('djCfgM'), v = function (i) { return $(i).value; };
-      var plan = { start: v('djCs'), end: v('djCe'), m3: +v('djC3'), m2: +v('djC2'), ml: +v('djCl'), peakS: v('djCps'), peakE: v('djCpe'), rankWeeks: v('djCr').split(',').map(Number), tie: v('djCt') };
+      var plan = { start: v('djCs'), end: v('djCe'), m3: +v('djC3'), m2: +v('djC2'), ml: +v('djCl'), peakS: v('djCps'), peakE: v('djCpe'), tie: v('djCt') };
       this.disabled = true;
       call({ a: 'dj_set', token: S.token, plan: plan }).then(function (r) { $('djCfgSave').disabled = false; if (r.ok) { m.textContent = '설정을 저장했어요.'; djLoad(S.week, true); } else m.textContent = r.error === 'bad' ? '값을 확인해 주세요(시작이 끝보다 앞이어야 해요).' : djErr(r); }, function () { $('djCfgSave').disabled = false; m.textContent = DJ_ERR.net; });
     });
