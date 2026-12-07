@@ -1467,6 +1467,23 @@ body.popmode .chath .chpop { display: none; }
 .bd > summary { cursor: pointer; font-weight: 900; font-size: 15px; list-style: none; }
 .bd > summary::-webkit-details-marker { display: none; }
 .bd.hot { border-color: #ff3b5c; }
+.wsc > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wsc > summary small { color: var(--muted); font-weight: 700; font-size: 12px; }
+.wsc .wsl { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); }
+.wsc .wsl.red, .wsc .wsr.red b { border-color: var(--bad); color: var(--bad); }
+.wsc .wss { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.55; }
+.wsc .wss:first-of-type { margin-top: 8px; }
+.wsc .wss h3 { margin: 0 0 4px; font-size: 13px; color: var(--muted); font-weight: 800; }
+.wsc .wss ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.wsc .wss ol li { display: flex; gap: 8px; } .wsc .wss ol li i { font-style: normal; color: var(--muted); min-width: 28px; } .wsc .wss ol li em { margin-left: auto; font-style: normal; font-weight: 800; }
+.wsc .up { color: var(--ok); } .wsc .dn { color: var(--bad); } .wsc .dim { color: var(--muted); }
+.wsc .wsr.warn b { color: var(--warn); }
+.wsc .wsh { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.wsc .wsh .chip.on { background: var(--g); border-color: var(--g); color: #120800; }
+.wsc .wsp { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid var(--line); }
+.wsc .wsp > div { min-width: 0; } .wsc .wsp b { display: block; font-size: 15px; } .wsc .wsp small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.wsc .wsp .btn, .wsc .wsf .btn { width: auto; flex: none; min-height: 44px; padding: 0 16px; }
+.wsc .wsf { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .bdi { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .bdi:first-of-type { border-top: 0; }
 .bdi > div { flex: 1; min-width: 0; }
@@ -13166,6 +13183,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var off = typeof Notification !== 'undefined' && Notification.permission !== 'granted';
     var nLv = A.list.filter(function (x) { return x.t === 'lv'; }).length;
     var h = '<div class="tbh"><div><h1>전체</h1><p class="sub">최근 36시간 · 알림 ' + nAl + ' · 대화 ' + (A.list.length - nAl - nLv) + (nLv ? ' · 실시간 ' + nLv : '') + ' · 켜 두면 5초마다 새로</p></div></div>';
+    if (state.s?.admin) h += wsCardH();   // 📊 월요일 주간 요약 (대표만, 맨 위)
     h += '<div class="allp"><button type="button" class="allsw' + (A.on ? ' on' : '') + '" id="allPush" aria-pressed="' + !!A.on + '"><span class="allswi">' + opIco('bell', 20) + '</span><span class="allswt"><b>전체 알림 받기 · ' + (A.on ? '켜짐' : '꺼짐') + '</b><small>' + (A.on ? '직원에게 가는 알림이 내 폰에도 와요 (내가 한 일은 빼고)' : '켜면 직원에게 가는 알림이 내 폰에도 같이 와요') + '</small></span><span class="allswk" aria-hidden="true"><i></i></span></button>' +
       (A.on && off ? '<span class="warn">이 폰은 알림이 꺼져 있어요 — 위 🔔를 눌러 켜 주세요</span>' : '') + '</div><p class="msg" id="allMsg"></p>';
     h += '<div class="alllive">' +
@@ -13206,6 +13224,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     }).join('') + '</div>';
     area.innerHTML = h;
     state.allSeen = A.list.length ? A.list[0].at : prev;
+    wsBind(area);
     $('allPush').addEventListener('click', function () {
       var b = this; b.disabled = true;
       call({ a: 'all_push', token: state.s.token, on: !A.on }).then(function (r) { b.disabled = false; if (r.ok) { state.all = r; state.allSig = ''; render(); } else $('allMsg').textContent = '바꾸지 못했어요.'; }).catch(function () { b.disabled = false; $('allMsg').textContent = '연결이 안 돼요.'; });
@@ -13971,6 +13990,67 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   function anonStore() { try { var a = JSON.parse(localStorage.getItem(AN_K) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.id && x.key; }) : []; } catch (e) { return []; } }
   function anonKeyList() { return anonStore().map(function (x) { return x.key; }).slice(-60); }
   function anonSeen() { try { return JSON.parse(localStorage.getItem(AN_SEEN) || '{}') || {}; } catch (e) { return {}; } }
+  // 📊 월요일 자동 주간 요약 (대표 지시 2026-12-07): 전체 탭 맨 위 카드 — 서버 ws_get(대표만). 접기/펼치기 · 지난 4주 · 지금 만들기 · 켜기/끄기(weekly_on)
+  function wsLoad() {
+    if (!state.s || !(state.data && state.data.admin)) return;
+    var prev = state.ws, q = state.ws = { token: state.s.token, busy: true, data: prev && prev.token === state.s.token ? prev.data : null, err: '' };
+    var fin = function (r) {
+      if (state.ws !== q || !state.s || q.token !== state.s.token) return;
+      q.busy = false;
+      if (r && r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r && r.ok && Array.isArray(r.list)) q.data = r; else q.err = 'net';
+      if (state.tab === 'all') renderSoon();
+    };
+    call({ a: 'ws_get', token: q.token }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function wsMd(d) { return d ? +String(d).slice(5, 7) + '/' + +String(d).slice(8, 10) : ''; }
+  function wsDelta(v) { return v == null ? '' : v > 0 ? ' <span class="up">▲' + msN(v) + '</span>' : v < 0 ? ' <span class="dn">▼' + msN(-v) + '</span>' : ' <span class="dim">변동 없음</span>'; }
+  function wsAnonT(a) { return a.oldest == null ? '' : a.oldest === 0 ? '오늘 받음' : a.oldest + '일째'; }
+  function wsCardH() {
+    var q = state.ws; if (!q || q.token !== state.s.token) { wsLoad(); q = state.ws; }
+    if (!q) return '';
+    var r = q.data;
+    if (!r) return '<div class="bd wsc" id="wsCard"><p class="note" style="margin:0">' + (q.busy ? '📊 지난주 요약을 불러오는 중…' : '📊 지난주 요약을 불러오지 못했어요. <button type="button" class="link" id="wsRetry">다시</button>') + '</p></div>';
+    var i = Math.max(0, Math.min(state.wsI || 0, r.list.length - 1)), w = r.list[i], an = w && w.anon, open = state.wsOpen === undefined ? !!w : state.wsOpen;
+    var h = '<details class="bd wsc' + (an && an.level === 'red' ? ' hot' : '') + '" id="wsCard"' + (open ? ' open' : '') + '><summary><span>' + opIco('chart') + ' 지난주 요약</span>' + (w ? '<small>' + esc(msRange(w.week, w.to)) + '</small>' : '') +
+      (an && an.level ? '<b class="wsl ' + an.level + '">🕊 답 없음 ' + esc(wsAnonT(an)) + '</b>' : '') + (r.on ? '' : '<small>· 꺼짐</small>') + '</summary>';
+    if (!w) h += '<p class="note" style="margin:8px 0 0">아직 만든 요약이 없어요. ' + (r.on ? '월요일 오전 9:30 이후에 자동으로 만들어져요.' : '꺼져 있어요. 아래 ‘지금 만들기’로 먼저 확인해 볼 수 있어요.') + '</p>';
+    else if (w.empty) h += '<p class="note" style="margin:8px 0 0">' + esc(msRange(w.week, w.to)) + ' 주는 기록이 거의 없어요. (점수표·출근 기록·완료 업무·익명함 모두 비어 있음)</p>';
+    if (w && !w.empty) {
+      var sc = w.score;
+      h += '<div class="wss"><h3>① 직원 점수</h3>' + (!sc ? '<span class="dim">이 주 점수표가 아직 없어서 뺐어요.</span>' :
+        '<ol>' + sc.top.map(function (x) { return '<li><i>' + esc(msN(x.rank)) + '위</i><b>' + esc(x.name) + '</b><span class="dim">' + esc(x.part) + '</span><em>' + esc(msN(x.total)) + '점' + (sc.hasPrev ? wsDelta(x.delta) : '') + '</em></li>'; }).join('') + '</ol>' +
+        (sc.hasPrev ? (sc.moves.length ? '<div style="margin-top:4px">큰 변동 · ' + sc.moves.map(function (x) { return esc(x.name) + (x.delta > 0 ? ' <span class="up">▲' : ' <span class="dn">▼') + msN(Math.abs(x.delta)) + '</span>'; }).join(' · ') + '</div>' : '<div class="dim" style="margin-top:4px">앞주 대비 큰 변동(±5점)은 없어요.</div>') : '<div class="dim" style="margin-top:4px">앞주 점수표가 없어서 변동은 뺐어요.</div>')) + '</div>';
+      h += '<div class="wss"><h3>② 지각 (출근 체크 기준)</h3>' + (!w.late ? '<span class="dim">이 주 출근 기록이 없어서 뺐어요.</span>' : !w.late.total ? '지각 없음 · 출근 ' + w.late.checkins + '건' :
+        '<b>지각 ' + w.late.total + '회 · ' + w.late.people + '명</b><ol style="margin-top:4px">' + w.late.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b><span class="dim">' + esc(x.team) + '</span><em>' + x.n + '회 · ' + x.min + '분</em></li>'; }).join('') + '</ol>' + (w.late.more ? '<div class="dim">외 ' + w.late.more + '명</div>' : '')) + '</div>';
+      h += '<div class="wss"><h3>③ 완료한 업무</h3>' + (w.tasks && w.tasks.total ? '<b>' + w.tasks.total + '건</b><ol style="margin-top:4px">' + w.tasks.teams.map(function (x) { return '<li><b>' + esc(x.team) + '</b><em>' + x.n + '건</em></li>'; }).join('') + '</ol><div class="dim">여러 팀이 걸린 일은 각 팀에 세고, 합계는 한 번만 세요.</div>' : '<span class="dim">완료한 업무가 없어요.</span>') + '</div>';
+      h += '<div class="wss"><h3>④ 12시 전 입장객</h3><span class="dim">미연동 — 아직 데이터 출처가 없어요.</span></div>';
+      h += '<div class="wss wsr ' + (an.level || '') + '"><h3>⑤ 익명함 (🕊 건수만, 글·작성자는 안 나와요)</h3><b>이번 주 새 의견 ' + an.newN + '개 · 답 없는 의견 ' + an.openN + '개' + (an.oldest != null ? ' · 가장 오래된 것 ' + esc(wsAnonT(an)) : '') + '</b>' +
+        (an.openN ? '<div class="dim">3일 이상 ' + an.warnN + '개 · 7일 이상 ' + an.redN + '개' + (an.level ? ' — 답이 필요해요' : '') + '</div>' : '') + '</div>';
+    }
+    if (r.list.length > 1) h += '<div class="wsh">' + r.list.map(function (x, k) { return '<button type="button" class="chip' + (k === i ? ' on' : '') + '" data-wsi="' + k + '">' + esc(wsMd(x.week) + '~' + wsMd(x.to)) + '</button>'; }).join('') + '</div>';
+    h += '<div class="wsf"><button type="button" class="btn" id="wsNow">' + opIco('chart', 16) + ' 지금 만들기</button><span class="note" style="margin:0">지난주(' + esc(msRange(r.last)) + ') 요약을 새로 만들어요 · 알림은 안 가요</span></div>' +
+      '<div class="wsp"><div><b>월요일 자동 요약</b><small>' + (r.on ? '켜짐 · 월요일 오전 9:30 이후 대표님께만 알림 한 줄' : '꺼짐 · 켜면 월요일 오전 9:30 이후 만들어져요') + '</small></div><button type="button" class="btn' + (r.on ? '' : ' btn-hot') + '" id="wsSw">' + (r.on ? '끄기' : '켜기') + '</button></div><p class="msg" id="wsMsg" role="status">' + esc(q.msg || '') + '</p></details>';
+    q.msg = '';
+    return h;
+  }
+  function wsBind(area) {
+    var d = area.querySelector('#wsCard'); if (!d) return;
+    if (d.tagName === 'DETAILS') d.addEventListener('toggle', function () { state.wsOpen = d.open; });
+    var rt = $('wsRetry'); if (rt) rt.addEventListener('click', function () { state.ws = null; render(); });
+    d.querySelectorAll('[data-wsi]').forEach(function (b) { b.addEventListener('click', function () { state.wsI = +b.dataset.wsi; state.wsOpen = true; render(); }); });
+    var act = function (btn, body, done) {
+      var q = state.ws; btn.disabled = true; $('wsMsg').textContent = '';
+      call(Object.assign({ token: state.s.token }, body)).then(function (r) {
+        if (r && r.error === 'auth') return toLogin(AUTH_OUT);
+        if (state.ws !== q) return;
+        if (r && r.ok && Array.isArray(r.list)) { q.data = r; q.msg = done; state.wsI = 0; state.wsOpen = true; render(); return; }
+        btn.disabled = false; $('wsMsg').textContent = r && r.error === 'busy' ? '잠시 뒤에 다시 눌러 주세요.' : '못 했어요. 다시 눌러 주세요.';
+      }).catch(function () { btn.disabled = false; $('wsMsg').textContent = '연결이 안 돼요.'; });
+    };
+    if ($('wsNow')) $('wsNow').addEventListener('click', function () { this.textContent = '만드는 중…'; act(this, { a: 'ws_run' }, '지난주 요약을 만들었어요.'); });
+    if ($('wsSw')) $('wsSw').addEventListener('click', function () { var on = !(state.ws && state.ws.data && state.ws.data.on); act(this, { a: 'ws_set', on: on }, on ? '켰어요. 다음 월요일부터 자동으로 만들어져요.' : '껐어요.'); });
+  }
   function anonCount(d) {
     var a = d && d.anon; if (!a) return 0;
     if (d.admin) return a.unread || 0;
@@ -14007,6 +14087,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     A.list.forEach(function (x) {
       h += '<div class="lfi" data-anid="' + esc(x.id) + '"><div class="lfm" style="display:block"><span>' + esc(tbDayLabel(x.day)) +
           (boss && !x.read ? ' · <b style="color:var(--g)">' + (x.edited ? '고친 글' : '새 글') + '</b>' : '') +
+          (boss && x.wait != null ? ' · <b style="color:' + (x.wait >= 7 ? 'var(--bad)' : x.wait >= 3 ? 'var(--warn)' : 'var(--muted)') + '">답 없음 ' + (x.wait === 0 ? '오늘' : x.wait + '일째') + '</b>' : '') +
           (x.edited ? ' · 수정됨 ' + esc(md(x.edited)) : '') + (x.del ? ' · 대표님이 정리한 글' : '') +
           (boss && x.hidden ? ' · <b style="color:var(--muted)">쓴 사람이 자기 목록에서 숨긴 글</b>' : '') + '</span>' +
         '<p style="white-space:pre-wrap;margin:6px 0 0" data-antx="1">' + esc(x.text) + '</p>' +
