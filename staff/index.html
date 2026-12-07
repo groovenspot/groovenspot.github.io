@@ -8268,6 +8268,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (!pl.voted && pl.closed) box.appendChild(plEl('p', 'pl-done', '투표하지 않았어요. 마감 후에는 결과만 볼 수 있어요.'));
       return;
     }
+    if (pl.own && !pl.closed) { box.appendChild(plEl('p', 'pl-how', '📊 지금까지의 현황 (작성자·대표님에게만 실시간으로 보여요)')); results(box); box.appendChild(plEl('p', 'pl-how', '아래에서 내 표도 낼 수 있어요.')); }
     pl.qs.forEach(function (q, qi) {
       var fs = plEl('div', 'plq'); fs.setAttribute('role', 'radiogroup'); fs.setAttribute('aria-label', q.q);
       fs.appendChild(plEl('div', 'plq-t', (qi + 1) + '. ' + q.q));
