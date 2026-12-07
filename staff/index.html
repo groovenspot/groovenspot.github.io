@@ -2415,6 +2415,29 @@ html:where([data-theme="light"]) .wwk small { color: var(--g-ink); }
 .wgrid .wtab { border: 0; background: none; }
 .wrule { border-radius: 16px; padding: 4px 12px; }
 .wrule > summary { min-height: 48px; display: flex; align-items: center; }
+/* 👥 근무표 팀장 기능 · 📍 출근 위치 확인 (2026-12-07) */
+.wpl { display: grid; gap: 6px; }
+.wpl .wpn { flex-wrap: wrap; }
+.wpl .wpt { flex-basis: 100%; font-size: 14px; }
+.wpl .wpt.on { color: var(--txt); font-weight: 700; }
+.wplog { margin: 10px 0 0; }
+.wplog > summary, .wpsd > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; color: var(--muted); }
+.wfh { margin: 16px 0 6px; font-size: 15px; font-weight: 900; }
+.wfl { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.wfl li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.wfl li small { color: var(--muted); }
+.wfl li .why { color: var(--muted); }
+.wbad { color: var(--bad); }
+.wkper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 6px; }
+.wkper .btn { min-height: 48px; padding: 0 4px; }
+.wkper .btn[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #120800; }
+.wsw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wsw > div { display: grid; gap: 2px; min-width: 0; }
+.wsw b { font-size: 16px; }
+.wsw small { color: var(--muted); font-size: 13px; }
+.wsw .btn { min-height: 48px; min-width: 72px; flex: none; }
+.wswd .wr, .wpsd .wr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
+span.wc.empty { display: block; text-align: center; color: var(--muted); }
 /* 더보기 시트 */
 .sheet-in .mhd { margin: 0 0 12px; }
 .sheet-in .mhd h2 { margin: 0; font-size: 22px; font-weight: 900; }
@@ -3797,7 +3820,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       evaluation: ['평가', 0],
       gate: ['🚪 입구', (state.gate && state.gate.calls || []).filter(function (c) { return c.status === '호출'; }).length]
     };
-    var workOn = !!d.admin;   // 👤 내 프로필(이름을 누르면): 출근·퇴근 + 내 현황 · 🕘 근무표: 대표
+    var workOn = !!d.admin || !!d.wkLead;   // 👤 내 프로필(이름을 누르면): 출근·퇴근 + 내 현황 · 🕘 근무표: 대표 (+ 👥 팀장 기능이 켜져 있으면 팀장 — 자기 팀원만, 2026-12-07)
     var evaluationOn = evaluationAllowed(d);
     if (!evaluationOn) {
       state.evaluation = null;
@@ -3821,7 +3844,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.tab === 'ops' && d.guard && !d.guardLead) state.tab = 'gate';   // 🛎 경호팀장은 운영 탭 (2026-11-21 22:27)
     var gateOn = !!(d.guard || d.gate || d.memberGate);   // 🚪 입구: 경호팀 · 대표
     if (state.tab === 'gate' && !gateOn) state.tab = 'guest';
-    if (d.guard && ['gate', 'me', 'edu', 'dec', 'anon'].concat(d.guardLead ? ['ops', 'dm'] : [], canAcc ? ['acc'] : [], d.yc ? ['yc'] : [], d.table ? ['table'] : [], hasBoard ? ['board'] : []).indexOf(state.tab) < 0) state.tab = 'gate';   // 경호팀: 입구(+ 팀장은 테이블·연출 보기)·📋 경호팀 게시판·내 프로필만
+    if (d.guard && ['gate', 'me', 'edu', 'dec', 'anon'].concat(d.guardLead ? ['ops', 'dm'] : [], canAcc ? ['acc'] : [], d.yc ? ['yc'] : [], d.table ? ['table'] : [], hasBoard ? ['board'] : [], d.wkLead ? ['work'] : []).indexOf(state.tab) < 0) state.tab = 'gate';   // 경호팀: 입구(+ 팀장은 테이블·연출 보기)·📋 경호팀 게시판·내 프로필만
     state.tabPick = state.tab !== want ? want : ''; tabSave();
     tabArrange(d.tabOrder || []);   // ↕ 내 탭 순서
     document.querySelectorAll('#tabs button').forEach(function (b) {
@@ -3840,7 +3863,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       if (b.dataset.tab === 'all') b.hidden = !d.admin;   // 📡 전체: 대표만
       if (b.dataset.tab === 'ops') b.hidden = false;   // 🛎 운영 요청: 누구나 (운영팀은 받기)
       if (b.dataset.tab === 'gate') b.hidden = !gateOn;
-      if (d.guard) b.hidden = !(b.dataset.tab === 'gate' || b.dataset.tab === 'edu' || b.dataset.tab === 'dec' || b.dataset.tab === 'anon' || (d.guardLead && (b.dataset.tab === 'ops' || b.dataset.tab === 'dm')) || (b.dataset.tab === 'yc' && d.yc) || (b.dataset.tab === 'table' && d.table) || (b.dataset.tab === 'board' && hasBoard) || (b.dataset.tab === 'acc' && canAcc));
+      if (d.guard) b.hidden = !(b.dataset.tab === 'gate' || b.dataset.tab === 'edu' || b.dataset.tab === 'dec' || b.dataset.tab === 'anon' || (d.guardLead && (b.dataset.tab === 'ops' || b.dataset.tab === 'dm')) || (b.dataset.tab === 'yc' && d.yc) || (b.dataset.tab === 'table' && d.table) || (b.dataset.tab === 'board' && hasBoard) || (b.dataset.tab === 'acc' && canAcc) || (b.dataset.tab === 'work' && !!d.wkLead));
       b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
       b.innerHTML = tabLabelH(b.dataset.tab, l[0]) + (l[1] ? '<span class="n">' + (l[1] > 99 ? '99+' : l[1]) + '</span>' : '');
     });
@@ -5383,11 +5406,19 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       var kind = b.dataset.punch, lab = b.dataset.lab || (b.dataset.lab = b.textContent);
       var failed = function () { b.disabled = false; b.classList.remove('arm'); b.textContent = '⚠️ 안 찍혔어요 · 다시 ' + lab; };   // 실패가 버튼 자리에 남게 (2026-12-06)
       if (kind === 'out' && !armed(b, lab)) return;
+      var geoOn = kind === 'in' && !!(state.data.work && state.data.work.geo);   // 📍 출근 위치 확인 (2026-12-07, 대표가 켰을 때만 · 퇴근에는 없음)
+      if (geoOn && !punchGeoSeen()) return punchGeoIntro(function () { b.click(); });   // 처음 한 번: 왜 위치를 묻는지 먼저 알림
       b.disabled = true;
-      call({ a: 'wk_punch', token: state.s.token, kind: kind }).then(function (r) {
+      if (geoOn) b.textContent = '📍 위치 확인 중…';
+      (geoOn ? punchPos() : Promise.resolve({})).then(function (extra) {
+        var why = extra.geo; delete extra.geo; b.textContent = lab;
+        return call(Object.assign({ a: 'wk_punch', token: state.s.token, kind: kind }, extra)).then(function (r) { r._why = why; return r; });
+      }).then(function (r) {
         if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (r.error === 'far') { b.disabled = false; b.classList.remove('arm'); b.textContent = '📍 매장 근처에서 다시 ' + lab; return alertMsg('📍 매장 근처에서 눌러 주세요. 출근이 기록되지 않았어요.'); }
         if (r.ok || r.error === 'already') {
-          state.data.work = { day: r.day, in: r.in, out: r.out, can: r.can };
+          state.data.work = { day: r.day, in: r.in, out: r.out, can: r.can }; if (r.geo) state.data.work.geo = true;
+          if (r.ok && r.geoRes === 'unknown') setTimeout(function () { alertMsg(r._why === 'denied' ? '출근했어요 · 📍 위치 미확인으로 기록됐어요. 휴대폰 설정 → 이 앱(브라우저) → 위치를 "허용"으로 바꿔 주세요.' : '출근했어요 · 📍 위치를 못 받아 "위치 미확인"으로 기록됐어요. 휴대폰 위치(GPS)가 켜져 있는지 봐 주세요.'); }, 600);
           if (kind === 'in') state.data.inputLock = false;   // 출근 → 넣기·승인 가능
           saveData(state.data); render(); gateSoon(); if (kind === 'in' && r.again) alertMsg('🔁 다시 출근했어요'); else if (kind === 'in' && r.ok) openBrief(); if (kind === 'in') wherePunchGuide(); return;   // ☀️ 출근하면 오늘 브리핑 (다시 출근은 안내만)
         }
@@ -5396,6 +5427,25 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     }); });
   }
   function alertMsg(t) { toast(t); }
+  // 📍 출근 위치 확인: 출근 버튼을 누르는 순간 한 번만 위치를 받아 서버에 보낸다(서버가 매장까지 거리만 판정, 좌표는 저장하지 않음). 못 받으면 그 까닭만 보내고 출근은 그대로
+  function punchGeoSeen() { try { return localStorage.getItem('gs_geo_seen') === '1'; } catch (e) { return !!state.geoSeen; } }
+  function punchGeoIntro(go) {
+    showSheet('<h2>📍 출근할 때 위치 확인</h2><p class="note" style="margin:0 0 10px;font-size:16px;line-height:1.5"><b>출근 버튼을 누를 때만 한 번 확인하고 위치는 저장하지 않습니다.</b></p>' +
+      '<p class="note" style="margin:0 0 14px">매장 근처에서 눌렀는지만 보고, 결과(확인됨·미확인)만 남아요. 다음 화면에서 위치를 <b>허용</b>해 주세요. 허용하지 않아도 출근은 되지만 "위치 미확인"으로 표시돼요.</p>' +
+      '<button class="btn btn-hot" type="button" id="geoGo" style="width:100%">확인하고 출근하기</button>');
+    $('geoGo').addEventListener('click', function () { state.geoSeen = 1; try { localStorage.setItem('gs_geo_seen', '1'); } catch (e) {} $('sheet').hidden = true; $('sheet').innerHTML = ''; go(); });
+  }
+  function punchPos() {
+    return new Promise(function (res) {
+      var done = 0, fin = function (o) { if (done) return; done = 1; res(o); };
+      if (!navigator.geolocation) return fin({ geo: 'none' });
+      try {
+        navigator.geolocation.getCurrentPosition(function (p) { fin({ pos: { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy } }); },
+          function (e) { fin({ geo: e && e.code === 1 ? 'denied' : 'fail' }); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      } catch (e) { fin({ geo: 'fail' }); }
+      setTimeout(function () { fin({ geo: 'fail' }); }, 15000);
+    });
+  }
 
   // ── 🚪 입구 호출 (2026-11-18 대표 결정) ──────────────────
   // 경호팀: 입구 화면(버튼 3개)만. 안내 = 출근 중 운영팀 동시 호출 · 순번 = 출근 중 영업팀 한 명씩 15초(3일 받은 수 적은 사람 먼저) · 지정 = 그 MD.
@@ -6315,7 +6365,9 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.wkFor !== w.start || state.wkDay == null) { state.wkDay = thisWk ? wIdx : 0; state.wkFor = w.start; }
     var di = state.wkDay, dday = addDays(w.start, di);
     var tLate = 0, tOpen = 0, tN = 0; w.rows.forEach(function (r) { tLate += r.lateN || 0; tOpen += r.open || 0; r.days.forEach(function (x) { if (x) tN++; }); });
-    var h = '<div class="gh"><div><h1>근무표</h1><span class="range">대표님만 보여요 · 기록을 누르면 시간 고치기</span></div></div>' +
+    // 👥 팀장 기능 (2026-12-07, 대표가 켰을 때만): L.on · 팀장이면 mine(자기 팀원만 내려옴) · 📍 G = 출근 위치 확인
+    var L = w.lead || {}, G = w.geo || {}, mine = !!L.on && L.scope === 'team', boss = !mine;
+    var h = '<div class="gh"><div><h1>근무표</h1><span class="range">' + (mine ? esc(L.team) + ' 팀원만 보여요 · 기록을 누르면 고치기' : L.on ? '대표님은 전체, 팀장은 자기 팀원만 봐요 · 기록을 누르면 고치기' : '대표님만 보여요 · 기록을 누르면 시간 고치기') + '</span></div></div>' +
       '<div class="wweek"><button type="button" class="btn wnb" data-wks="' + esc(prev) + '" aria-label="지난주">‹</button><div class="wwk"><b>' + esc(md(w.start)) + '(월) ~ ' + esc(md(w.end)) + '(일)</b><small>' + (thisWk ? '이번 주' : '영업일') + '</small></div>' +
       (next <= w.today ? '<button type="button" class="btn wnb" data-wks="' + esc(next) + '" aria-label="다음 주">›</button>' : '<span class="wnb off" aria-hidden="true"></span>') + '</div>';
     h += '<div class="wstat"><div><span>출근 기록</span><b>' + tN + '<small>건</small></b></div><div class="' + (tLate ? 'bad' : '') + '"><span>지각</span><b>' + tLate + '<small>번</small></b></div><div class="' + (tOpen ? 'warn' : '') + '"><span>퇴근 안 찍음</span><b>' + tOpen + '<small>건</small></b></div></div>';
@@ -6329,28 +6381,32 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       h += on.length ? '<div class="wdl">' + on.map(function (r) {
         var x = r.days[di];
         return '<button type="button" class="wdc' + (x.late ? ' late' : '') + (x.in && !x.out ? ' open' : '') + '" data-wid="' + esc(x.id) + '"><span class="wdn"><b>' + esc(r.name) + '</b>' + nickH(r.name) + '<small>' + esc(r.team) + '</small></span>' +
-          '<span class="wdt">' + esc(x.in || '?') + ' ~ ' + esc(x.out || '—') + '</span><span class="wdb">' + (x.late ? '<em class="bad">지각 ' + x.late + '분</em>' : '') + (x.in && !x.out ? '<em class="warn">퇴근 안 찍음</em>' : '') + (x.memo ? '<em class="memo">' + esc(x.memo) + '</em>' : '') + '</span><svg class="isv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>';
+          '<span class="wdt">' + esc(x.in || '?') + ' ~ ' + esc(x.out || '—') + '</span><span class="wdb">' + (x.late ? '<em class="bad">지각 ' + x.late + '분</em>' : '') + (x.in && !x.out ? '<em class="warn">퇴근 안 찍음</em>' : '') + wkTags(x, boss) + (x.memo ? '<em class="memo">' + esc(x.memo) + '</em>' : '') + '</span><svg class="isv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>';
       }).join('') + '</div>' : '<p class="empty">이날 찍힌 출근이 없어요.</p>';
-      if (off.length) h += '<div class="wnone"><p>기록 없음 ' + off.length + '명 · 출근을 깜빡했으면 넣어 주세요</p>' + off.map(function (r) { return '<div class="wnr"><span><b>' + esc(r.name) + '</b>' + nickH(r.name) + '<small>' + esc(r.team) + '</small></span><button type="button" class="btn" data-wadd="' + esc(r.name) + '|' + esc(dday) + '">+ 기록 추가</button></div>'; }).join('') + '</div>';
+      if (off.length && boss) h += '<div class="wnone"><p>기록 없음 ' + off.length + '명 · 출근을 깜빡했으면 넣어 주세요</p>' + off.map(function (r) { return '<div class="wnr"><span><b>' + esc(r.name) + '</b>' + nickH(r.name) + '<small>' + esc(r.team) + '</small></span><button type="button" class="btn" data-wadd="' + esc(r.name) + '|' + esc(dday) + '">+ 기록 추가</button></div>'; }).join('') + '</div>';
       h += '<h2 class="sec wsec">' + (thisWk ? '이번 주' : '이 주') + ' 합계</h2><div class="wsumt"><table><thead><tr><th>이름</th><th>일수</th><th>시간</th><th>지각</th></tr></thead><tbody>' + w.rows.map(function (r) {
         return '<tr><th>' + esc(r.name) + nickH(r.name) + '<small>' + esc(r.team) + (r.open ? ' · 퇴근 안 찍음 ' + r.open : '') + '</small></th><td>' + r.n + '일</td><td>' + hm(r.mins) + '</td><td' + (r.lateN ? ' class="bad"' : '') + '>' + (r.lateN ? r.lateN + '번 · ' + r.late + '분' : '-') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     }
-    if (!w.rows.length) h += '<p class="empty">이 주에 찍힌 출근이 없어요.</p>';
+    if (!w.rows.length) h += '<p class="empty">' + (mine ? '이 주에 찍힌 팀원 출근이 없어요.' : '이 주에 찍힌 출근이 없어요.') + '</p>';
     else h += '<details class="wgrid"><summary>요일별 전체 표로 보기</summary><div class="wtab"><table><thead><tr><th class="wn">이름</th>' + DOW.map(function (x, i) { return '<th>' + x + ' <small>' + esc(md(addDays(w.start, i))) + '</small></th>'; }).join('') + '<th class="ws">합계</th></tr></thead><tbody>' + w.rows.map(function (r) {
       return '<tr><th>' + esc(r.name) + nickH(r.name) + '<small>' + esc(r.team) + '</small></th>' + r.days.map(function (x, i) {
-        if (!x) return '<td><button type="button" class="wc empty" data-wadd="' + esc(r.name) + '|' + esc(addDays(w.start, i)) + '">·</button></td>';
+        if (!x) return boss ? '<td><button type="button" class="wc empty" data-wadd="' + esc(r.name) + '|' + esc(addDays(w.start, i)) + '">·</button></td>' : '<td><span class="wc empty">·</span></td>';
         return '<td><button type="button" class="wc' + (x.late ? ' late' : '') + (x.in && !x.out ? ' open' : '') + '" data-wid="' + esc(x.id) + '">' + esc(x.in || '?') + '~' + esc(x.out || '?') + (x.late ? '<small>지각 ' + x.late + '분</small>' : '') + (x.memo ? '<small>📝</small>' : '') + '</button></td>';
       }).join('') + '<td class="wsum"><b>' + hm(r.mins) + '</b><small>' + r.n + '일' + (r.lateN ? ' · 지각 ' + r.lateN + '번(' + r.late + '분)' : '') + (r.open ? ' · 퇴근 안 찍음 ' + r.open : '') + '</small></td></tr>';
     }).join('') + '</tbody></table></div></details>';
+    if (L.on) h += wkPlanH(w, mine);   // 🗓 예정 시각
+    if (L.on && boss) h += '<details class="wgrid wstatd"><summary>📊 평가용 집계 (출근일·지각)</summary><div class="wkper" role="group" aria-label="기간 고르기">' + EVALUATION_PERIODS.map(function (p) { return '<button type="button" class="btn" data-wkst="' + p[0] + '" aria-pressed="' + (state.wkStatP === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div><div id="wkStatBox">' + wkStatH() + '</div></details>';
+    if (boss && w.lead) h += wkSwitchH(L, G);   // 🔘 대표 스위치 (새 서버일 때만)
     var R = w.rule || { def: {}, teams: {} };
-    h += '<details class="wrule"><summary>지각 기준 시각 (팀별·사람별)</summary><p class="note" style="margin:6px 0">기준보다 늦게 찍으면 지각으로 세요. 바꾼 기준은 다음 출근부터 적용돼요(지난 기록은 그대로). 팀 칸을 비워 두면 기본값을 써요.</p><div class="wrr">' +
+    if (w.rule) h += '<details class="wrule"><summary>지각 기준 시각 (팀별·사람별)</summary><p class="note" style="margin:6px 0">기준보다 늦게 찍으면 지각으로 세요. 바꾼 기준은 다음 출근부터 적용돼요(지난 기록은 그대로). 팀 칸을 비워 두면 기본값을 써요.</p><div class="wrr">' +
       [''].concat(w.teams).map(function (t) { var x = t ? (R.teams[t] || {}) : R.def; return '<div class="wr"><b>' + (t ? esc(t) : '기본') + '</b><label>일~목<input type="time" data-wr="' + esc(t) + '|wd" value="' + esc(x.wd || '') + '" placeholder="' + esc(R.def.wd) + '"></label><label>금·토<input type="time" data-wr="' + esc(t) + '|we" value="' + esc(x.we || '') + '" placeholder="' + esc(R.def.we) + '"></label><button type="button" class="btn" data-wrs="' + esc(t) + '">저장</button></div>'; }).join('') + '</div>' +
       '<p class="note" style="margin:12px 0 6px"><b>👤 사람별 기준</b> — 넣은 사람은 팀 기준 대신 이 시각으로 세요.</p><div class="wrr">' +
       Object.keys(R.people || {}).map(function (k) { var x = R.people[k], n = x.name || k; return '<div class="wr"><b>' + esc(n) + '</b><label>일~목<input type="time" data-wp="' + esc(n) + '|wd" value="' + esc(x.wd || '') + '"></label><label>금·토<input type="time" data-wp="' + esc(n) + '|we" value="' + esc(x.we || '') + '"></label><button type="button" class="btn" data-wps="' + esc(n) + '">저장</button><button type="button" class="btn" data-wpx="' + esc(n) + '">지우기</button></div>'; }).join('') +
       '<div class="wr"><input id="wpNew" maxlength="20" placeholder="이름" style="width:6em"><label>일~목<input type="time" id="wpNwd"></label><label>금·토<input type="time" id="wpNwe"></label><button type="button" class="btn" id="wpAdd">추가</button></div>' +
       '</div><p class="msg" id="wrMsg"></p></details>';
     area.innerHTML = h;
+    wkBindLead(area, w, L, G);
     var wpSave = function (b, o) { b.disabled = true; call({ a: 'wk_edit', token: state.s.token, start: w.start, rule: o }).then(function (r) { b.disabled = false; if (r.ok) { state.work = r; render(); var d = document.querySelector('.wrule'); if (d) d.open = true; } else $('wrMsg').textContent = r.error === 'notfound' ? '그 이름의 직원이 없어요.' : r.error === 'time' ? '두 시각을 모두 넣어 주세요.' : '저장하지 못했어요.'; }); };
     area.querySelectorAll('[data-wps]').forEach(function (b) { b.addEventListener('click', function () { var n = b.dataset.wps; wpSave(b, { person: n, wd: area.querySelector('[data-wp="' + n + '|wd"]').value, we: area.querySelector('[data-wp="' + n + '|we"]').value }); }); });
     area.querySelectorAll('[data-wpx]').forEach(function (b) { b.addEventListener('click', function () { wpSave(b, { person: b.dataset.wpx, reset: true }); }); });
@@ -6374,8 +6430,140 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         });
       });
     }
-    area.querySelectorAll('[data-wid]').forEach(function (b) { b.addEventListener('click', function () { var x = null; w.rows.forEach(function (r) { r.days.forEach(function (y) { if (y && y.id === b.dataset.wid) x = y; }); }); if (x) edit(x); }); });
+    area.querySelectorAll('[data-wid]').forEach(function (b) { b.addEventListener('click', function () { var x = null; w.rows.forEach(function (r) { r.days.forEach(function (y) { if (y && y.id === b.dataset.wid) x = y; }); }); if (x) { if (L.on) wkFixSheet(w, x, boss ? edit : null); else edit(x); } }); });
     area.querySelectorAll('[data-wadd]').forEach(function (b) { b.addEventListener('click', function () { var p = b.dataset.wadd.split('|'); edit({ name: p[0], day: p[1] }); }); });
+  }
+  // ── 👥 근무표 팀장 기능 · 📍 출근 위치 확인 (2026-12-07 대표 지시) — 대표가 스위치를 켰을 때만 보이는 부분 ──
+  // 팀장은 자기 팀원 것만 서버가 내려준다. 예정 시각을 정해 두면 출근 버튼을 누를 때 지각이 자동으로 판정되고, 잘못 찍힌 기록만 사유와 함께 고친다(내역은 지워지지 않음).
+  function wkTags(x, boss) {
+    return (x.noLate ? '<em>지각 아님 (원래 ' + (+x.noLate.late || 0) + '분)</em>' : '') + (x.fixLead && boss ? '<em class="warn">팀장이 정정함</em>' : x.fix ? '<em>시간 고침 ' + x.fix.length + '번</em>' : '') + (x.geo === 'unknown' ? '<em class="warn">📍 위치 미확인</em>' : '');
+  }
+  function wkErr(r) {
+    return { why: '사유를 적어 주세요.', time: '시각을 확인해 주세요.', order: '퇴근이 출근보다 빨라요. 시각을 확인해 주세요.', same: '바뀐 것이 없어요.', nolate: '지각이 아닌 기록이에요.', forbidden: '고칠 수 없는 기록이에요. (본인·다른 팀 기록은 대표님만 고쳐요)', off: '지금은 꺼져 있는 기능이에요.',
+      notfound: '기록을 찾지 못했어요. 새로 고침 해 주세요.', busy: '잠시 후 다시 해 주세요.', team: '팀을 골라 주세요.', pos: '위치를 확인해 주세요.', radius: '거리는 30~1000m 사이로 넣어 주세요.', nopos: '매장 위치를 먼저 정해 주세요.' }[r && r.error] || '저장하지 못했어요. 다시 해 주세요.';
+  }
+  function wkSheetClose() { $('sheet').hidden = true; $('sheet').innerHTML = ''; }
+  function wkFixSheet(w, x, oldEdit) {
+    var hist = (x.fix || []).map(function (f) {
+      return '<li><b>' + esc(f.by) + '</b> <small>' + esc(f.role === '관리자' ? '대표' : f.role) + ' · ' + esc(f.at) + '</small><br>' + (f.add ? '기록 추가' : esc(f.from.in || '—') + ' ~ ' + esc(f.from.out || '—')) + ' → <b>' + esc(f.to.in || '—') + ' ~ ' + esc(f.to.out || '—') + '</b>' +
+        (f.from.late !== f.to.late ? ' · 지각 ' + f.from.late + '분 → ' + f.to.late + '분' : '') + '<br><span class="why">사유: ' + esc(f.why) + '</span></li>';
+    }).join('') + (x.noLate ? '<li><b>' + esc(x.noLate.by) + '</b> <small>' + esc(x.noLate.role === '관리자' ? '대표' : x.noLate.role) + ' · ' + esc(x.noLate.at) + '</small><br>지각 ' + (+x.noLate.late || 0) + '분 → <b>지각 아님</b><br><span class="why">사유: ' + esc(x.noLate.why) + '</span></li>' : '');
+    showSheet('<h2>🕘 ' + esc(x.name) + ' · ' + esc(md(x.day)) + '</h2>' +
+      '<p class="note" style="margin:0 0 10px">예정 출근 <b>' + esc(x.std || '?') + '</b>' + (x.stdOut ? ' · 예정 퇴근 <b>' + esc(x.stdOut) + '</b>' : '') + ' · ' + (x.noLate ? '<b>지각 아님</b>으로 바꿈' : x.late ? '<b class="wbad">지각 ' + x.late + '분</b>' : '지각 없음') + (x.geo === 'unknown' ? ' · 📍 위치 미확인' : x.geo === 'ok' ? ' · 📍 위치 확인됨' : '') + '</p>' +
+      '<label>출근<input type="time" id="wfIn" value="' + esc(x.in || '') + '"></label><label>퇴근<input type="time" id="wfOut" value="' + esc(x.out || '') + '"></label>' +
+      '<label>사유 (꼭 적어 주세요)<input id="wfWhy" maxlength="60" placeholder="예: 버튼을 늦게 눌렀어요"></label>' +
+      '<p class="note" style="margin:6px 0 10px">새벽 시각(예: 03:30)은 다음 날 새벽으로 셈해요. 고친 내용은 누가·언제·왜 고쳤는지 함께 남고 지워지지 않아요.</p>' +
+      '<p class="msg" id="wfMsg"></p><button class="btn btn-hot" type="button" id="wfSave" style="width:100%">시간 고치기</button>' +
+      (x.noLate ? '<button class="btn" type="button" id="wfLate" data-v="Y" style="width:100%;margin-top:8px">다시 지각으로 되돌리기</button>' : x.late ? '<button class="btn" type="button" id="wfLate" data-v="N" style="width:100%;margin-top:8px">지각 아님으로 바꾸기</button>' : '') +
+      (oldEdit ? '<button class="link" type="button" id="wfOld">메모 고치기 · 기록 비우기</button>' : '') +
+      (hist ? '<h3 class="wfh">고친 내역</h3><ol class="wfl">' + hist + '</ol>' : ''));
+    var send = function (btn, o) {
+      var why = $('wfWhy').value.trim(); if (!why) { $('wfMsg').textContent = '사유를 적어 주세요.'; $('wfWhy').focus(); return; }
+      btn.disabled = true;
+      call(Object.assign({ a: 'wk_fix', token: state.s.token, start: w.start, id: x.id, why: why }, o)).then(function (r) {
+        btn.disabled = false; if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) { $('wfMsg').textContent = wkErr(r); return; }
+        wkSheetClose(); state.work = r; render(); toast('고쳤어요');
+      }).catch(function () { btn.disabled = false; $('wfMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; });
+    };
+    $('wfSave').addEventListener('click', function () { send(this, { in: $('wfIn').value, out: $('wfOut').value }); });
+    if ($('wfLate')) $('wfLate').addEventListener('click', function () { send(this, { late: this.dataset.v }); });
+    if ($('wfOld')) $('wfOld').addEventListener('click', function () { oldEdit(x); });
+  }
+  var WK_DKEY = [1, 2, 3, 4, 5, 6, 0];   // 화면 요일(월~일) → 서버 요일 번호(일=0)
+  function wkPlanTxt(p) {
+    if (!p) return '';
+    var ex = WK_DKEY.map(function (k, i) { var d = (p.days || {})[k]; return d ? DOW[i] + ' ' + d.in + (d.out ? '~' + d.out : '') : ''; }).filter(String);
+    return '출근 ' + p.in + (p.out ? ' · 퇴근 ' + p.out : '') + (ex.length ? ' · ' + ex.join(', ') : '');
+  }
+  function wkPlanH(w, mine) {
+    var ps = w.plans || [], lg = w.planLog || [];
+    return '<details class="wgrid wpland"' + (state.wkPlanOpen ? ' open' : '') + '><summary>🗓 출근·퇴근 예정 시각 (' + ps.filter(function (p) { return p.plan; }).length + '/' + ps.length + '명 설정)</summary>' +
+      '<p class="note" style="margin:6px 0 10px">예정 시각보다 늦게 출근 버튼을 누르면 자동으로 지각이에요. 바꾼 설정은 <b>다음 출근부터</b> 적용되고 지난 기록은 그대로예요. 설정이 없는 사람은 기본 기준을 따라요.</p>' +
+      '<button type="button" class="btn btn-hot" id="wpTeam" style="width:100%;margin:0 0 10px">' + (mine ? '우리 팀 전체에 한 번에 적용' : '팀 전체에 한 번에 적용') + '</button>' +
+      (ps.length ? '<div class="wpl">' + ps.map(function (p) {
+        return '<div class="wnr"><span class="wpn"><b>' + esc(p.name) + '</b>' + nickH(p.name) + '<small>' + esc(p.team) + (p.role === '팀장' ? ' · 팀장' : '') + '</small><small class="wpt' + (p.plan ? ' on' : '') + '">' + (p.plan ? esc(wkPlanTxt(p.plan)) : '설정 없음 · 기본 ' + esc(p.std.wd) + ' (금·토 ' + esc(p.std.we) + ')') + '</small></span><button type="button" class="btn" data-wpe="' + esc(p.name) + '">' + (p.plan ? '바꾸기' : '설정') + '</button></div>';
+      }).join('') + '</div>' : '<p class="empty">설정할 팀원이 없어요.</p>') +
+      (lg.length ? '<details class="wplog"><summary>최근 바꾼 내역 ' + lg.length + '건</summary><ol class="wfl">' + lg.map(function (x) {
+        return '<li><b>' + esc(x.name) + '</b> <small>' + esc(x.by) + ' (' + esc(x.role === '관리자' ? '대표' : x.role) + ') · ' + esc(x.at) + '</small><br>' + (x.from ? esc(wkPlanTxt(x.from)) : '설정 없음') + ' → <b>' + (x.to ? esc(wkPlanTxt(x.to)) : '설정 지움') + '</b>' + (x.why ? '<br><span class="why">메모: ' + esc(x.why) + '</span>' : '') + '</li>';
+      }).join('') + '</ol></details>' : '') + '</details>';
+  }
+  function wkPlanSheet(w, o) {   // o = { name, plan } 한 사람 · { team:true } 팀 전체
+    var p = o.plan || { in: '', out: '', days: {} }, L = w.lead || {}, teams = L.scope === 'team' ? [L.team] : (w.teams || []);
+    showSheet('<h2>🗓 ' + (o.team ? '팀 전체 예정 시각' : esc(o.name) + ' 예정 시각') + '</h2>' +
+      (o.team ? (teams.length > 1 ? '<label>팀<select id="wpsTeam">' + teams.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></label>' : '<p class="note" style="margin:0 0 10px"><b>' + esc(teams[0] || '') + '</b> 팀원 모두에게 같은 시각을 넣어요.' + (L.scope === 'team' ? ' (팀장 본인 것은 대표님이 정해요)' : '') + '</p>') : '') +
+      '<label>출근 예정<input type="time" id="wpsIn" value="' + esc(p.in || '') + '"></label><label>퇴근 예정<input type="time" id="wpsOut" value="' + esc(p.out || '') + '"></label>' +
+      '<details class="wpsd"' + (Object.keys(p.days || {}).length ? ' open' : '') + '><summary>요일마다 다르게 하기</summary><p class="note" style="margin:6px 0">다른 요일만 적어 주세요. 비워 두면 위 시각을 써요.</p>' +
+      DOW.map(function (x, i) { var d = (p.days || {})[WK_DKEY[i]] || {}; return '<div class="wr"><b>' + x + '</b><label>출근<input type="time" data-wpd="' + i + '|in" value="' + esc(d.in || '') + '"></label><label>퇴근<input type="time" data-wpd="' + i + '|out" value="' + esc(d.out || '') + '"></label></div>'; }).join('') + '</details>' +
+      '<label>메모 (선택)<input id="wpsWhy" maxlength="60" placeholder="예: 12월부터 금·토 일찍"></label>' +
+      '<p class="note" style="margin:6px 0 10px">다음 출근부터 적용돼요. 지난 기록의 지각은 바뀌지 않아요. 누가·언제 바꿨는지 남아요.</p>' +
+      '<p class="msg" id="wpsMsg"></p><button class="btn btn-hot" type="button" id="wpsSave" style="width:100%">저장</button>' +
+      (o.team || o.plan ? '<button class="btn" type="button" id="wpsDel" style="width:100%;margin-top:8px">' + (o.team ? '팀 전체 설정 지우기 (기본 기준으로)' : '설정 지우기 (기본 기준으로)') + '</button>' : ''));
+    var send = function (btn, plan) {
+      var b = { a: 'wk_plan_set', token: state.s.token, start: w.start, plan: plan, why: $('wpsWhy').value.trim() };
+      if (o.team) b.team = $('wpsTeam') ? $('wpsTeam').value : teams[0]; else b.name = o.name;
+      btn.disabled = true;
+      call(b).then(function (r) {
+        btn.disabled = false; if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) { $('wpsMsg').textContent = r.error === 'time' ? '시각을 확인해 주세요. 출근 예정은 꼭 넣어야 해요.' : wkErr(r); return; }
+        wkSheetClose(); state.work = r; state.wkPlanOpen = 1; render(); toast(r.changed ? r.changed + '명 저장했어요 · 다음 출근부터 적용' : '바뀐 것이 없어요');
+      }).catch(function () { btn.disabled = false; $('wpsMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; });
+    };
+    $('wpsSave').addEventListener('click', function () {
+      var iv = $('wpsIn').value, days = {}, bad = false; if (!iv) { $('wpsMsg').textContent = '출근 예정 시각을 넣어 주세요.'; return; }
+      DOW.forEach(function (x, i) { var di = document.querySelector('[data-wpd="' + i + '|in"]').value, dout = document.querySelector('[data-wpd="' + i + '|out"]').value; if (!di && !dout) return; if (!di) { bad = true; return; } days[WK_DKEY[i]] = { in: di, out: dout }; });
+      if (bad) { $('wpsMsg').textContent = '요일 칸은 출근 시각을 꼭 넣어 주세요.'; return; }
+      send(this, { in: iv, out: $('wpsOut').value, days: days });
+    });
+    if ($('wpsDel')) $('wpsDel').addEventListener('click', function () { if (armed(this, '지우기')) send(this, null); });
+  }
+  function wkStatH() {
+    var q = state.wkStat;
+    if (!q) return '<p class="note" style="margin:8px 0">기간을 고르면 직원별 출근일 수·지각 횟수·지각 분 합계가 나와요.</p>';
+    if (q.busy) return '<p class="load">불러오는 중…</p>';
+    if (!q.data) return '<p class="empty">불러오지 못했어요.</p>';
+    var r = q.data, t = r.total || {};
+    if (!r.people.length) return '<p class="empty">' + esc(md(r.from)) + ' ~ ' + esc(md(r.to)) + ' · 출근 기록이 없어요.</p>';
+    return '<p class="note" style="margin:8px 0">' + esc(md(r.from)) + ' ~ ' + esc(md(r.to)) + ' (영업일) · 출근 ' + (+t.days || 0) + '건 · 지각 ' + (+t.lateN || 0) + '번 · ' + (+t.lateMin || 0) + '분</p>' +
+      '<div class="wsumt"><table><thead><tr><th>이름</th><th>출근일</th><th>지각</th><th>지각 분</th><th>지각 아님</th><th>고침</th></tr></thead><tbody>' + r.people.map(function (p) {
+        return '<tr><th>' + esc(p.name) + nickH(p.name) + '<small>' + esc(p.team) + '</small></th><td>' + (+p.days || 0) + '일</td><td' + (p.lateN ? ' class="bad"' : '') + '>' + (p.lateN ? (+p.lateN) + '번' : '-') + '</td><td' + (p.lateMin ? ' class="bad"' : '') + '>' + (p.lateMin ? (+p.lateMin) + '분' : '-') + '</td><td>' + (p.noLate ? (+p.noLate) + '건' : '-') + '</td><td>' + (p.fixed ? (+p.fixed) + '건' : '-') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function wkStatLoad(period) {
+    var d = evaluationDates(period), q = { busy: true, period: period, token: state.s.token };
+    state.wkStatP = period; state.wkStat = q;
+    var fin = function (r) { if (state.wkStat !== q) return; q.busy = false; if (r.error === 'auth') return toLogin(AUTH_OUT); if (r.ok && Array.isArray(r.people)) q.data = r; var box = $('wkStatBox'); if (box) box.innerHTML = wkStatH(); };
+    call({ a: 'wk_stats', token: q.token, from: d[0], to: d[1] }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function wkSwitchH(L, G) {
+    return '<details class="wgrid wswd"' + (state.wkSwOpen ? ' open' : '') + '><summary>🔘 근무표 기능 켜고 끄기 (대표님만)</summary>' +
+      '<div class="wsw"><div><b>👥 팀장이 자기 팀원 근무표 보기</b><small>' + (L.on ? '켜짐 · 팀장이 팀원 예정 시각을 정하고 잘못 찍힌 기록을 고쳐요' : '꺼짐 · 근무표는 대표님만 봐요 (지금까지와 같아요)') + '</small></div><button type="button" class="btn' + (L.on ? '' : ' btn-hot') + '" id="wkSwLead" data-on="' + (L.on ? '0' : '1') + '">' + (L.on ? '끄기' : '켜기') + '</button></div>' +
+      (G.on != null && G.radius != null ? '<div class="wsw"><div><b>📍 출근 버튼 위치 확인</b><small>' + (G.on ? '켜짐 · 매장에서 ' + (+G.radius) + 'm 안에서만 출근이 찍혀요' : G.set ? '꺼짐 · 매장 위치는 정해져 있어요' : '꺼짐 · 먼저 매장 위치를 정해 주세요') + '</small></div><button type="button" class="btn' + (G.on || !G.set ? '' : ' btn-hot') + '" id="wkSwGeo" data-on="' + (G.on ? '0' : '1') + '"' + (!G.on && !G.set ? ' disabled' : '') + '>' + (G.on ? '끄기' : '켜기') + '</button></div>' +
+        '<div class="wr"><b>거리</b><label>매장에서<input type="number" id="wkGeoRad" inputmode="numeric" min="30" max="1000" step="10" value="' + (+G.radius) + '" style="width:6em"> m 안</label><button type="button" class="btn" id="wkGeoRadS">저장</button></div>' +
+        '<div class="wr"><b>매장 위치</b><span style="flex:1">' + (G.set ? '정해져 있어요' : '아직 없어요') + '</span><button type="button" class="btn" id="wkGeoHere">지금 내 위치를 매장 위치로</button></div>' +
+        '<p class="note" style="margin:6px 0">매장 안에서 눌러 주세요. 직원 위치는 출근 버튼을 누를 때 한 번 거리만 확인하고 저장하지 않아요. 위치 권한을 끈 직원은 출근은 되고 "위치 미확인"으로 표시돼요. 건물 안에서는 위치가 튀어서 휴대폰이 알려 주는 오차만큼(최대 ' + (+G.slackMax || 100) + 'm) 여유를 둬요.</p>' : '') +
+      '<p class="msg" id="wkSwMsg"></p></details>';
+  }
+  function wkBindLead(area, w, L, G) {
+    var after = function (r, btn) { if (btn) btn.disabled = false; if (r.error === 'auth') return toLogin(AUTH_OUT); if (!r.ok) { if ($('wkSwMsg')) $('wkSwMsg').textContent = wkErr(r); return false; } state.work = r; state.wkSwOpen = 1; render(); return true; };
+    var set = function (btn, body) { btn.disabled = true; call(Object.assign({ token: state.s.token, start: w.start }, body)).then(function (r) { after(r, btn); }).catch(function () { btn.disabled = false; if ($('wkSwMsg')) $('wkSwMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; }); };
+    area.querySelectorAll('.wpland, .wswd').forEach(function (d) { d.addEventListener('toggle', function () { state[d.classList.contains('wpland') ? 'wkPlanOpen' : 'wkSwOpen'] = d.open ? 1 : 0; }); });
+    if ($('wpTeam')) $('wpTeam').addEventListener('click', function () { wkPlanSheet(w, { team: true }); });
+    area.querySelectorAll('[data-wpe]').forEach(function (b) { b.addEventListener('click', function () { var p = (w.plans || []).filter(function (x) { return x.name === b.dataset.wpe; })[0]; if (p) wkPlanSheet(w, { name: p.name, plan: p.plan }); }); });
+    area.querySelectorAll('[data-wkst]').forEach(function (b) { b.addEventListener('click', function () { area.querySelectorAll('[data-wkst]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); wkStatLoad(b.dataset.wkst); $('wkStatBox').innerHTML = wkStatH(); }); });
+    if ($('wkSwLead')) $('wkSwLead').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) set(this, { a: 'wk_lead_set', on: on }); });
+    if ($('wkSwGeo')) $('wkSwGeo').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) set(this, { a: 'wk_geo_set', on: on }); });
+    if ($('wkGeoRadS')) $('wkGeoRadS').addEventListener('click', function () { set(this, { a: 'wk_geo_set', radius: +$('wkGeoRad').value }); });
+    if ($('wkGeoHere')) $('wkGeoHere').addEventListener('click', function () {
+      var btn = this; if (!armed(btn, '매장 위치로 정하기')) return;
+      btn.disabled = true; btn.textContent = '📍 위치 확인 중…';
+      punchPos().then(function (o) {
+        btn.textContent = '지금 내 위치를 매장 위치로';
+        if (!o.pos) { btn.disabled = false; $('wkSwMsg').textContent = o.geo === 'denied' ? '위치 권한이 꺼져 있어요. 휴대폰 설정에서 이 앱(브라우저)의 위치를 허용해 주세요.' : '위치를 받지 못했어요. 다시 해 주세요.'; return; }
+        if (o.pos.acc > 60) { btn.disabled = false; $('wkSwMsg').textContent = '위치가 아직 정확하지 않아요(오차 약 ' + Math.round(o.pos.acc) + 'm). 창가나 입구 쪽에서 다시 눌러 주세요.'; return; }
+        set(btn, { a: 'wk_geo_set', pos: { lat: o.pos.lat, lng: o.pos.lng } });
+      });
+    });
   }
   function renderGuest(area, d) {
     // 👥 게스트 / ★ 판매 순위 바꾸기 (대표 결정 2026-11-19 새벽: 승인된 ★판매 테이블만 · 담당 기준)
