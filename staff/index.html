@@ -3414,6 +3414,8 @@ body.odon #listArea input, body.odon #listArea textarea, body.odon #sheet input,
 .odv .r { display: none; }
 .peek .odv .r { display: inline; } .peek .odv .m { display: none; }
 .odtot small, .odsum small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.odrc { margin: 8px 0; border-color: rgba(54,211,153,.45); } .odrc .odc-h b { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 700; } .odrc.off { opacity: .6; } .odrc .odinfo { margin: 6px 0 0; }
+.odroom { background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; } .odroom h2 { margin: 0 0 4px; font-size: 16px; } .odroom p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .odc { touch-action: pan-y; } .odc.peek, .odsum.peek { outline: 2px solid var(--g); }
 body.odon.odblur #listArea, body.odon.odblur #sheet, body.odon.odblur .tabbar { filter: blur(22px) !important; }
 body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; position: fixed; inset: 0; z-index: 401; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); background: rgba(0,0,0,.25); }
@@ -4222,7 +4224,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       history.replaceState(null, '', location.pathname + location.search);
     }
     if (loungeReportsTarget(h)) { loungeReportsNext = true; h = ''; }
-    if (/^chat:(table|yc|guest|ops|gate|live)$/.test(h)) { h = h.slice(5); state.chatOpenNext = h; }
+    if (/^chat:(table|yc|guest|ops|gate|live|order)$/.test(h)) { h = h.slice(5); state.chatOpenNext = h; }
     var dh = /^dec:([-\w]{1,40})$/.exec(h); if (dh) { decGo(dh[1]); h = 'dec'; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // 🔗 업무 알림 → 그 업무로
     var wl = /^wkl:(plan|late)$/.exec(h); if (wl) { h = wl[1] === 'plan' ? 'work' : 'dec'; if (wl[1] === 'plan') state.wkPlanOpen = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // 🔔 팀장 설정 알림 → 근무표 '예정 시각' 펼침 · 업무사항
     var pm = /^pop:(table|yc|guest|ops|gate|live)$/.exec(h); if (pm) { state.pop = pm[1]; h = pm[1]; document.body.classList.add('popmode'); try { document.title = CHAT_NAME[pm[1]]; } catch (e) {} }
@@ -13747,7 +13749,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (data.whereDone || data.peek?.kind === 'where-answer') { whereChanged(); return; }
     if (data.peek?.kind === 'yc-ready') { whereLoad(); }   // 🎆 B안: 준비 완료 푸시 → 열려 있는 화면에도 바로 카드
     if (state.pop) return;   // 따로 띄운 대화창은 그대로
-    var t = e.data && e.data.tab, ct = /^chat:(table|yc|guest|ops|gate|live)$/.test(t || '') ? t.slice(5) : ''; if (ct) t = ct;
+    var t = e.data && e.data.tab, ct = /^chat:(table|yc|guest|ops|gate|live|order)$/.test(t || '') ? t.slice(5) : ''; if (ct) t = ct;
     if (ct && state.data) setTimeout(function () { chatOpen(ct); }, 300);
     if (e.data && e.data.peek && /^(🌙 영업 종료|🌅 영업 시작)/.test(e.data.peek.title || '') && state.data) { refresh(true); return; }   // 🌙 영업 종료 알림 → 화면 '수고하셨습니다'
     if (e.data && e.data.peek && e.data.peek.kind === 'roar') { var rp = e.data.peek, rid = String(rp.ref || '').replace(/^roar:/, ''); if (rid) roarShow({ id: rid, text: rp.body, by: String(rp.title || '').replace(/^🦁 사자후 · /, '') }); else if (state.data) refresh(true); return; }   // 🦁 사자후 알림 → 열려 있는 화면에 바로
@@ -15061,7 +15063,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // 🛡 캡처 억제 (대표 지시 2026-12-07): 웹페이지는 폰 스크린샷을 완전히 막을 수 없어서 — 금액·품목·손님은 누르고 있는 동안만 · 앱 전환·다른 창이면 흐림 · 복사·길게누르기·인쇄 막기 (워터마크는 앱 전체 작업에서 따로)
   function odv(h) { return '<span class="odv-plain">' + h + '</span>'; }   // 금액·품목·손님은 가리지 않고 그냥 보여요 (대표 지시 2026-12-07)   // h = 이미 esc 한 글자
   function odGuard() {   // 발주 탭·발주 창일 때만 body.odon (가림·흐림·복사 막기)
-    var on = !!(state.s && state.data && state.data.order && (state.tab === 'order')) || !!state.odSheet, b = document.body;
+    var on = !!(state.s && state.data && state.data.order && (state.tab === 'order')) || !!state.odSheet || state.chatRoom === 'order', b = document.body;
     if (!state.odObs && $('sheet') && window.MutationObserver) { state.odObs = new MutationObserver(function () { if ($('sheet').hidden && state.odSheet) { state.odSheet = false; odGuard(); } }); state.odObs.observe($('sheet'), { attributes: true, attributeFilter: ['hidden'] }); }
     b.classList.toggle('odon', on); if (!on) b.classList.remove('odblur');
   }
@@ -15087,10 +15089,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
       many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', variant: '딥·킹·퀸 종류를 골라 주세요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
-      notfound: '이미 처리됐거나 없는 발주예요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
+      notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
     if (!state.s || state.odFly) return;
+    if (state.data && state.data.order && state.data.order.roomOnly) return;   // 💬 술 준비 인원(발주는 안 씀): 방만
     state.odFly = 1; var session = state.s.token;
     return call({ a: 'od_get', token: session }).then(function (r) {
       state.odFly = 0; if (!state.s || state.s.token !== session) return;
@@ -15140,6 +15143,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   function renderOrder(area) {
     var d = state.data || {};
+    if (d.order && d.order.roomOnly) return renderOdRoomOnly(area, d);   // 💬 술 준비 인원·(범위가 대표님만일 때) 김동기·양진호: 발주 대화만
     if (state.odAgree) {   // 첫 진입 1회 동의 (서버에 기록)
       area.innerHTML = '<div class="odagree"><h1>🧾 발주</h1><p class="big">처음 한 번만 확인해 주세요</p><ul><li><b>발주 내역은 캡처하거나 밖으로 공유하면 안 돼요.</b></li><li>어기면 징계를 받을 수 있어요.</li><li>금액·품목은 누르고 있는 동안만 보여요.</li></ul><button type="button" class="btn btn-hot" id="odAgreeGo">확인했어요 · 동의하고 열기</button><p class="msg" id="odAgMsg"></p></div>';
       $('odAgreeGo').addEventListener('click', function () {
@@ -15155,6 +15159,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     pay.sort(function (a, b) { return (b.pay === 'unpaid') - (a.pay === 'unpaid') || (b.days || 0) - (a.days || 0); });   // 미불 먼저 · 오래된 것 먼저
     var h = '<div class="tbh"><div><h1>🧾 발주</h1><p class="sub">' + (ap ? '승인 대기 ' + pend.length + '건 · 입금 대기 ' + pay.length + '건' : '내가 올린 발주만 보여요') + '</p></div>' +
       (D.boss ? '<button type="button" class="btn" id="odSet" style="width:auto;flex:none;padding:0 12px">⚙ 설정 · 지난 발주</button>' : '') + '</div>';
+    h += odRoomBarH(d);
     if (D.can) h += '<button class="btn btn-hot odnew" type="button" id="odNew">+ 발주 쓰기</button>';
     if (ap) h += '<button class="btn odnew" type="button" id="odRecent">📋 완료 내역 <small>최근 45영업일 · 보기만</small></button>';   // 승인권자·대표: 끝난 발주(입금 완료·카드 승인·반려·취소) 읽기 전용 (대표 지시 2026-12-07)
     if (state.odMsg) { h += '<p class="msg ok">' + esc(state.odMsg) + '</p>'; state.odMsg = ''; }
@@ -15169,6 +15174,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<p class="lfinfo">' + opIco('info', 18) + '<span>' + (ap ? '카드는 승인하면 끝나요. 현금·미불은 승인 뒤 ‘입금 대기’로 남고, 입금되면 ‘입금 완료’를 눌러 주세요. ' : '내 발주는 나와 승인권자(대표·김동기·양진호)만 봐요. 카드는 승인되면, 현금·미불은 입금이 확인되면 목록에서 빠져요. ') + '손님 이름·테이블·메모는 암호화해서 저장해요.</span></p>';
     if (state.odErr) h += '<p class="msg">' + esc(state.odErr) + '</p>';
     area.innerHTML = h;
+    odRoomBarBind();
     if ($('odNew')) $('odNew').addEventListener('click', function () { odFormOpen(null); });
     if ($('odSet')) $('odSet').addEventListener('click', odAdminSheet);
     if ($('odRecent')) $('odRecent').addEventListener('click', function () { odRecentSheet(); });
@@ -15184,6 +15190,54 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (q('[data-odedit]')) q('[data-odedit]').addEventListener('click', function () { odFormOpen(x, true); });
       if (q('[data-odvoid]')) q('[data-odvoid]').addEventListener('click', function () { odVoidSheet(x); });
     });
+  }
+  // ── 💬 발주 대화 · 🍾 술 준비 인원 (서버 스위치 od_room_on): 오늘 승인된 발주 카드 + 인원끼리 대화. 지정·해제 = 대표·김동기·양진호 ──
+  function odRoomCardH(x) {
+    var st = String(x.status || ''), off = /취소/.test(st);
+    var chip = '<span class="odst' + (st === '입금 대기' ? (x.pay === 'unpaid' ? ' bad' : ' pay') : off ? ' rej' : '') + '">' + esc(off ? '취소됨' : st) + '</span>' + (x.edited ? '<span class="odst wait">수정됨</span>' : '');
+    var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : ''].filter(String).join(' · ');
+    return '<div class="odc odrc' + (off ? ' off' : '') + '"><div class="odc-h"><span class="odst">✅ 승인 발주</span>' + chip + '<span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(OD_FL[x.fl] || x.fl) + '</span><b>' + esc(String(x.okAt).slice(11, 16)) + '</b></div>' +
+      '<ul class="odits">' + (x.items || []).map(function (i) { return '<li><span>' + odv(esc(i.n) + (i.k === 's' ? ' <small class="odset">세트</small>' : '')) + '</span><b>' + odv('×' + i.q) + '</b><em></em></li>'; }).join('') + '</ul>' +
+      '<div class="odtot"><span>합계</span><b>' + odv(odWon(x.total)) + '</b></div>' + (info ? '<p class="odinfo">' + odv(info) + '</p>' : '') +
+      '<p class="odmeta">' + esc(x.by) + nickH(x.by) + ' · 올림 ' + esc(String(x.at).slice(11, 16)) + (x.judge ? ' · 승인 ' + esc(x.judge) : '') + '</p></div>';
+  }
+  function odRoomBarH(d) {
+    var o = d.order || {}; if (!o.room) return '';
+    return '<div class="krbar"><button class="btn btn-hot" type="button" id="odRoomOpen">💬 발주 대화</button>' + (o.roomEdit ? '<button class="btn" type="button" id="odRoomMem">🍾 오늘 술 준비 인원</button>' : '') + '</div>';
+  }
+  function odRoomBarBind() {
+    if ($('odRoomOpen')) $('odRoomOpen').addEventListener('click', function () { chatOpen('order'); });
+    if ($('odRoomMem')) $('odRoomMem').addEventListener('click', odRoomSheet);
+  }
+  function renderOdRoomOnly(area, d) {
+    var o = d.order || {};
+    if (state.odRoomAgree) {   // 첫 진입 1회 동의 (발주 탭과 같은 문구·기록)
+      area.innerHTML = '<div class="odagree"><h1>💬 발주 대화</h1><p class="big">처음 한 번만 확인해 주세요</p><ul><li><b>발주 내역은 캡처하거나 밖으로 공유하면 안 돼요.</b></li><li>어기면 징계를 받을 수 있어요.</li></ul><button type="button" class="btn btn-hot" id="odAgreeGo">확인했어요 · 동의하고 열기</button><p class="msg" id="odAgMsg"></p></div>';
+      $('odAgreeGo').addEventListener('click', function () {
+        var b = this; b.disabled = true;
+        call({ a: 'od_agree', yes: true, token: state.s.token }).then(function (r) { b.disabled = false; if (r.error === 'auth') return toLogin(AUTH_OUT); if (!r.ok) { $('odAgMsg').textContent = odErr(r); return; } state.odRoomAgree = ''; render(); chatOpen('order'); }).catch(function () { b.disabled = false; $('odAgMsg').textContent = odErr({ error: 'net' }); });
+      });
+      return;
+    }
+    area.innerHTML = '<div class="tbh"><div><h1>🧾 발주</h1><p class="sub">' + (o.roomEdit ? '술 준비 인원을 정하고 오늘 승인된 발주를 봐요' : '오늘 🍾 술 준비 인원이에요') + '</p></div></div>' +
+      '<div class="odroom"><h2>💬 발주 대화</h2><p>오늘(영업일) 승인된 발주가 카드로 올라와요. 준비 완료·부족·문의를 여기서 나눠요. 다음 영업일이 되면 안 보여요.</p>' + odRoomBarH(d) + '</div>' +
+      '<p class="lfinfo">' + opIco('info', 18) + '<span>발주 내역은 캡처하거나 밖으로 공유하면 안 돼요. 연 기록이 남아요.</span></p>';
+    odRoomBarBind();
+    if (state.odRoomAgree == null) { state.odRoomAgree = ''; call({ a: 'od_room_get', token: state.s.token }).then(function (r) { if (r.ok && r.agreed === false) { state.odRoomAgree = r.text || '-'; if (state.tab === 'order') render(); } }).catch(function () {}); }
+  }
+  function odRoomSheet() {
+    var draw = function (r, m) {
+      if (!r.ok) { showSheet('<h2>🍾 오늘 술 준비 인원</h2><p class="msg">' + esc(m || odErr(r)) + '</p>', true); return; }
+      var on = (r.list || []).map(key), cands = r.cands || [];
+      showSheet('<h2>🍾 오늘 술 준비 인원 · ' + esc(String(r.day).slice(5).replace('-', '/')) + '</h2><p class="note" style="margin:0 0 10px">누르면 넣고 빼요. 지정된 사람만 💬 발주 대화와 오늘 승인된 발주를 봐요 · 승인되면 알림이 가요(금액·손님 없이). 영업일마다 새로 정해요. ' + esc((r.mgrs || []).join('·')) + '는 늘 들어가요.</p>' +
+        '<div class="krm">' + cands.map(function (c) { var o = on.indexOf(key(c.name)) >= 0; return '<button type="button" class="chip' + (o ? ' on' : '') + '" data-odrm="' + esc(c.name) + '" aria-pressed="' + o + '">' + (o ? '✓ ' : '') + esc(c.name) + '<small>' + esc(c.team || '') + '</small></button>'; }).join('') + '</div>' +
+        ((r.prev || []).length ? '<button type="button" class="btn" id="odRmCopy" style="width:100%;margin-top:10px">↺ 어제 인원 그대로 쓰기 (' + esc(r.prev.join('·')) + ')</button>' : '') +
+        '<p class="msg" role="status">' + esc(m || '') + '</p>', true);
+      $('sheet').querySelectorAll('[data-odrm]').forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; call({ a: 'od_room_set', token: state.s.token, name: b.dataset.odrm, on: b.getAttribute('aria-pressed') !== 'true' }).then(function (x) { draw(x.ok ? x : r, x.ok ? '' : odErr(x)); if (x.ok) refresh(true); }).catch(function () { draw(r, '연결이 안 돼요.'); }); }); });
+      if ($('odRmCopy')) $('odRmCopy').addEventListener('click', function () { this.disabled = true; call({ a: 'od_room_set', token: state.s.token, copy: true }).then(function (x) { draw(x.ok ? x : r, x.ok ? '어제 인원을 넣었어요.' : odErr(x)); if (x.ok) refresh(true); }).catch(function () { draw(r, '연결이 안 돼요.'); }); });
+    };
+    showSheet('<h2>🍾 오늘 술 준비 인원</h2><p class="load">불러오는 중…</p>', true);
+    call({ a: 'od_room_get', token: state.s.token }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); draw(r); }).catch(function () { draw({}, '연결이 안 돼요.'); });
   }
   function odJudgeSheet(x, ok) {   // 승인 창 · 반려 창 (반려는 사유 필수)
     state.odSheet = true; setTimeout(odGuard, 0);
@@ -15379,6 +15433,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var siteH = r.siteOk ? (r.siteSame ? '<span class="odk ok">홈페이지 메뉴와 같아요</span>' : '<span class="odk warn">홈페이지 메뉴(' + r.siteN + '개)와 달라요</span>') : '<span class="odk warn">홈페이지 메뉴를 못 읽었어요</span>';
       var h = '<div class="wsw"><div><b>발주 탭 켜기</b><small>' + (r.on ? (r.live ? (r.scope === 'all' ? '켜짐 · 직원은 내 발주만, 승인권자는 전체를 봐요' : '켜짐 · 대표님만 보여요') : '켜져 있지만 열쇠 문제로 멈춤') : '꺼짐 · 아무에게도 안 보여요 (지금까지와 같아요)') + '</small></div>' +
         '<button type="button" class="btn' + (r.on ? '' : ' btn-hot') + '" id="odSw" data-on="' + (r.on ? '0' : '1') + '">' + (r.on ? '끄기' : '켜기') + '</button></div>' +
+        '<div class="wsw"><div><b>💬 발주 대화 켜기</b><small>' + (r.room ? '켜짐 · 대표·승인권자 + 그날 지정한 🍾 술 준비 인원만 오늘 승인된 발주를 봐요' : '꺼짐 · 지금까지와 같아요') + '</small></div><button type="button" class="btn' + (r.room ? '' : ' btn-hot') + '" id="odRoomSw" data-on="' + (r.room ? '0' : '1') + '">' + (r.room ? '끄기' : '켜기') + '</button></div>' +
         '<p class="odline">' + keyH + '</p><p class="odline">' + menuH + ' · ' + siteH + '</p>' +
         (r.siteOk && !r.siteSame ? '<button type="button" class="btn" id="odMenu">홈페이지 메뉴로 맞추기</button>' : '') +
         '<p class="lb">누가 보나요</p><div class="odrow"><select id="odScope"><option value="boss"' + (r.scope === 'all' ? '' : ' selected') + '>대표님만</option><option value="all"' + (r.scope === 'all' ? ' selected' : '') + '>직원도 (내 발주만 · 승인권자는 전체)</option></select><button type="button" class="btn" id="odScopeGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
@@ -15389,6 +15444,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       $('odA').innerHTML = h;
       var send = function (btn, body) { btn.disabled = true; call(Object.assign({ token: state.s.token }, body)).then(function (x) { btn.disabled = false; if (x.error === 'auth') return toLogin(AUTH_OUT); if (!x.ok) { $('odAMsg').textContent = odErr(x); return; } load(); refresh(true); }).catch(function () { btn.disabled = false; $('odAMsg').textContent = odErr({ error: 'net' }); }); };
       $('odSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', on: on }); });
+      $('odRoomSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', room: on }); });
       if ($('odMenu')) $('odMenu').addEventListener('click', function () { send(this, { a: 'od_set', menu: site }); });
       $('odNamesGo').addEventListener('click', function () { send(this, { a: 'od_set', names: $('odNames').value.split(/[,，·\n]/).map(function (s) { return s.trim(); }).filter(String) }); });
       $('odScopeGo').addEventListener('click', function () { send(this, { a: 'od_set', scope: $('odScope').value }); });
@@ -15866,9 +15922,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     });
   }
   // ── 💬 탭 대화 (2026-11-18): 테이블·연출 탭에서 오른쪽 아래 버튼 → 그 탭 대화방. 안 읽은 수는 탭 목록 응답의 꼬리(chat)로.
-  var CHAT_NAME = { table: '🪑 테이블 대화', yc: '🎆 연출 대화', guest: '👥 게스트 대화', ops: '🛎 운영 대화', gate: '🚪 입구 대화', live: '🎬 실시간 대화', keep: '🍾 킵 대화' };   // 🛎 운영·🚪 입구 대화 (대표 요청 2026-11-19 새벽) · 🎬 실시간 대화 (대표 요청 2026-11-19 저녁)
+  var CHAT_NAME = { table: '🪑 테이블 대화', yc: '🎆 연출 대화', guest: '👥 게스트 대화', ops: '🛎 운영 대화', gate: '🚪 입구 대화', live: '🎬 실시간 대화', keep: '🍾 킵 대화', order: '💬 발주 대화' };   // 🛎 운영·🚪 입구 대화 (대표 요청 2026-11-19 새벽) · 🎬 실시간 대화 (대표 요청 2026-11-19 저녁)
   // 카톡처럼 쓰면 알아듣는 말 (카톡 테이블방·불꽃놀이방 대화를 보고 만든 규칙, 2026-11-18)
   var CHAT_HELP = {   // 🎨 2026-11-20 읽기 좋게: 양식 표·자리 글자표·줄임말·호출 카드 (내용은 그대로)
+    order: '<div class="ch-in"><b>발주 대화</b>는 대표·승인권자와 오늘 지정된 🍾 술 준비 인원만 봐요.<small>오늘(영업일) 승인된 발주가 카드로 올라와요 · 다음 영업일엔 안 보여요 · 캡처·밖으로 공유 금지</small></div><div class="ch-irs"><div class="ch-ir"><span class="ch-ic">@</span><span><code>@이름</code>으로 부르면 그 사람에게 알림</span></div><div class="ch-ir"><span class="ch-ic">↩</span><span>말풍선을 꾹 눌러 답장 (준비 완료·부족·문의)</span></div><div class="ch-ir"><span class="ch-ic">✕</span><span>사진·영상은 못 보내요 (글자만)</span></div></div>',
     keep: '<div class="ch-in"><b>킵 대화</b>는 그날 지정한 멤버만 봐요.<small>킵 승인하면 -출고- · -입고- 양식이 자동으로 올라가요 (⚡ 승인 자동)</small></div><div class="ch-irs"><div class="ch-ir"><span class="ch-ic">@</span><span><code>@이름</code>으로 부르면 그 사람에게 알림</span></div><div class="ch-ir"><span class="ch-ic">↩</span><span>말풍선을 꾹 눌러 답장</span></div><div class="ch-ir"><span class="ch-ic">📷</span><span>사진·영상도 보낼 수 있어요</span></div></div>',
     ops: '<div class="ch-in"><b>운영 대화</b>는 그냥 대화예요.<small>운영 요청으로 바뀌지 않아요</small></div><div class="ch-irs"><div class="ch-ir"><span class="ch-ic">@</span><span><code>@이름</code>으로 부르면 그 사람에게 알림</span></div><div class="ch-ir"><span class="ch-ic">↩</span><span>말풍선을 꾹 눌러 답장</span></div><div class="ch-ir"><span class="ch-ic">📷</span><span>사진·영상도 보낼 수 있어요</span></div></div><div class="ch-go"><small>운영팀을 부르려면</small><b>+ 요청</b> 또는 <b>🪑 테이블 대화</b></div>',
     live: '<div class="ch-in"><b>실시간 대화</b>는 그냥 대화예요.<small>🎬 실시간 영상 탭을 보는 직원 모두(경호팀 빼고) 같이 봐요</small></div><p class="ch-note">DJ 문의(인스타·WhatsApp DM)도 여기에 올라와요</p><div class="ch-irs"><div class="ch-ir"><span class="ch-ic">@</span><span><code>@이름</code>으로 부르면 그 사람에게 알림</span></div><div class="ch-ir"><span class="ch-ic">↩</span><span>말풍선을 꾹 눌러 답장</span></div><div class="ch-ir"><span class="ch-ic">📷</span><span>사진·영상도 보낼 수 있어요</span></div></div><div class="ch-go"><small>출근한 직원 모두에게 알리려면</small>위의 <b>+ 올리기</b></div>',
@@ -15900,6 +15957,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (state.tab === 'gate' && !d.gate) return '';   // 멤버 확인과 입구 대화 권한은 따로 적용 (2026-11-20)
     if (state.tab === 'guest' && !d.guestChat) return '';   // 👥 게스트 대화: 팀장·대표·김동기·양진호만 (대표 결정 2026-11-19 새벽)
     if (state.tab === 'keep') return d.keepRoom ? 'keep' : '';   // 🍾 킵 대화: 대표·김동기·양진호 + 그날 멤버 (2026-11-21)
+    if (state.tab === 'order') return d.order && d.order.room ? 'order' : '';   // 💬 발주 대화: 대표·승인권자 + 그날 술 준비 인원 (서버 스위치 od_room_on)
     return ['table', 'yc', 'guest', 'ops', 'gate', 'live'].indexOf(state.tab) >= 0 ? state.tab : '';   // 🎬 실시간 대화: 실시간 탭 보는 사람 = 경호팀 빼고 모두 (경호팀은 위에서 걸러짐)
   }
   function chatSeen(room, at) { var o = {}; try { o = JSON.parse(localStorage.getItem('gs_chat_seen') || '{}'); } catch (e) {} if (at === undefined) return o[room] || ''; if (at > (o[room] || '')) { o[room] = at; try { localStorage.setItem('gs_chat_seen', JSON.stringify(o)); } catch (e) {} } }
@@ -15985,7 +16043,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var cin = $('chatIn'), cprev = state.chatRoom; state.chatDrafts = state.chatDrafts || {};
     if (cprev) state.chatDrafts[cprev] = cin.value;
     if (cprev !== room) cin.value = state.chatDrafts[room] || '';
-    state.chatRoom = room; state.chat = null;
+    state.chatRoom = room; state.chat = null; odGuard();   // 💬 발주 대화: 발주 탭처럼 흐림·복사 막기
     $('chatT').textContent = cmNoEmo(CHAT_NAME[room]); $('chatL').innerHTML = '<p class="cempty">불러오는 중…</p>';
     $('chatIn').placeholder = room === 'table' ? '카톡처럼 쓰면 자리 신청 · @이름' : room === 'guest' ? '카톡처럼 쓰면 게스트 반영 · @이름' : room === 'yc' ? '카톡처럼 쓰면 연출 요청 · @이름' : '메시지 · @이름 부르기';
     $('chatHelp').innerHTML = ceIco(permFill(CHAT_HELP[room])); $('chatHelp').hidden = true; $('chatQ').setAttribute('aria-expanded', 'false');
@@ -15993,7 +16051,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (state.chatPrevReset) state.chatPrevReset();   // 👀 미리보기 끄고 이 방 ⚡ 빠른 버튼
     chatReplyTo(null); chatMenuClose(); cfClose();
     $('chatBox').hidden = false; $('chatFab').hidden = true; chatLock(true); dmFitSoon();
-    $('chatPop').hidden = !!state.pop || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    $('chatPop').hidden = !!state.pop || room === 'order' || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
     state.chatNewN = 0; $('chatNew').hidden = true; tabSave();
     chatLoad(true);
     clearInterval(state.chatTimer); state.chatHot = Date.now(); state.chatPollAt = 0;
@@ -16056,12 +16114,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       res.querySelectorAll('[data-cfgo]').forEach(function (b) { b.addEventListener('click', function () { state.cfF.id = b.dataset.cfgo; state.cfF.i = -1; res.hidden = true; cfApply(0); }); });
     }).catch(function () { res.innerHTML = '<p class="cfmsg">연결이 안 돼요. 다시 해 주세요.</p>'; });
   }
-  function chatClose() { cfClose(); chatLock(false); chatMenuClose(); $('chatBox').hidden = true; $('chatAt').hidden = true; clearInterval(state.chatTimer); if (state.chatRoom) (state.chatDrafts = state.chatDrafts || {})[state.chatRoom] = $('chatIn').value; state.chatRoom = ''; tabSave(); paintChatFab(); dmFitSoon(); }
+  function chatClose() { cfClose(); chatLock(false); chatMenuClose(); $('chatBox').hidden = true; $('chatAt').hidden = true; clearInterval(state.chatTimer); if (state.chatRoom) (state.chatDrafts = state.chatDrafts || {})[state.chatRoom] = $('chatIn').value; state.chatRoom = ''; tabSave(); paintChatFab(); dmFitSoon(); odGuard(); }
   function chatLoad(first) {
     var room = state.chatRoom; if (!room || state.chatFly) return;
     state.chatFly = 1;
     call({ a: 'chat_get', token: state.s.token, room: room }).then(function (r) {
-      state.chatFly = 0; if (!(r.ok && r.room === state.chatRoom)) return;
+      state.chatFly = 0;
+      if (room === 'order' && state.chatRoom === 'order' && !r.ok) { $('chatL').innerHTML = '<p class="cempty">' + esc(r.error === 'agree' ? '먼저 🧾 발주 탭에서 안내에 동의해 주세요.' : r.error === 'forbidden' ? '오늘 술 준비 인원이 아니에요. 대표·김동기·양진호가 지정해요.' : '발주 대화가 꺼져 있어요.') + '</p>'; if (r.error === 'agree') { state.odRoomAgree = r.text || '-'; if (state.tab === 'order') renderSoon(); } return; }
+      if (!(r.ok && r.room === state.chatRoom)) return;
       var a = state.chat && state.chat.room === r.room ? state.chat.list || [] : null, b = r.list || [];   // 새 글이 오면 2분은 3초 그대로
       if (!a || a.length !== b.length || (b.length && a[a.length - 1].id !== b[b.length - 1].id)) state.chatHot = Date.now();
       chatPaint(r, first);
@@ -16367,7 +16427,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     return ceIco(h);
   }
   function chatPaint(r, toEnd, force) {
-    var L = $('chatL'), prev = state.chat, same = !force && state.chat && JSON.stringify(state.chat.list) === JSON.stringify(r.list);
+    if (r.room === 'order' && !r.orders && state.chat && state.chat.room === 'order') r.orders = state.chat.orders;   // 💬 보내기·확인 답에는 카드가 없음 (재전송 기록에 안 남게) → 받아 둔 카드 그대로
+    var L = $('chatL'), prev = state.chat, same = !force && state.chat && JSON.stringify(state.chat.list) === JSON.stringify(r.list) && JSON.stringify(state.chat.orders || null) === JSON.stringify(r.orders || null);
     // ⬇ 새 글: 🎆 연출 요청·🛎 운영·🚨 경호·🆘 줄은 테두리 깜빡(DJ팀은 맨 아래로도) · 다른 글은 읽던 자리 그대로 두고 '⬇ 새 메시지 N' (대표 요청 2026-11-19)
     var seenIds = {}, fresh = [], unseen = [];
     if (prev && prev.room === r.room) { prev.list.forEach(function (m) { seenIds[m.id] = 1; }); unseen = r.list.filter(function (m) { return !seenIds[m.id]; }); fresh = unseen.filter(function (m) { return !m.mine; }); }
@@ -16386,12 +16447,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     chatPin(r.room === 'table' ? r.pin || [] : []); chatNotePaint(r);
     if (same && !toEnd) return;
     var near = L.scrollHeight - L.scrollTop - L.clientHeight < 80, day = '', h = '', ro = false;
+    var odq = (r.orders || []).slice(), odOut = function (until) { while (odq.length && (until == null || String(odq[0].okAt).slice(0, 16) <= String(until).slice(0, 16))) h += odRoomCardH(odq.shift()); };   // 💬 발주 대화: 승인 카드를 승인 시각 자리에 끼워 넣기
+    if (odq.length && !r.list.length) h += '<p class="cday">' + esc(tbDayLabel(r.today)) + '</p>';
     r.list.forEach(function (m, mi) {
       if (m.day !== day) { day = m.day; h += '<p class="cday">' + esc(tbDayLabel(m.day)) + '</p>'; }
+      odOut(m.at);
       if (noteLine(m.text) && !m.req && !m.photos.length && !m.videos.length) { h += '<p class="cday cnote" data-note="' + esc(m.id) + '">' + esc(m.text) + '</p>'; return; }
       var tailT = !sameTail(m, r.list[mi + 1], function (x) { return x.day + ' ' + x.hm; });
       h += '<div class="cm' + (m.mine ? ' me' : '') + (m.me ? ' hit' : '') + (m.req === '🆘긴급모집' && m.ops && m.ops.status === '대기' ? ' urg' : '') + (m.acked ? ' acked' : '') + '" data-cmid="' + esc(m.id) + '">' + (m.mine ? '' : '<i>' + esc(m.who) + nickH(m.who) + (m.org ? '<span class="org">' + esc(m.org) + '</span>' : '') + '</i>') + (m.mine ? (tailT ? '<small>' + (m.seen ? '읽음 ' + m.seen + ' · ' : '') + esc(m.hm) + '</small>' : '') + (ro ? '' : '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>') : '') + (m.text || m.reply ? '<p>' + (m.reply ? '<span class="crep" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.who) + '에게 답장</b><span>' + esc(m.reply.text) + '</span></span>' : '') + chatText(m) + '</p>' : '') + chatMedia(m) + (m.req ? m.req.split('\n').map(function (l) { return '<em class="creq' + (/^⚠️/.test(l) ? ' bad' : '') + '">' + ceIco(esc(l)) + '</em>'; }).join('') : '') + (m.sos ? ceIco('<em class="csos' + (m.sos.status === '해결' ? ' ok' : '') + '">🚨 경호 호출 · ' + (m.sos.status === '호출' ? '출동 대기' : m.sos.status === '출동' ? '🏃 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : m.sos.status === '해결' ? '✅ 해결 ' + esc(m.sos.doneBy) + (m.sos.go.length ? ' · 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : '') : '취소됨') + '</em>') : '') + (m.ops ? ceIco('<em class="cops' + (m.ops.status === '확정' ? ' ok' : '') + '">🛎 운영 요청 · ' + esc(m.ops.kind) + ' · ' + (m.ops.status === '확정' ? '✅ 담당 ' + esc(m.ops.took.map(function (k) { return k.who; }).join(', ')) : m.ops.status === '취소' ? '취소됨' : '운영팀 확인 대기' + (m.ops.need > 1 ? ' (' + m.ops.took.length + '/' + m.ops.need + ')' : '')) + '</em>' + (m.ops.status === '대기' && !m.ops.me && opsCrewMe() && !(state.data && state.data.guard) ? '<button type="button" class="copsb" data-copst="' + esc(m.ops.id) + '">✅ 내가 할게요</button>' : '')) : '') + (m.where ? chatWhere(m, r) : '') + (m.ack && m.ack.length ? '<em class="cack">' + ceSvg('check') + ' 확인 · 담당 ' + esc(m.ack[0].who) + ' ' + esc(m.ack[0].hm) + (m.ack.length > 1 ? ' · ' + m.ack.slice(1).map(function (k) { return esc(k.who) + nickH(k.who); }).join(', ') : '') + '</em>' : '') + (m.mine || !tailT ? '' : '<small>' + esc(m.hm) + '</small>') + (!m.mine && r.admin ? '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>' : '') + '</div>';
     });
+    odOut(null);
     L.innerHTML = h ? (ro ? '' : '<p class="chint">' + ceIco('두 번 누르면 ✅ 확인 · 꾹 누르면 ↩️ 답장') + '</p>') + h : '<p class="cempty">아직 대화가 없어요.' + (ro ? '' : ' 첫 메시지를 남겨 보세요.') + '</p>';
     oqPaintChat(); chatVoPaint();
     // 사진·영상이 늦게 뜨면 길이가 늘어나 맨 아래에서 밀려남 → 방금 맨 아래로 보낸 뒤 8초 동안은 다 뜰 때마다 다시 맨 아래로 (손으로 올리면 멈춤)
