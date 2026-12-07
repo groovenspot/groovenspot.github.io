@@ -2929,6 +2929,7 @@ html .chathelp .ch-go .cei { color: var(--muted); }
 .lounge-menu, .lounge-options, .lounge-tabs, .lounge-counts, .lounge-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .lounge-menu { margin: 12px 0; }
 .lounge-quick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr)); margin: 0 0 12px; }
+@media (max-width: 559px) { .lounge-quick[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* 4개일 때 3+1 로 한 칸 남지 않게 2×2 */
 .lounge-quick .btn {
   display: grid; justify-items: center; align-content: center; gap: 4px;
   background: var(--card-2);
@@ -4728,7 +4729,6 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         '요청을 고치면 전광 준비가 다시 풀리고 카드에 <b>✏️ 수정됨</b>이 떠요',
         '전광판 문구 옆 <b>📋 복사</b>: 서식 없는 글자만 복사돼서 아레나에 붙여 넣고 글꼴을 바로 바꿀 수 있어요 (줄바꿈 그대로)',
         '카드 댓글에도 <b>📷 사진·🎬 영상</b> (사진 3장·영상 2개, 글 없이 사진만도 돼요)',
-        '손님 <b>라운지 전광판 예약</b>은 술 준비 없이 <b>전광 준비</b>만 되면 ㄱㄱ',
         '대화창 줄임말: <code>ㅈㄱㅈㅂㅇ</code> 전광 준비 · <code>ㅅㅈㅂㅇ</code> 술 준비 · <code>ㄱㄱ</code> · <code>컷</code> · 전광만은 <code>2 전광만 바로</code> / <code>3 전광만 바로</code>'
       ]) +
       sec('🚨 경호 호출', [
@@ -10327,16 +10327,17 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (roles.checkin && entryConfig?.l26_entry === true) links.push(['entry', '입장 QR 스캔', 'Scan entry QR', 'shield']);
     if (state.data?.coat && entryConfig?.l26_coat === true) links.push(['coat', '짐 보관', 'Coat check', 'note']);
     if (roles.dj || roles.crowd || roles.line) links.push(['tonight', '오늘 밤', 'Tonight', 'clock']);
-    if (roles.manage) links.push(['reports', '라운지 검수', 'Review', 'note'], ['display', '전광판', 'Display', 'tv']);
+    if (roles.manage) links.push(['reports', '라운지 검수', 'Review', 'note']);
     area.hidden = !links.length;
     const key = links.map(([page]) => page).join();
     if (area.dataset.links === key) return;
     area.dataset.links = key;
+    area.dataset.count = links.length;
     area.innerHTML = links.map(([page, ko, en, icon]) => loungeButton(
       '<span class="lounge-quick-icon">' + opIco(icon) + (page === 'reports' ? loungeReportBadge() : '') + '</span>' +
       '<span>' + ko + '<small>' + en + '</small></span>',
       'type="button" data-quick-lounge="' + page + '"')).join('');
-    const screens = { entry: loungeEntryScanner, coat: loungeCoat, tonight: loungeTonight, reports: loungeManage, display: () => loungeManage('display') };
+    const screens = { entry: loungeEntryScanner, coat: loungeCoat, tonight: loungeTonight, reports: loungeManage };
     area.querySelectorAll('button').forEach(button => { button.onclick = screens[button.dataset.quickLounge]; });
     if (roles.manage) { loungePaintReportBadges(); loungeRefreshReportBadges(); }
   }
@@ -11933,7 +11934,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     ['rooms', '대화방 / Chat rooms', '손님이 매장 대화방에서 이야기해요. / Guests can chat in venue rooms.'],
     ['dm', '메시지 / Direct messages', '손님이 서로 1:1 메시지를 보내요. / Guests can send each other direct messages.'],
     ['rewards', '보상 / Rewards', '손님이 스탬프 보상과 포인트 혜택을 이용해요. / Guests can use stamp and point rewards.'],
-    ['board', '매장 화면 / Venue display', '매장 화면에 순위와 투표 결과를 보여줘요. / The venue display shows rankings and poll results.'],
+    ['board', '순위 집계 공개 / Public rankings feed', '매장 화면은 종료됐고 지금 쓰는 화면은 없어요. 켜 둔 동안 순위·투표 집계만 공개돼요. / The venue display is retired; this only exposes ranking and poll totals.'],
     ['shop', '굿즈 / Shop', '손님이 매장에서 받을 굿즈를 주문해요. / Guests can order merchandise for pickup.'],
     ['sales', '테이블 문의 / Table inquiries', '손님이 담당 직원에게 테이블을 문의해요. / Guests can ask staff about tables.'],
     ['split', '조각 모집 / Shared tables', '손님이 함께 앉을 사람을 모아요. / Guests can find others to share a table.'],
@@ -12300,17 +12301,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     const block = (title, html) => panel.insertAdjacentHTML('beforeend', '<h3>' + title + '</h3>' + html);
 
     if (battle.status === 'fulfilled') {
-      const { now, results = [], vouchers = [] } = battle.value;
+      const { now, results = [] } = battle.value;
       block('층 대항전 이번 주 / Floor battle this week', '<p class="note">' + esc(now?.week || '') + ' ~</p>' + loungeBattleBar(now?.score));
       block('지난 결과 / Past results', results.length ? '<table class="lounge-table"><thead><tr><th>주 / Week</th><th>2F</th><th>3F</th>' +
         '<th>승리 / Winner</th><th>승리 회원 / Members</th></tr></thead><tbody>' + results.map(row => '<tr><td>' + esc(row.week) +
           '</td><td>' + loungeCount(row.score?.['2F']) + '</td><td>' + loungeCount(row.score?.['3F']) + '</td><td>' +
           esc(LOUNGE_FLOOR_NAMES[row.winner] || row.winner) + '</td><td>' + loungeCount(row.winners) + '</td></tr>').join('') +
         '</tbody></table>' : LOUNGE_EMPTY);
-      block('주간 1등 무료 전광판 / Weekly #1 free screen message', vouchers.length ? '<table class="lounge-table"><thead><tr>' +
-        '<th>닉네임 / Nickname</th><th>주 / Week</th><th>사용 / Used</th></tr></thead><tbody>' + vouchers.map(row =>
-          '<tr><td>' + esc(row.nick || row.mid) + '</td><td>' + esc(row.week) + '</td><td>' +
-          (row.used ? '사용함 / Used' : '남음 / Unused') + '</td></tr>').join('') + '</tbody></table>' : LOUNGE_EMPTY);
     } else unavailable('층 대항전 / Floor battle', battle);
 
     if (stats.status === 'fulfilled') {
@@ -12794,22 +12791,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       }
     };
   }
-  async function loungeFulfillment(panel, session, request, orders) {
-    return loungeList(panel, orders ? 'adm_orders' : 'adm_yc_list', request, {
-      key: orders ? 'orders' : 'bookings',
+  async function loungeFulfillment(panel, session, request) {
+    return loungeList(panel, 'adm_orders', request, {
+      key: 'orders',
       render: row => '<strong>' + esc(row.nick || row.id) + '</strong><p>' +
-        esc(orders ? (row.items || []).map(item => (item.name || item.sku) + ' × ' + item.n).join('\n') : row.text) +
+        esc((row.items || []).map(item => (item.name || item.sku) + ' × ' + item.n).join('\n')) +
         '</p><p class="note">' + esc([row.day, row.at, row.status].filter(Boolean).join(' · ')) + '</p>',
       fields: (slot, row, done) => {
         if (row.status && row.status !== 'pending' && row.status !== 'queued') return;
-        if (orders) {
-          loungeAction(slot, '매장에서 수령 / Store pickup', 'adm_order_done', '', () => ({ id: row.id }), request,
-            { label: '수령 확인 / Mark collected', confirm: true, done });
-        } else {
-          loungeAction(slot, '전광판 예약 / Display reservation', 'lounge_yc_ok', '',
-            value => ({ id: row.id, status: value('status') }), (a, b) => loungeStaff(session, a, b),
-            { choices: [['done', '송출 완료 / Displayed'], ['rejected', '반려 / Reject']], confirm: true, done });
-        }
+        loungeAction(slot, '매장에서 수령 / Store pickup', 'adm_order_done', '', () => ({ id: row.id }), request,
+          { label: '수령 확인 / Mark collected', confirm: true, done });
       }
     });
   }
@@ -12937,7 +12928,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       ['post', '공식 글 / Official post'],
       ['album', '사진 앨범 / Photo album'], ...(roles.vote ? [['vote', '투표 / Vote']] : []),
       ['programming', '월드컵 · 챌린지 / Events'], ['rewards', '보상 / Rewards'], ['orders', '굿즈 주문 / Orders'],
-      ['display', '전광판 예약 / Display'], ['stats', '통계 / Stats'],
+      ['stats', '통계 / Stats'],
       ['analytics', state.s.admin ? '설문 · 주간 / Reports' : '설문 결과 / Surveys']];
     tabs.push(['play', '놀거리 / Play'], ['stages', '단계 스위치 / Feature switches']);
     if (state.s.admin) tabs.push(['metrics', '입장 · 재방문 지표 / Entry and retention'], ['settings', '포인트 · 라디오 / Settings']);
@@ -12953,13 +12944,12 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       followerGrowth: panel => window.LoungeFollowerGrowth.render(panel, request, esc, loungeError),
       programming: panel => loungeProgramming(panel, request), rewards: panel => loungeRewardSetup(panel, session, request),
       analytics: panel => loungeAnalytics(panel, request),
-      orders: panel => loungeFulfillment(panel, session, request, true),
-      display: panel => loungeFulfillment(panel, session, request, false),
+      orders: panel => loungeFulfillment(panel, session, request),
       stages: panel => loungeStages(panel, request),
       play: panel => loungePlay(panel, request),
       settings: panel => loungeSettings(panel, request)
     };
-    const primary = ['reports', 'rooms', 'display'];
+    const primary = ['reports', 'rooms'];
     const navButton = ([tab, label]) => loungeButton(label + (tab === 'reports' ? loungeReportBadge() : ''),
       'type="button" data-admin-tab="' + tab + '"' +
       (tab === 'metrics' ? ' data-entry-metrics' + (entryConfig?.l26_metrics === true ? '' : ' hidden') : '') +
@@ -13000,7 +12990,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       show(b.dataset.adminTab);
     }; });
     loungePaintReportBadges();
-    show(typeof initial === 'string' && initial === 'display' ? 'display' : 'reports');
+    show('reports');
   }
   // ── 라운지 6차 (2026-11-21): 직원 팀별 표식 — 연결 띠 · 라운지 연결 현황 · 라운지 1분 안내 (서버 동작 lounge_staff, 읽기만) ──
   const LOUNGE_STAFF_LOGIN = 'https://그루브.site/lounge/#/staff-login';
