@@ -2468,10 +2468,10 @@ html:where([data-theme="light"]) .wwk small { color: var(--g-ink); }
 .wkper .btn { min-height: 48px; padding: 0 4px; }
 .wkper .btn[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #120800; }
 .wsw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.wsw > div { display: grid; gap: 2px; min-width: 0; }
+.wsw > div { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
 .wsw b { font-size: 16px; }
 .wsw small { color: var(--muted); font-size: 13px; }
-.wsw .btn { min-height: 48px; min-width: 72px; flex: none; }
+.wsw .btn, .wsw .btn-hot { min-height: 48px; min-width: 72px; flex: none; width: auto; padding: 0 18px; white-space: nowrap; }   /* .btn-hot 의 width:100% 가 글씨 칸을 한 글자 폭으로 짜부라뜨리던 것 */
 .wswd .wr, .wpsd .wr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
 /* 🎧 DJ 탭 (2026-12-07, 스위치 dj_tab_on — 꺼져 있으면 DJ팀에겐 탭이 아예 안 보임) */
 .djw { display: grid; gap: 12px; }
