@@ -3365,6 +3365,13 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odwarn { color: var(--bad) !important; margin: -6px 0 10px; }
 .odcat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 8px; }
 .odcat > summary { padding: 12px 14px; font-weight: 800; cursor: pointer; }
+.odm.odvar { display: block; }
+.odvh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.odvs { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.odvs > span { color: var(--muted); font-size: 13px; }
+.odvs .btn { flex: 1; width: auto; min-height: 44px; }
+.odvl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,122,26,.10); }
+.odvl > span { font-weight: 700; }
 .odm { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .odm.on { background: rgba(255,122,26,.08); }
 .odm > div:first-child { display: grid; gap: 2px; min-width: 0; } .odm small { color: var(--muted); font-size: 12px; } .odm em { font-style: normal; color: var(--muted); font-size: 13px; }
@@ -14885,7 +14892,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odErr(r) {
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
-      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
+      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', variant: '딥·킹·퀸 종류를 골라 주세요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
       notfound: '이미 처리됐거나 없는 발주예요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
@@ -14999,27 +15006,51 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     state.odForm = f; state.odView = 'new'; render(); window.scrollTo(0, 0);
   }
   function odMenuFl(fl) { return ((state.od && state.od.menu) || []).filter(function (m) { return m.fl === fl; }); }
-  function odPick() { var f = state.odForm, by = {}; odMenuFl(f.fl).forEach(function (m) { by[m.id] = m; }); return Object.keys(f.q).filter(function (id) { return by[id] && f.q[id] > 0; }).map(function (id) { return { m: by[id], q: f.q[id] }; }); }
-  function odLocked(f) { return !String(f.table || '').trim() || !String(f.cust || '').trim(); }   // 테이블·손님 먼저
+  var OD_VAR = /딥(\d*)\/킹\d*\/퀸\d*/, OD_VS = ['딥', '킹', '퀸'];   // 딥·킹·퀸 중 고르는 품목 (키 = id 또는 id|종류)
+  function odIsVar(m) { return OD_VAR.test(m.n); }
+  function odVarName(m, v) { return m.n.replace(OD_VAR, v + '$1'); }
+  function odPick() { var f = state.odForm, by = {}; odMenuFl(f.fl).forEach(function (m) { by[m.id] = m; }); return Object.keys(f.q).filter(function (k) { return by[k.split('|')[0]] && f.q[k] > 0; }).map(function (k) { var a = k.split('|'); return { m: by[a[0]], q: f.q[k], v: a[1] || '', key: k }; }); }
+  // 내가 담당으로 앉아 있는 오늘 테이블 (🪑 테이블 현황) — 대표(관리자)는 제한 없음
+  function odMySeats() {
+    var T = state.tb; if (!T || !T.rows) return [];
+    return T.rows.filter(function (r) { return r.cur && r.cur.seat && !r.cur.blk && r.status !== '거절' && r.cur.st === T.me; })
+      .map(function (r) { return { seat: r.cur.seat, g: r.cur.g || '', fl: r.floor }; });
+  }
+  function odAllSeats() {   // 대표: 오늘 앉은 테이블 전부 (담당 이름 같이)
+    var T = state.tb; if (!T || !T.rows) return [];
+    return T.rows.filter(function (r) { return r.cur && r.cur.seat && !r.cur.blk && r.status !== '거절'; }).map(function (r) { return { seat: r.cur.seat, g: r.cur.g || '', st: r.cur.st || '' }; });
+  }
+  function odLocked(f) { return !String(f.table || '').trim(); }   // 테이블 먼저 (손님 이름은 안 넣어도 돼요)
   function odTotalPaint() {
     var p = odPick(), n = p.reduce(function (a, x) { return a + x.q; }, 0), t = p.reduce(function (a, x) { return a + x.q * x.m.p; }, 0);
-    if ($('odSum')) $('odSum').innerHTML = n ? '<span>' + p.length + '가지 · ' + n + '병/세트 <small>누르고 있으면 금액</small></span><b>' + odv(odWon(t)) + '</b>' : '<span>아직 고른 술이 없어요</span><b>0원</b>';
+    if ($('odPrev')) $('odPrev').innerHTML = p.length ? '<p class="lb">고른 품목 <small>미리보기</small></p><ul class="odits">' + p.map(function (x) { return '<li><span>' + esc(x.v ? odVarName(x.m, x.v) : x.m.n) + ' ×' + x.q + '</span><b>' + odWon(x.q * x.m.p) + '</b></li>'; }).join('') + '</ul>' : '';
+    if ($('odSum')) $('odSum').innerHTML = n ? '<span>' + p.length + '가지 · ' + n + '병/세트</span><b>' + odWon(t) + '</b>' : '<span>아직 고른 술이 없어요</span><b>0원</b>';
   }
   function renderOrderNew(area) {
     var f = state.odForm, M = odMenuFl(f.fl), cats = [];
+    if (!state.tb || Date.now() - (state.tbAt || 0) > 30000) { var lp = loadTb(true); if (lp) lp.then(function () { if (state.tab === 'order' && state.odView === 'new' && state.odForm === f) renderSoon(); }); }   // 내 테이블 목록 최신으로
+    var mySeats = state.s.admin ? null : odMySeats(), allSeats = state.s.admin ? odAllSeats() : null;
+    if (mySeats && f.table && !mySeats.some(function (x) { return x.seat === f.table; })) f.table = '';
     M.forEach(function (m) { var c = m.k === 's' ? '세트 메뉴' : m.c; if (cats.indexOf(c) < 0) cats.push(c); });
     var catRank = function (c) { return /^프로모션/.test(c) ? -2 : c === '세트 메뉴' ? -1 : 0; };
     cats.sort(function (a, b) { return catRank(a) - catRank(b); });   // 프로모션 맨 위 → 세트 메뉴 → 나머지
     var seg = function (name, opts, cur) { return '<div class="seg odseg' + (Object.keys(opts).length === 2 ? ' two' : '') + '" role="radiogroup">' + Object.keys(opts).map(function (k) { return '<button type="button" role="radio" data-' + name + '="' + k + '" aria-selected="' + (k === cur) + '" aria-checked="' + (k === cur) + '"' + (name === 'odpay' && k === 'unpaid' ? ' class="unp"' : '') + '>' + esc(opts[k]) + '</button>'; }).join('') + '</div>'; };
     var h = '<div class="tbh"><div><h1>발주 쓰기</h1><p class="sub">' + (f.from ? '반려된 발주를 고쳐서 다시 올려요' : '바틀·세트 메뉴만 올릴 수 있어요') + '</p></div><button type="button" class="btn" id="odBack" style="width:auto;flex:none;padding:0 14px">← 목록</button></div>' +
-      '<p class="lb">테이블 · 손님 <small>(필수 · 먼저 적어야 술을 고를 수 있어요)</small></p><div class="odrow"><input id="odTable" maxlength="12" placeholder="테이블 (예: 3L7)" value="' + esc(f.table) + '"><input id="odCust" maxlength="20" placeholder="손님 이름" value="' + esc(f.cust) + '"></div>' +
+      '<p class="lb">테이블 <small>(필수 · ' + (mySeats ? '내 담당 손님 목록' : '목록에서 고르거나 직접 적어요') + ')</small> · 손님 이름 <small>(선택)</small></p><div class="odrow">' + (mySeats ? '<select id="odTable"><option value="">' + (mySeats.length ? '내 테이블 고르기' : '담당 테이블이 없어요') + '</option>' + mySeats.map(function (x) { return '<option value="' + esc(x.seat) + '"' + (x.seat === f.table ? ' selected' : '') + '>' + esc(x.seat + (x.g ? ' · ' + x.g : '')) + '</option>'; }).join('') + '</select>' : '<input id="odTable" maxlength="12" list="odTbl" placeholder="테이블 (예: 3L7)" value="' + esc(f.table) + '"><datalist id="odTbl">' + allSeats.map(function (x) { return '<option value="' + esc(x.seat) + '">' + esc((x.g ? x.g + ' · ' : '') + x.st) + '</option>'; }).join('') + '</datalist>') + '<input id="odCust" maxlength="20" placeholder="손님 이름 (선택)" value="' + esc(f.cust) + '"></div>' +
       '<p class="lb">층</p>' + seg('odfl', OD_FL, f.fl) + '<p class="lb">결제</p>' + seg('odpay', OD_PAY, f.pay) +
       (f.pay === 'unpaid' ? '<p class="note odwarn">미불은 입금될 때까지 목록에 빨갛게 남아요.</p>' : '') +
-      '<p class="lb">술 고르기 <small>' + esc(OD_FL[f.fl]) + ' 가격</small></p><p class="note odwarn" id="odLockNote"' + (odLocked(f) ? '' : ' hidden') + '>테이블과 손님 이름을 먼저 적어 주세요.</p>';
+      '<p class="lb">술 고르기 <small>' + esc(OD_FL[f.fl]) + ' 가격</small></p><p class="note odwarn" id="odLockNote"' + (odLocked(f) ? '' : ' hidden') + '>테이블을 먼저 골라 주세요.</p>';
     if (!M.length) h += '<p class="empty">이 층 메뉴가 아직 없어요. 대표님께 알려 주세요.</p>';
     cats.forEach(function (c, ci) {
-      var its = M.filter(function (m) { return (m.k === 's' ? '세트 메뉴' : m.c) === c; }), sel = its.filter(function (m) { return f.q[m.id] > 0; }).length;
+      var its = M.filter(function (m) { return (m.k === 's' ? '세트 메뉴' : m.c) === c; }), sel = its.filter(function (m) { return f.q[m.id] > 0 || OD_VS.some(function (v) { return f.q[m.id + '|' + v] > 0; }); }).length;
       h += '<details class="odcat"' + (ci === 0 || sel ? ' open' : '') + '><summary>' + esc(c) + (sel ? ' <span class="osn">' + sel + '</span>' : '') + '</summary>' + its.map(function (m) {
+        if (odIsVar(m)) {   // 딥·킹·퀸 중 고르는 품목: + 를 누르면 종류 버튼, 고른 종류별로 줄이 생겨요
+          var vl = OD_VS.filter(function (v) { return f.q[m.id + '|' + v] > 0; }), open = f.vpick === m.id;
+          return '<div class="odm odvar' + (vl.length ? ' on' : '') + '" data-odv="' + esc(m.id) + '"><div class="odvh"><div><b>' + esc(m.n) + '</b>' + (m.d ? '<small>' + esc(m.d) + '</small>' : '') + '<em>' + odWon(m.p) + '</em></div>' +
+            '<div class="odq"><button type="button" data-ovpick="' + esc(m.id) + '" aria-label="' + esc(m.n) + ' 종류 고르기"' + (odLocked(f) ? ' disabled' : '') + '>+</button></div></div>' +
+            (open ? '<div class="odvs" role="group" aria-label="종류 선택"><span>종류</span>' + OD_VS.map(function (v) { return '<button type="button" class="btn btn-hot" data-ovset="' + esc(m.id + '|' + v) + '">' + v + '</button>'; }).join('') + '</div>' : '') +
+            vl.map(function (v) { var k = m.id + '|' + v; return '<div class="odvl"><span>' + esc(odVarName(m, v)) + '</span><div class="odq"><button type="button" data-ovd="-1" data-ovk="' + esc(k) + '" aria-label="' + esc(v) + ' 하나 빼기">−</button><span>' + f.q[k] + '</span><button type="button" data-ovd="1" data-ovk="' + esc(k) + '" aria-label="' + esc(v) + ' 하나 더">+</button></div></div>'; }).join('') + '</div>';
+        }
         var q = f.q[m.id] || 0;
         return '<div class="odm' + (q ? ' on' : '') + '" data-odm="' + esc(m.id) + '"><div><b>' + esc(m.n) + '</b>' + (m.d ? '<small>' + esc(m.d) + '</small>' : '') + '<em>' + odWon(m.p) + '</em></div>' +
           '<div class="odq"><button type="button" data-odd="-1" aria-label="' + esc(m.n) + ' 하나 빼기"' + (q ? '' : ' disabled') + '>−</button><span aria-live="polite">' + q + '</span><button type="button" data-odd="1" aria-label="' + esc(m.n) + ' 하나 더"' + (odLocked(f) ? ' disabled' : '') + '>+</button></div></div>';
@@ -15027,15 +15058,20 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     });
     h += '<p class="lb">메모 <small>(선택)</small></p>' +
       '<textarea id="odMemo" maxlength="200" rows="2" placeholder="메모 (선택)">' + esc(f.memo) + '</textarea>' +
-      '<p class="note">🔒 손님 이름·테이블·메모는 암호화해서 저장해요. 금액은 서버가 메뉴 가격으로 다시 계산해요.</p>' +
+      '<p class="note">🔒 손님 이름·테이블·메모는 암호화해서 저장해요. 금액은 서버가 메뉴 가격으로 다시 계산해요.</p>' + '<div id="odPrev"></div>' +
       '<div class="odfoot"><div class="odsum" id="odSum"></div><button type="button" class="btn btn-hot" id="odGo">발주 올리기</button><p class="msg" id="odMsg"></p></div>';
     area.innerHTML = h; odTotalPaint();
     var keepTxt = function () {
       f.table = $('odTable').value; f.cust = $('odCust').value; f.memo = $('odMemo').value;
       var lk = odLocked(f); $('odLockNote').hidden = !lk;
-      area.querySelectorAll('[data-odd="1"]').forEach(function (b) { b.disabled = lk; });
+      area.querySelectorAll('[data-odd="1"], [data-ovpick]').forEach(function (b) { b.disabled = lk; });
     };
     ['odTable', 'odCust', 'odMemo'].forEach(function (k) { $(k).addEventListener('input', keepTxt); });
+    if (mySeats || allSeats) $('odTable').addEventListener('change', function () {   // 테이블을 고르면 그 자리 손님 이름을 채워 줘요 (비어 있을 때만)
+      var x = (mySeats || allSeats).filter(function (y) { return y.seat === this.value; }, this)[0];
+      if (x && x.g && !$('odCust').value.trim()) $('odCust').value = x.g;
+      keepTxt();
+    });
     $('odBack').addEventListener('click', function () { state.odView = 'list'; render(); });
     area.querySelectorAll('[data-odfl]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.odfl === f.fl) return; f.fl = b.dataset.odfl; f.q = {}; render(); }); });   // 층을 바꾸면 가격이 달라 고른 것을 비움
     area.querySelectorAll('[data-odpay]').forEach(function (b) { b.addEventListener('click', function () { f.pay = b.dataset.odpay; render(); }); });
@@ -15045,12 +15081,15 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         row.querySelector('.odq span').textContent = q; row.querySelector('[data-odd="-1"]').disabled = !q; row.classList.toggle('on', !!q); odTotalPaint();
       }); });
     });
+    area.querySelectorAll('[data-ovpick]').forEach(function (b) { b.addEventListener('click', function () { keepTxt(); f.vpick = f.vpick === b.dataset.ovpick ? '' : b.dataset.ovpick; var y = window.scrollY; render(); window.scrollTo(0, y); }); });
+    area.querySelectorAll('[data-ovset]').forEach(function (b) { b.addEventListener('click', function () { keepTxt(); var k = b.dataset.ovset; f.q[k] = Math.min(30, (f.q[k] || 0) + 1); f.vpick = ''; var y = window.scrollY; render(); window.scrollTo(0, y); }); });
+    area.querySelectorAll('[data-ovk]').forEach(function (b) { b.addEventListener('click', function () { keepTxt(); var k = b.dataset.ovk, q = Math.max(0, Math.min(30, (f.q[k] || 0) + +b.dataset.ovd)); if (q) f.q[k] = q; else delete f.q[k]; var y = window.scrollY; render(); window.scrollTo(0, y); }); });
     $('odGo').addEventListener('click', function () {
       keepTxt(); var p = odPick();
-      if (odLocked(f)) { $('odMsg').textContent = '테이블과 손님 이름을 먼저 적어 주세요.'; $('odTable').focus(); return; }
+      if (odLocked(f)) { $('odMsg').textContent = '테이블을 먼저 골라 주세요.'; $('odTable').focus(); return; }
       if (!p.length) { $('odMsg').textContent = odErr({ error: 'items' }); return; }
       var from = f.from;
-      odSend(this, { a: 'od_add', fl: f.fl, pay: f.pay, items: p.map(function (x) { return { id: x.m.id, q: x.q }; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() }, function (r) {
+      odSend(this, { a: 'od_add', fl: f.fl, pay: f.pay, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() }, function (r) {
         state.odView = 'list'; state.odForm = null; state.odMsg = '발주를 올렸어요. 승인되면 알림이 와요.';
         if (from) call({ a: 'od_ack', id: from, token: state.s.token }).then(function () { loadOd(); });   // 고쳐서 다시 올리면 반려된 것은 치움
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
