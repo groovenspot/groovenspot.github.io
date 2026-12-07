@@ -2302,6 +2302,16 @@ html:where([data-theme="light"]) .nph span { color: var(--g-ink); }
 .pgw .edug > .pg[open] { grid-column: 1 / -1; background: var(--card); padding-bottom: 10px; }
 .pgw .edug > .pg > summary { min-height: 52px; font-size: 15px; line-height: 1.3; padding: 8px 0; }
 @media (min-width: 900px) { .pgw .edug { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 🆕 신규 교육: 새로 생긴 기능 (12/7) · 화면 사진 (눌러서 크게) */
+.pgw.enew { border-color: color-mix(in srgb, var(--g) 45%, var(--line-2)); }
+.pgw.enew .pgt .isv { color: var(--g); }
+.ebdg { flex: none; margin-left: 8px; display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; background: color-mix(in srgb, var(--info, #4da3ff) 18%, transparent); color: var(--info, #4da3ff); }
+.ebdg.lead { background: color-mix(in srgb, #a78bfa 22%, transparent); color: #c4b5fd; }
+.eimgs { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; }
+.eimgs figure { margin: 0; width: 100%; max-width: 360px; }
+.eimg { display: block; width: 100%; padding: 0; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: #000; cursor: zoom-in; }
+.eimg img { display: block; width: 100%; height: auto; }
+.eimgs figcaption { margin: 6px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
 /* 문서 보기 */
 .dtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .dtop .back { margin: 0; min-height: 44px; }
@@ -4132,7 +4142,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (state.tab === 'all') return renderAll(area);
     if (state.tab === 'ops') return renderOps(area);
     if (state.tab === 'live') return renderLive(area);
-    // 🎨 리디자인 2026-11-20: 제목줄 · 신규 교육은 내 진도 막대 → 알림 받는 법 → 교육 자료 → 기능별 사용법 / 회의록은 안 읽은 문서 먼저
+    // 🎨 리디자인 2026-11-20: 제목줄 · 신규 교육은 내 진도 막대 → 🆕 새로 생긴 기능(12/7) → 알림 받는 법 → 교육 자료 → 기능별 사용법 / 회의록은 안 읽은 문서 먼저
     var isEdu = state.tab === 'edu', list = isEdu ? edu : notes, unN = list.filter(function (n) { return !n.read; }).length;
     var composeNote = !isEdu && d.admin && !d.guard;
     var head = '<div class="gh"><div><h1>' + (isEdu ? '신규 교육' : '회의록') + '</h1><span class="range">' + (isEdu ? '처음 온 직원은 위에서부터 차례로 보면 돼요' : '문서 ' + list.length + '개' + (list.length ? (unN ? ' · 안 읽은 문서 ' + unN + '개' : ' · 모두 읽었어요') : '')) + '</span></div>' +
@@ -4157,17 +4167,17 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     }
     var prog = '';
     if (isEdu && list.length) { var rp = Math.round((list.length - unN) / list.length * 100); prog = '<div class="nprog"><div class="nph"><b>내 교육 진도</b><span>' + (list.length - unN) + ' / ' + list.length + ' 읽음</span></div><div class="nbar big" aria-hidden="true"><i style="width:' + rp + '%"></i></div><p>' + (unN ? '안 읽은 자료 ' + unN + '개 · 열면 자동으로 읽음 처리돼요' : '교육 자료를 모두 읽었어요') + '</p></div>'; }
-    area.innerHTML = head + (isEdu ? prog + pushGuideHtml() + body + eduGuideHtml() : body);
+    area.innerHTML = head + (isEdu ? prog + eduNewHtml() + pushGuideHtml() + body + eduGuideHtml() : body);
     if (composeNote) $('noteNew').addEventListener('click', noteCompose);
     area.querySelectorAll('.item').forEach(function (b) { b.addEventListener('click', function () { openDoc(b.dataset.id); }); });
-    bindPushGuide();
+    bindPushGuide(); bindEduImgs(area);
   }
   // 📲 신규 교육 맨 위: 안드로이드·아이폰 알림(푸시) 켜는 법 (대표 요청 2026-11-18). 지금 폰에 맞는 쪽이 펼쳐져 있음.
   function noEmo(t) { try { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/\s+·\s+·\s+/g, ' · ').replace(/\s+/g, ' ').replace(/^\s*·\s*|\s*·\s*$/g, '').trim(); } catch (e) { return t; } }   // 🎨 2026-11-20: 펼침 제목 앞 그림 글자 빼기
   // 🎨 2026-11-20 읽기 좋게 (교육·알림 안내): 글은 그대로 두고 화면에서만 → 줄마다 '제목 + 짧은 줄', 앞 그림 글자는 빼고 버튼을 가리키는 것만 선 아이콘, 괄호는 흐리게, 예시는 칩
   var EDU_ICO = {home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', wine: '<path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/>', contact: '<path d="M16 2v2"/><path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', popout: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>', book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>', chev: '<path d="m6 9 6 6 6-6"/>', task: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'};
   var EDU_EMO = {'💬': 'chat', '❔': 'help', '🔕': 'belloff', '🔔': 'bellon', '🗗': 'popout', '⚠': 'alert', '🚨': 'siren', '🆘': 'sos', '🛎': 'bell', '📷': 'cam', '🎆': 'spark', '🪑': 'chair', '✅': 'check', '🗑': 'trash', '📍': 'pin', '↩': 'reply', '📋': 'clip', '⏱': 'clock', '🌙': 'moon', '🌅': 'sun', '🚪': 'door', '🎬': 'film', '👥': 'users'};
-  var EDU_TICO = {'🏠': 'home', '📱': 'phone', '💬': 'chat', '🔑': 'key', '🕘': 'clock', '🌙': 'moon', '🚪': 'door', '🪑': 'chair', '🎆': 'spark', '🚨': 'siren', '🛎': 'bell', '🍾': 'wine', '👥': 'users', '📇': 'contact', '📋': 'task', '✉': 'mail', '🎬': 'film', '🔎': 'search', '🤖': 'phone', '🍎': 'phone'};
+  var EDU_TICO = {'🏠': 'home', '📱': 'phone', '💬': 'chat', '🔑': 'key', '🕘': 'clock', '🌙': 'moon', '🚪': 'door', '🪑': 'chair', '🎆': 'spark', '🚨': 'siren', '🛎': 'bell', '🍾': 'wine', '👥': 'users', '📇': 'contact', '📋': 'task', '✉': 'mail', '🎬': 'film', '🔎': 'search', '🤖': 'phone', '🍎': 'phone', '📍': 'pin', '🏆': 'check', '🗓': 'clock', '🔒': 'key'};
   var EDU_RX = null; try { EDU_RX = new RegExp('([\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{2604}\\u{2606}-\\u{262F}\\u{2631}-\\u{26FF}\\u{2700}-\\u{2714}\\u{2716}-\\u{27BF}\\u{2B00}-\\u{2BFF}\\u{23E9}-\\u{23FA}\\u{25B6}\\u{21A9}])\\uFE0F?( ?)', 'gu'); } catch (e) {}
   function eduSvg(n, cls) { var d = EDU_ICO[n] || (typeof CE_ICO !== 'undefined' && CE_ICO[n]); return d ? '<svg class="' + (cls || 'ein') + '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' : ''; }
   function eduEmo(s) {
@@ -4240,6 +4250,60 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       ], ['· 사파리 화면에서는 알림이 안 와요. 꼭 <b>홈 화면 아이콘</b>으로 열어 주세요.', '· <b>설정 → 알림 → GROOVE STAFF</b> 에서 알림 허용을 켜요.', '· <b>설정 → 일반 → 소프트웨어 업데이트</b>로 iOS 16.4 이상인지 확인해요.', '· 집중 모드·방해 금지가 켜져 있으면 꺼 주세요.']) +
       '<button class="btn btn-ok" type="button" id="pgOn">' + eduSvg('bellon') + '지금 이 폰 알림 켜기</button><p class="note" id="pgSt" style="margin:6px 0 0"></p></div>';
   }
+  // 🆕 신규 교육 맨 위: 새로 생긴 기능 (2026-12-07 배포분) · 칸마다 화면 사진(staff/edu/*.jpg, 눌러서 크게) · 직원 모두 / 팀장님만 표시
+  function eduImgs(list) {
+    return '<div class="eimgs">' + list.map(function (x) { return '<figure><button type="button" class="eimg" data-eimg="/staff/edu/' + x[0] + '.jpg" aria-label="' + esc(x[1]) + ' · 크게 보기"><img src="/staff/edu/' + x[0] + '.jpg" loading="lazy" alt="' + esc(x[1]) + '" width="390"></button><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div>';
+  }
+  function eduNewHtml() {
+    var sec = function (title, who, items, imgs) {
+      var sum = eduSum(title).replace(/(<svg class="echev")/, '<span class="ebdg' + (who === 'lead' ? ' lead' : '') + '">' + (who === 'lead' ? '팀장님만' : '직원 모두') + '</span>$1');
+      return '<details class="pg">' + sum + '<ul class="erows">' + items.map(eduRow).join('') + '</ul>' + eduImgs(imgs) + '</details>';
+    };
+    return '<div class="pgw enew"><h2 class="sec pgt" style="margin:0 0 6px"><svg class="isv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>새로 생긴 기능 (12/7)</h2><p class="note" style="margin:0 0 10px">칸을 누르면 펼쳐져요 · 사진을 누르면 크게 보여요.</p><div class="edug">' +
+      sec('🕘 출근·퇴근 버튼 · 지각 자동 기록', 'all', [
+        '출근: 위쪽 <b>내 이름</b>을 누르면 내 프로필 → <b>출근하기</b>',
+        '퇴근: 일이 끝나면 같은 자리의 <b>퇴근하기</b> (두 번 눌러 확인)',
+        '지각: 팀장님이 정한 <b>출근 예정 시각</b>보다 늦게 누르면 <b>지각으로 자동 기록</b>돼요',
+        '꼭 지켜 주세요: 매장에 오면 <b>바로</b> 출근 버튼 · 집에 갈 때 <b>퇴근 버튼</b>',
+        '잘못 찍었으면: 팀장님에게 말하면 고쳐 줘요'
+      ], [['punch', '내 프로필의 출근하기 버튼']]) +
+      sec('📍 출근 위치 확인', 'all', [
+        '출근 버튼은 <b>매장 150m 안</b>에서만 찍혀요',
+        '버튼을 누를 때 <b>한 번만</b> 거리를 봐요. 내 위치는 <b>저장하지 않아요</b>',
+        '휴대폰이 위치를 물으면 <b>허용</b>을 눌러 주세요',
+        '위치를 꺼 두면: 출근은 되지만 <b>위치 미확인</b>으로 표시돼요',
+        '매장 안인데 <b>매장 근처에서 눌러 주세요</b>가 뜨면: 팀장님에게 알려 주세요'
+      ], [['geo', '처음 한 번 나오는 안내 → 확인하고 출근하기']]) +
+      sec('🏆 내 점수', 'all', [
+        '보는 곳: 위쪽 <b>내 이름</b> → 내 프로필 → <b>내 점수</b> 카드',
+        '보이는 것: <b>총점</b> · 전체 직원 중 <b>내 순위</b> · <b>항목별 점수</b>(다 더하면 총점) · <b>상위 5명</b>',
+        '항목을 누르면 <b>상세 내역</b>: 내 기록 · 팀 안 순위 · 팀 평균 · 1위 기록 · 계산 방법 · 점수 올리는 법',
+        '다른 사람 점수는 <b>안 보여요</b> (상위 5명만 공개)',
+        '12월은 <b>시험 기간</b>이라 기준이 바뀔 수 있어요',
+        '의견은 <b>공지 댓글</b>이나 <b>익명함</b>으로 보내 주세요'
+      ], [['my-score', '내 점수 카드 · 총점·순위·항목별 점수·상위 5명'], ['my-score-detail', '항목을 누르면 상세 내역이 열려요']]) +
+      sec('🗓 팀장 근무표', 'lead', [
+        '여는 곳: <b>☰ 더보기 → 근무표</b> · <b>우리 팀원</b> 기록만 보여요',
+        '예정 시각: <b>출근·퇴근 예정 시각</b> 칸에서 팀원마다 <b>설정</b> · <b>요일마다 다르게</b>도 돼요 · <b>우리 팀 전체에 한 번에 적용</b>',
+        '바꾼 시각은 <b>다음 출근부터</b> 적용돼요',
+        '잘못 찍힌 기록: 기록을 누르고 <b>사유</b>를 적은 뒤 <b>시간 고치기</b> 또는 <b>지각 아님으로 바꾸기</b>',
+        '고친 내역은 <b>누가·언제·왜</b> 고쳤는지 남아요',
+        '팀장 본인 기록이나 깜빡한 기록 추가는 <b>대표님만</b> 해요',
+        '운영 담당자는 <b>전 직원 근무표</b>를 봐요'
+      ], [['lead-work', '근무표 → 출근·퇴근 예정 시각'], ['lead-fix', '기록을 누르면: 사유 적고 고치기']]) +
+      sec('🔒 팀장만 게시판', 'lead', [
+        '게시판에 <b>팀장만</b> 칸이 생겼어요',
+        '<b>팀장님과 대표님만</b> 보고 써요. 팀원에게는 안 보여요',
+        '팀장끼리 나눌 이야기·회의 안내는 여기에 써 주세요'
+      ], [['lead-board', '게시판 → 팀장만']]) +
+      '</div></div>';
+  }
+  function bindEduImgs(area) {
+    area.querySelectorAll('[data-eimg]').forEach(function (b) { b.addEventListener('click', function () {
+      photoView('edu-' + b.dataset.eimg, b.dataset.eimg, null);
+      var sv = $('pvSave'); if (sv) sv.hidden = true;   // 교육 사진은 저장 버튼 없이 크게 보기만
+    }); });
+  }
   // 📘 신규 교육: 스태프 앱 사용법·매장 기본 (대표 승인 2026-11-18, 저녁: 출근·입구 호출·업무사항·메시지 그룹·손님 문의 더함 · 2026-11-19 아침: 💬 대화창 쓰는 법·🌙 영업 종료·자리 직접 치기·⏱·메시지 지우기). 칸마다 접혀 있음.
   function eduGuideHtml() {
     var sec = function (title, items) { return '<details class="pg">' + eduSum(title) + '<ul class="erows">' + items.map(eduRow).join('') + '</ul></details>'; };   // 🎨 읽기 좋게 2026-11-20
@@ -4295,7 +4359,9 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         '<b>출근 전에는 보기만</b>: 테이블·게스트/판매는 볼 수 있지만, 손님 넣기·고치기·승인·비딩·게스트 입력·테이블/게스트 대화 보내기는 출근 버튼을 눌러야 돼요. 누르려고 하면 출근 안내 창이 떠요',
         '<b>🚪 입구 호출 알림은 출근한 사람만</b> 받아요 (휴무 날도 손님 받으려면 출근 누르기)',
         '영업팀은 프로필 아래 <b>📊 내 현황</b>: 8주 게스트 추이·내 순위·팀 안 순위·킵 만료 임박 손님·앞으로 잡힌 대기 손님',
-        '출근·퇴근 시각은 대표가 <b>근무표</b>로 확인해요'
+        '<b>출근 예정 시각</b>보다 늦게 누르면 <b>지각으로 자동 기록</b>돼요 · 출근 버튼은 <b>매장 150m 안</b>에서만 찍혀요 (위 <b>새로 생긴 기능</b> 참고)',
+        '출근·퇴근 기록은 <b>팀장님</b>이 근무표에서 봐요 (잘못 찍었으면 팀장님에게)',
+        '<b>🏆 내 점수</b>: 프로필 아래 카드에서 내 총점·순위·항목별 점수를 봐요'
       ]) +
       sec('🌙 영업 종료 · 🌅 영업 시작', [
         '<b>대표·팀장</b>만 (경호팀장 빼고): 맨 위 GROOVE STAFF 옆 <b>🌙 영업종료</b> → <b>한 번 더 확인</b>',
@@ -4471,7 +4537,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       ]) +
       sec('🔎 분실물 · 그 밖의 탭', [
         '분실물은 운영팀·대표가 올리고 홈페이지 /lost/ 에 날짜별로 올라가요. 10일 지나면 자동 삭제',
-        '게시판(팀·전체) · 회의록은 부팀장 이상 · <b>경호팀</b>은 경호팀 게시판',
+        '게시판(팀·전체) · <b>🔒 팀장만</b> 칸은 팀장·대표만 · 회의록은 부팀장 이상 · <b>경호팀</b>은 경호팀 게시판',
         '<b>📡 전체</b>(대표만): 최근 36시간 모든 알림·대화·🎬 실시간 · 🚨 경호·🆘 긴급모집·🛎 운영 진행 상황 · 출근 인원 · 📍 위치 답 · 🔀 자리 이동 · 🍾 킵으로 걸러 보기 · 🔔 전체 알림 받기'
       ]) + '</div></div>';
   }
