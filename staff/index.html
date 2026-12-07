@@ -2642,6 +2642,27 @@ html:where([data-theme="light"]) .dj-ls li.mine b::after, html:where([data-theme
 .msp button b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .msback { width: 100%; margin-top: 8px; }
 .msw .btn, .msw .btn-hot { width: auto; }
+/* 🗳 점수 이의 (2026-12-07, 스위치 score_appeal_on — 꺼져 있으면 이 화면들은 아예 안 그려짐) */
+.sap { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.sap-open { width: 100%; min-height: 44px; }
+.sap-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .sap-h b { font-size: 14px; }
+.sap-s { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--warn); white-space: nowrap; }
+.sap-s.done { color: var(--ok); }
+.msi .sap-t, .sa-t { margin: 0; color: var(--txt); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.msi .sap-r { padding: 10px 12px; border-radius: 10px; background: var(--card-2); color: var(--txt); font-size: 14px; }
+.sap-r b { display: block; color: var(--g-ink, var(--g)); font-size: 12px; margin-bottom: 2px; }
+.msi .sap-n { font-size: 12px; color: var(--muted); }
+.sap-b { display: flex; gap: 8px; } .sap-b .btn { flex: 1; min-height: 44px; }
+.sap-l { font-size: 13px; font-weight: 800; }
+.sap-in { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; }
+.sap-f { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .sap-f > span { display: flex; gap: 8px; } .sap-f .btn { width: auto; min-height: 44px; }
+.sap-c { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; }
+.sa-l, .sa-g { display: grid; gap: 8px; margin: 0 0 12px; } .sa-g h3 { margin: 10px 0 0; font-size: 15px; } .sa-g h3 small { color: var(--muted); font-weight: 700; }
+.sa-c { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); min-width: 0; }
+.sa-c.done { opacity: .85; }
+.sa-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .sa-h b { font-size: 16px; overflow-wrap: anywhere; }
+.sa-m { color: var(--muted); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.sa-r { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; } .sa-r .sap-in { flex: 1 1 180px; min-width: 0; } .sa-r .btn { flex: none; width: auto; }
 .kfil.msk { flex-wrap: wrap; overflow-x: visible; }
 .msa-up { width: 100%; min-height: 48px; margin: 12px 0 0; }
 .msa-w { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
@@ -5644,11 +5665,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
           return '<option value="' + esc(p.name) + '"' + (selected.name === p.name ? ' selected' : '') + '>' + esc(p.name) + '</option>';
         }).join('') + '</select></div>' + evaluationDetail(selected);
       }
-    } else h += mode === 'score' ? msAdminH() : mode === 'rubric' ? evaluationRubric() : evaluationPeerExample();
+    } else h += mode === 'score' ? msAdminH() + saAdminH() : mode === 'rubric' ? evaluationRubric() : evaluationPeerExample();
     area.innerHTML = h;
     area.querySelectorAll('[data-evaluation-mode]').forEach(function (b) { b.addEventListener('click', function () { state.evaluationMode = b.dataset.evaluationMode; render(); }); });
     if (mode === 'peer') bindEvaluationPeer(area);
-    if (mode === 'score') msAdminBind(area);   // 🏆 주간 점수표 (내 점수)
+    if (mode === 'score') { msAdminBind(area); saAdminBind(area); }   // 🏆 주간 점수표 (내 점수) · 🗳 점수 이의
     if (mode !== 'live') return;
     $('evaluationPeriod').addEventListener('change', function () { state.evaluationPeriod = this.value; render(); });
     $('evaluationRefresh').addEventListener('click', function () { state.evaluation = null; render(); });
@@ -5963,7 +5984,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (state.ms !== q || !state.s || q.token !== state.s.token) return;
       q.busy = false;
       if (r.error === 'auth') return toLogin(AUTH_OUT);
-      if (r.ok && Array.isArray(r.top)) { q.data = r; q.err = ''; } else if (r.error === 'unknown' || r.error === 'forbidden' || r.error === 'off') { q.off = true; q.data = null; } else q.err = r.error || 'net';
+      if (r.ok && Array.isArray(r.top)) { q.data = r; q.err = ''; if (state.data && state.data.scoreAppeal) saLoad(); } else if (r.error === 'unknown' || r.error === 'forbidden' || r.error === 'off') { q.off = true; q.data = null; } else q.err = r.error || 'net';
       if (state.tab === 'me') renderSoon();
     };
     call({ a: 'score_me', token: q.token, week: q.week }).then(fin, function () { fin({ error: 'net' }); });
@@ -5981,12 +6002,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var wait = x.score == null, mx = x.max != null && +x.max > 0 ? +x.max : 0, pct = !wait && mx ? Math.max(0, Math.min(100, Math.round(+x.score / mx * 100))) : 0;
       var head = '<span class="r"><b>' + esc(x.label) + '</b>' + (wait ? '<span class="wait">집계 준비 중</span>' : '<span>' + esc(msN(x.score)) + (mx ? '<i> / ' + esc(msN(mx)) + '</i>' : '점') + '</span>') + '</span>' +
         (!wait && mx ? '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' : ''), note = x.note ? '<p>' + esc(x.note) + '</p>' : '';
-      if (!msHasX(x)) return '<li>' + head + note + '</li>';
+      var ap = saOn(pfx);   // 🗳 내 점수(me|…)에서만, 이의 신청 스위치가 켜져 있을 때 — 상세가 없는 항목도 눌러서 펼침
+      if (!msHasX(x) && !ap) return '<li>' + head + note + '</li>';
       var k = pfx + '|' + i + '|' + x.label, on = open[k] != null ? !!open[k] : i === first, id = 'msx' + (++msXN), d = msDet(x), p = msPct(x);
       head = head.replace('</span></span>', '<em class="chev" aria-hidden="true"></em></span></span>');   // 점수(또는 '집계 준비 중') 오른쪽에 ⌄
       var body = (d.length ? '<dl class="msx-d">' + d.map(function (l) { return '<div><dt>' + esc(l[0] == null ? '' : l[0]) + '</dt><dd>' + esc(l[1] == null ? '' : l[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         (p != null ? '<div class="msx-p"><span class="bar" aria-hidden="true"><i style="width:' + Math.round(p * 100) + '%"></i></span><small>팀 1위 대비 ' + Math.round(p * 100) + '%</small></div>' : '') +
-        (x.calc ? '<p class="msx-c"><b>계산 방법</b>' + esc(x.calc) + '</p>' : '') + (x.tip ? '<p class="msx-t">💡 ' + esc(x.tip) + '</p>' : '');
+        (x.calc ? '<p class="msx-c"><b>계산 방법</b>' + esc(x.calc) + '</p>' : '') + (x.tip ? '<p class="msx-t">💡 ' + esc(x.tip) + '</p>' : '') + (ap ? saBoxH(pfx.split('|')[1], x.label) : '');
       return '<li class="x"' + (on ? ' data-open' : '') + '><button type="button" class="msi-t" data-msx="' + esc(k) + '" aria-expanded="' + on + '" aria-controls="' + id + '">' + head + '</button>' + note +
         '<div class="msx" id="' + id + '"' + (on ? '' : ' hidden') + '>' + body + '</div></li>';
     }).join('') + '</ul>';
@@ -5998,6 +6020,134 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         var on = b.getAttribute('aria-expanded') !== 'true', pn = document.getElementById(b.getAttribute('aria-controls')), li = b.parentNode;
         (state.msOpen = state.msOpen || {})[b.dataset.msx] = on;
         b.setAttribute('aria-expanded', String(on)); if (pn) pn.hidden = !on; if (on) li.setAttribute('data-open', ''); else li.removeAttribute('data-open');
+      });
+    });
+  }
+  // ── 🗳 점수 이의 신청 (대표 결정 2026-12-07, 서버 스위치 score_appeal_on — 꺼져 있으면 목록에 scoreAppeal 이 없어 아무것도 안 그림) ──
+  // 시험 기간 의견 수렴용: 점수는 바뀌지 않고 대표님이 읽고 답변만 남겨요. 직원 = 내 점수 항목 펼침 안의 '이 항목이 이상해요'(한 줄 200자, 같은 항목 1인 1건 · 수정·취소 · 처리되면 잠금).
+  // 대표 = 평가 탭 '주간 점수표' 안의 '점수 이의' 모음(최신순/항목별 · 미처리/처리완료 · 답변 한 줄 → 그 직원에게 앱 알림). 남의 이의는 서버가 내려주지 않아요.
+  var SA_MAX = 200, SA_REP = 100;
+  function saUi() { return state.saUi = state.saUi || { open: {}, draft: {}, msg: {}, rep: {} }; }
+  function saOn(pfx) { return String(pfx || '').indexOf('me|') === 0 && !!(state.data && state.data.myScore && state.data.scoreAppeal && state.sa && state.sa.list); }
+  function saK(w, l) { return w + '|' + l; }
+  function saOf(w, l) { var L = state.sa && state.sa.list || []; for (var i = 0; i < L.length; i++) if (L[i].week === w && L[i].label === l) return L[i]; return null; }
+  function saErr(r) {
+    return { locked: '대표님이 확인해서 더는 고칠 수 없어요.', long: '사유는 ' + (r.max || SA_MAX) + '자까지 쓸 수 있어요.', empty: '사유를 한 줄 적어 주세요.', week: '지금은 이 주의 점수에 낼 수 없어요.', item: '이 항목은 내 점수에 없어요.', notarget: '이 주는 점수 대상이 아니에요.',
+      busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', notfound: '이미 없어졌어요.', unknown: '지금은 이의를 받지 않아요.', forbidden: '지금은 이의를 받지 않아요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
+  }
+  function saLoad() {
+    if (!state.s || !state.data || !state.data.scoreAppeal) return;
+    var prev = state.sa, q = state.sa = { token: state.s.token, busy: true, list: prev && prev.token === state.s.token ? prev.list : null };
+    var fin = function (r) {
+      if (state.sa !== q || !state.s || q.token !== state.s.token) return;
+      q.busy = false;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok && Array.isArray(r.list)) { q.list = r.list; if (state.tab === 'me') renderSoon(); }
+    };
+    call({ a: 'score_appeal_mine', token: q.token }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function saBoxH(week, label) {
+    var k = saK(week, label), a = saOf(week, label), ui = saUi(), h = '<div class="sap" data-sak="' + esc(k) + '" data-saw="' + esc(week) + '" data-sal="' + esc(label) + '">';
+    if (a) {
+      h += '<div class="sap-h"><b>🗳 내가 보낸 이의</b><span class="sap-s' + (a.status === '처리완료' ? ' done' : '') + '">' + esc(a.status) + '</span></div>';
+      if (!ui.open[k]) h += '<p class="sap-t">' + esc(a.text) + '</p>';
+      if (a.reply) h += '<p class="sap-r"><b>대표님 답변</b>' + esc(a.reply) + '</p>';
+      if (a.status === '처리완료') return h + '<p class="sap-n">대표님이 확인했어요. 더 고칠 수는 없어요.</p></div>';
+      if (!ui.open[k]) return h + '<div class="sap-b"><button type="button" class="btn" data-sa-edit="1">수정</button><button type="button" class="btn btn-bad" data-sa-del="1">취소</button></div><p class="sap-n">점수는 바뀌지 않아요. 대표님이 읽고 답변해 줘요.</p></div>';
+    } else if (!ui.open[k]) return h + '<button type="button" class="btn sap-open" data-sa-open="1">🗳 이 항목이 이상해요</button></div>';
+    var v = ui.draft[k] != null ? ui.draft[k] : a ? a.text : '', id = 'sai' + (++msXN);
+    return h + '<label class="sap-l" for="' + id + '">어떤 점이 이상한가요? (한 줄)</label><input type="text" class="sap-in" id="' + id + '" maxlength="' + SA_MAX + '" autocomplete="off" value="' + esc(v) + '" placeholder="예) 12/3 지각이 아니었어요">' +
+      '<div class="sap-f"><small class="sap-c">' + v.length + '/' + SA_MAX + '</small><span><button type="button" class="btn" data-sa-close="1">닫기</button><button type="button" class="btn btn-hot" data-sa-send="1">' + (a ? '고쳐서 보내기' : '보내기') + '</button></span></div>' +
+      '<p class="msg" role="status">' + esc(ui.msg[k] || '') + '</p><p class="sap-n">시험 기간 의견 수렴이에요. 점수는 바뀌지 않고, 대표님이 읽고 답변해 줘요. 대표님과 나만 볼 수 있어요.</p></div>';
+  }
+  function saBind(root) {
+    if (!root) return;
+    var ui = saUi(), box = function (el) { return el.closest('.sap'); };
+    var apply = function (r, k, okText) {
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (!r.ok) { ui.msg[k] = saErr(r); return render(); }
+      state.sa = { token: state.s.token, busy: false, list: r.list }; ui.open[k] = false; delete ui.draft[k]; delete ui.msg[k]; if (okText) toast(okText); render();
+    };
+    root.querySelectorAll('[data-sa-open]').forEach(function (b) { b.addEventListener('click', function () { ui.open[box(b).dataset.sak] = true; render(); var i = document.querySelector('.sap-in'); if (i) i.focus(); }); });
+    root.querySelectorAll('[data-sa-edit]').forEach(function (b) { b.addEventListener('click', function () { ui.open[box(b).dataset.sak] = true; render(); var i = document.querySelector('.sap-in'); if (i) i.focus(); }); });
+    root.querySelectorAll('[data-sa-close]').forEach(function (b) { b.addEventListener('click', function () { var k = box(b).dataset.sak; ui.open[k] = false; delete ui.draft[k]; delete ui.msg[k]; render(); }); });
+    root.querySelectorAll('.sap-in').forEach(function (i) { i.addEventListener('input', function () { var bx = box(i); ui.draft[bx.dataset.sak] = i.value; var c = bx.querySelector('.sap-c'); if (c) c.textContent = i.value.length + '/' + SA_MAX; }); });
+    root.querySelectorAll('[data-sa-send]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var bx = box(b), k = bx.dataset.sak, inp = bx.querySelector('.sap-in'), text = inp ? inp.value.replace(/\s+/g, ' ').trim() : '';
+        if (!text) { ui.msg[k] = saErr({ error: 'empty' }); return render(); }
+        if (text.length > SA_MAX) { ui.msg[k] = saErr({ error: 'long' }); return render(); }
+        b.disabled = true;
+        call({ a: 'score_appeal_put', token: state.s.token, week: bx.dataset.saw, label: bx.dataset.sal, text: text }).then(function (r) { apply(r, k, '이의를 보냈어요 · 대표님이 읽고 답변해 줘요'); }, function () { b.disabled = false; ui.msg[k] = saErr({ error: 'net' }); render(); });
+      });
+    });
+    root.querySelectorAll('[data-sa-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!armed(b, '취소')) return;
+        var bx = box(b), k = bx.dataset.sak; b.disabled = true;
+        call({ a: 'score_appeal_del', token: state.s.token, week: bx.dataset.saw, label: bx.dataset.sal }).then(function (r) { apply(r, k, '이의를 취소했어요'); }, function () { b.disabled = false; toast(saErr({ error: 'net' })); });
+      });
+    });
+  }
+  // 대표: 점수 이의 모음
+  function saAdminLoad() {
+    if (!evaluationAllowed(state.data)) return;
+    var prev = state.saA, q = state.saA = { token: state.s.token, busy: true, data: prev && prev.token === state.s.token ? prev.data : null };
+    var fin = function (r) {
+      if (state.saA !== q || !state.s || q.token !== state.s.token) return;
+      q.busy = false;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok && Array.isArray(r.list)) q.data = r; else q.err = r.error || 'net';
+      if (state.tab === 'evaluation') renderSoon();
+    };
+    call({ a: 'score_appeal_admin', token: q.token }).then(fin, function () { fin({ error: 'net' }); });
+  }
+  function saCardH(x) {
+    var done = x.status === '처리완료', rv = saUi().rep;
+    return '<article class="sa-c' + (done ? ' done' : '') + '" data-said="' + esc(x.id) + '"><div class="sa-h"><b>' + esc(x.name) + '</b><span class="sap-s' + (done ? ' done' : '') + '">' + esc(x.status) + '</span></div>' +
+      '<small class="sa-m">' + esc(msRange(x.week)) + ' 주 · <b>' + esc(x.label) + '</b> · ' + esc(x.at.slice(5)) + '</small><p class="sa-t">' + esc(x.text) + '</p>' +
+      '<div class="sa-r"><input type="text" class="sap-in" maxlength="' + SA_REP + '" autocomplete="off" aria-label="' + esc(x.name) + ' 님에게 답변 한 줄" placeholder="답변 한 줄 (' + SA_REP + '자까지)" value="' + esc(rv[x.id] != null ? rv[x.id] : x.reply) + '">' +
+      '<button type="button" class="btn btn-hot" data-sa-rep="' + esc(x.id) + '">' + (done ? '답변 고치기' : '답변 남기기') + '</button></div>' + (done && x.repAt ? '<small class="sa-m">' + esc(x.by) + ' · ' + esc(x.repAt.slice(5)) + ' 답변</small>' : '') + '</article>';
+  }
+  function saAdminH() {
+    var q = state.saA; if (!q || q.token !== state.s.token) { saAdminLoad(); q = state.saA; }
+    var r = q.data, h = '<h2 class="sec">🗳 점수 이의</h2>';
+    if (!r) return h + (q.busy ? '<p class="empty" role="status">점수 이의를 불러오는 중…</p>' : '<p class="empty" role="status">점수 이의를 불러오지 못했어요. <button type="button" class="link" id="saaRetry">다시 불러오기</button></p>');
+    var f = state.saF || 'open', v = state.saV || 'latest', list = r.list.filter(function (x) { return f === 'all' || (f === 'open' ? x.status === '접수' : x.status === '처리완료'); });
+    h += '<div class="wsw msw"><div><b>직원에게 ‘이 항목이 이상해요’ 열기</b><small>' + (r.on ? '켜짐 · 직원이 내 점수 항목에서 한 줄 이의를 보내요 (점수는 안 바뀌어요)' : '꺼짐 · 직원에게는 아무것도 안 보여요') + '</small></div><button type="button" class="btn' + (r.on ? '' : ' btn-hot') + '" id="saSw" data-on="' + (r.on ? '0' : '1') + '">' + (r.on ? '끄기' : '켜기') + '</button></div>' +
+      '<p class="note" style="margin:8px 0 0">이의는 이름과 함께 대표님에게만 보여요(팀장도 못 봐요). 건마다 알림은 없고, 처리 안 된 건수를 하루 한 번만 알려 드려요. 답변을 남기면 그 직원에게만 알림이 가요. 점수는 여기서 바꾸지 않아요.</p>' +
+      '<div class="kfil d2pk msk" role="group" aria-label="처리 상태">' + [['open', '미처리 ' + r.open], ['done', '처리완료 ' + r.done], ['all', '전체']].map(function (e) { return '<button type="button" data-saf="' + e[0] + '" aria-pressed="' + (f === e[0]) + '">' + e[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="kfil d2pk msk" role="group" aria-label="보기 방식">' + [['latest', '최신순'], ['group', '항목별로 묶기']].map(function (e) { return '<button type="button" data-sav="' + e[0] + '" aria-pressed="' + (v === e[0]) + '">' + e[1] + '</button>'; }).join('') + '</div><p class="msg" id="saaMsg" role="status"></p>';
+    if (!list.length) return h + '<p class="empty" id="saEmpty">' + (f === 'open' ? '처리할 이의가 없어요.' : '아직 이의가 없어요.') + '</p>';
+    if (v === 'group') {
+      var gs = Object.create(null), ord = [];
+      list.forEach(function (x) { var k = x.week + '|' + x.label; if (!gs[k]) { gs[k] = []; ord.push(k); } gs[k].push(x); });
+      h += ord.map(function (k) { var g = gs[k]; return '<section class="sa-g" data-sag="' + esc(k) + '"><h3>' + esc(g[0].label) + ' <small>' + esc(msRange(g[0].week)) + ' 주 · ' + g.length + '건</small></h3>' + g.map(saCardH).join('') + '</section>'; }).join('');
+    } else h += '<div class="sa-l">' + list.map(saCardH).join('') + '</div>';
+    return h;
+  }
+  function saAdminBind(area) {
+    var say = function (t) { if ($('saaMsg')) $('saaMsg').textContent = t; };
+    var go = function (btn, body, done) {
+      btn.disabled = true;
+      call(Object.assign({ token: state.s.token }, body)).then(function (r) {
+        btn.disabled = false;
+        if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) return say(saErr(r));
+        state.saA = { token: state.s.token, busy: false, data: r }; if (done) done(r); render();
+      }).catch(function () { btn.disabled = false; say(saErr({ error: 'net' })); });
+    };
+    if ($('saaRetry')) $('saaRetry').addEventListener('click', function () { saAdminLoad(); render(); });
+    if ($('saSw')) $('saSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) go(this, { a: 'score_appeal_set', on: on }, function () { refresh(true); }); });
+    area.querySelectorAll('[data-saf]').forEach(function (b) { b.addEventListener('click', function () { state.saF = b.dataset.saf; render(); }); });
+    area.querySelectorAll('[data-sav]').forEach(function (b) { b.addEventListener('click', function () { state.saV = b.dataset.sav; render(); }); });
+    area.querySelectorAll('.sa-c .sap-in').forEach(function (i) { i.addEventListener('input', function () { saUi().rep[i.closest('.sa-c').dataset.said] = i.value; }); });
+    area.querySelectorAll('[data-sa-rep]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.closest('.sa-c'), text = c.querySelector('.sap-in').value.replace(/\s+/g, ' ').trim();
+        if (!text) return say('답변을 한 줄 적어 주세요.');
+        if (text.length > SA_REP) return say('답변은 ' + SA_REP + '자까지 쓸 수 있어요.');
+        go(b, { a: 'score_appeal_reply', id: b.dataset.saRep, text: text }, function () { delete saUi().rep[b.dataset.saRep]; toast('답변을 남겼어요 · 그 직원에게 알림이 갔어요'); });
       });
     });
   }
@@ -6027,6 +6177,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function msBind(area) {
     area.querySelectorAll('#msCard [data-msw]').forEach(function (b) { b.addEventListener('click', function () { msLoad(b.dataset.msw); }); });
     msXBind(area.querySelector('#msCard'));
+    saBind(area.querySelector('#msCard'));
     if ($('msRetry')) $('msRetry').addEventListener('click', function () { msLoad(''); render(); });
   }
   // 대표: 평가 탭 '주간 점수표'
