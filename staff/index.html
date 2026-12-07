@@ -14642,7 +14642,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // ── 🧾 발주 (대표 지시 2026-12-07, 서버 스위치 order_on — 꺼져 있으면 목록에 order 가 없어 탭이 안 보임) ──
   //   직원: 바틀·세트 골라 발주 쓰기 + 내 발주만 · 승인권자(대표·김동기·양진호): 승인·반려·입금 완료 · 대표: 설정·지난 발주(보관함)·CSV.
   //   금액은 화면에서 미리 보여 주기만 하고, 서버가 메뉴 가격으로 다시 계산한다. 손님 이름·테이블·메모는 서버에 암호화돼 저장된다.
-  var OD_PAY = { card: '카드', cash: '현금', unpaid: '미불' }, OD_FL = { '2F': '2층', '3F': '3층' };
+  var OD_PAY = { card: '카드', cash: '현금', unpaid: '미불' }, OD_FL = { '3F': '3층', '2F': '2층' };
   function odWon(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   // 🛡 캡처 억제 (대표 지시 2026-12-07): 웹페이지는 폰 스크린샷을 완전히 막을 수 없어서 — 금액·품목·손님은 누르고 있는 동안만 · 앱 전환·다른 창이면 흐림 · 복사·길게누르기·인쇄 막기 (워터마크는 앱 전체 작업에서 따로)
   function odv(h) { return '<span class="odv"><span class="r">' + h + '</span><span class="m" aria-hidden="true">•••</span></span>'; }   // h = 이미 esc 한 글자
@@ -14781,7 +14781,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   // 발주 쓰기
   function odFormOpen(from) {
-    var f = { fl: '2F', pay: 'card', q: {}, cust: '', table: '', memo: '', from: '' };
+    var f = { fl: '3F', pay: 'card', q: {}, cust: '', table: '', memo: '', from: '' };
     if (from) { f.fl = from.fl; f.pay = from.pay; f.cust = from.cust || ''; f.table = from.table || ''; f.memo = from.memo || ''; f.from = from.id; (from.items || []).forEach(function (i) { f.q[i.id] = i.q; }); }
     state.odForm = f; state.odView = 'new'; render(); window.scrollTo(0, 0);
   }
