@@ -5758,7 +5758,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (d) {
       var m = d.meta, v = djDraftView(R, d);
       h += '<div class="dj-card"><h3>초안 요약</h3><ul class="dj-meta"><li>순위 출처: <b>' + esc(m.src === 'score' ? '앱 주간 점수 순위' : m.src === 'manual' ? '손으로 넣은 순위 목록' : '순위 없음(이름순)') + '</b> · 일하는 DJ ' + esc(m.n) + '명</li>' +
-        '<li>' + esc(m.week) + '주차 ' + (m.consult ? '<b>· 협의 주차</b> <small>(순위 기준으로 먼저 짰어요. 협의해서 고쳐 주세요)</small>' : '<small>· 순위대로 배정하는 주차</small>') + '</li></ul>' +
+        '<li>' + esc(m.week) + '주차 ' + (m.consult ? '<b>· 협의 주차</b> <small>(순위 기준으로 먼저 짰어요. 협의해서 고쳐 주세요)</small>' : '<small>· 순위대로 배정하는 주차</small>' + '<br><small>(주 = 월~일 · 점수표 주 ' + esc(md(m.weekKey)) + '~' + (m.rankWeek ? ' · 순위 출처 점수표 ' + esc(md(m.rankWeek)) + '~' + (m.rankStale ? ' ⚠️ 오래된 점수표' : '') : '') + ')</small>') + '</li></ul>' +
         '<div class="dj-tot" style="margin-top:8px">' + m.people.map(function (p) { return '<span>' + esc(p.name) + (p.tier ? ' · ' + esc(DJ_TIER[p.tier]) : '') + ' ' + esc(p.total) + '타임</span>'; }).join('') + '</div></div>';
       h += djWarnH(d.warns, '초안에 붙는 경고예요. 고쳐서 저장할 때 다시 검사해요.');
       h += '<div class="dj-pair">' + djMusicH(v) + djLightH(v) + '</div>';
@@ -5776,7 +5776,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       h += '<details class="dj-hist"><summary>⚙️ 짜기 설정 (대표)</summary><div class="dj-cfg" style="margin-bottom:12px">' +
         '<label>시작' + sel('djCs', DJ_TIMES, c.start) + '</label><label>끝' + sel('djCe', DJ_TIMES, c.end) + '</label>' +
         '<label>3층 칸(분)' + sel('djC3', [20, 30, 40, 50, 60, 90, 120], c.m3) + '</label><label>2층 칸(분)' + sel('djC2', [20, 30, 40, 50, 60, 90, 120], c.m2) + '</label>' +
-        '<label>조명 칸(분)' + sel('djCl', [20, 30, 40, 50, 60, 90, 120], c.ml) + '</label><label>주차 세는 법<select id="djCw"><option value="dom"' + (c.weekBy === 'dom' ? ' selected' : '') + '>1~7일=1주차</option><option value="monday"' + (c.weekBy === 'monday' ? ' selected' : '') + '>월요일 시작 주</option></select></label>' +
+        '<label>조명 칸(분)' + sel('djCl', [20, 30, 40, 50, 60, 90, 120], c.ml) + '</label>' +
         '<label>피크 시작' + sel('djCps', DJ_TIMES, c.peakS) + '</label><label>피크 끝' + sel('djCpe', DJ_TIMES, c.peakE) + '</label>' +
         '<label>순위대로 짜는 주차<select id="djCr"><option value="1,2"' + (c.rankWeeks.join() === '1,2' ? ' selected' : '') + '>1·2주차</option><option value="1,2,3"' + (c.rankWeeks.join() === '1,2,3' ? ' selected' : '') + '>1~3주차</option><option value="1,2,3,4,5"' + (c.rankWeeks.join() === '1,2,3,4,5' ? ' selected' : '') + '>모든 주차</option></select></label>' +
         '<label>순위 동점<select id="djCt"><option value="name"' + (c.tie === 'name' ? ' selected' : '') + '>이름순</option><option value="account"' + (c.tie === 'account' ? ' selected' : '') + '>계정 만든 순</option></select></label>' +
@@ -5812,7 +5812,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     });
     if ($('djCfgSave')) $('djCfgSave').addEventListener('click', function () {
       var m = $('djCfgM'), v = function (i) { return $(i).value; };
-      var plan = { start: v('djCs'), end: v('djCe'), m3: +v('djC3'), m2: +v('djC2'), ml: +v('djCl'), weekBy: v('djCw'), peakS: v('djCps'), peakE: v('djCpe'), rankWeeks: v('djCr').split(',').map(Number), tie: v('djCt') };
+      var plan = { start: v('djCs'), end: v('djCe'), m3: +v('djC3'), m2: +v('djC2'), ml: +v('djCl'), peakS: v('djCps'), peakE: v('djCpe'), rankWeeks: v('djCr').split(',').map(Number), tie: v('djCt') };
       this.disabled = true;
       call({ a: 'dj_set', token: S.token, plan: plan }).then(function (r) { $('djCfgSave').disabled = false; if (r.ok) { m.textContent = '설정을 저장했어요.'; djLoad(S.week, true); } else m.textContent = r.error === 'bad' ? '값을 확인해 주세요(시작이 끝보다 앞이어야 해요).' : djErr(r); }, function () { $('djCfgSave').disabled = false; m.textContent = DJ_ERR.net; });
     });
