@@ -3454,6 +3454,21 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
 .incwarn { border: 1px solid var(--warn); background: rgba(255,176,32,.1); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14px; }
 .incfoot { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 0; }
 @media print { body.odon #listArea, body.odon #sheet { display: none !important; } body.odon::after { content: '발주 화면은 인쇄할 수 없어요'; display: block; padding: 40px; font-size: 20px; } }
+/* 📱 탭바 '펼치기' (2026-12-08 대표): 오른쪽 끝 ▲/▼ 버튼(옛 더보기 자리)을 누르면 4개 밖의 메뉴가 탭바 위 4열 줄로 열림. 기본 닫힘, 기기별 기억(gs_dock_open) */
+.tabxpn { display: none; }
+@media (max-width: 899px) {
+  body.hasbar.dkopen:not(.kbd):not(.popmode):not(.dmfix) { --bbh: calc(58px + var(--dkx, 0px)); }
+  body.hasbar:not(.kbd):not(.popmode):not(.dmfix) .tabxpn:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); position: absolute; left: 0; right: 0; bottom: 100%; padding: 4px 4px 2px; background: rgba(20,17,17,.97); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line-2); animation: tabxin .18s ease-out; }
+  html:where([data-theme="light"]) .tabxpn { background: rgba(255,255,255,.97); }
+  body.hasbar .tabmore .tsv { transition: transform .2s ease; }
+  body.hasbar.dkopen .tabmore .tsv { transform: rotate(180deg); }
+  .tabxpn .xt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 54px; padding: 6px 2px 4px; border: 0; background: none; color: var(--muted); font-size: 12px; line-height: 1.2; font-weight: 700; cursor: pointer; }
+  .tabxpn .xt span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabxpn .xt.on { color: var(--g-ink, var(--g)); font-weight: 900; }
+  .tabxpn .xt .n { position: absolute; top: 3px; right: calc(50% - 26px); min-width: 17px; padding: 0 4px; border-radius: 9px; background: #ff3b5c; color: #fff; font-size: 10px; line-height: 17px; text-align: center; }
+}
+@keyframes tabxin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tabxpn { animation: none; } body.hasbar .tabmore .tsv { transition: none; } }
 </style>
 <link rel="stylesheet" href="/staff/l26-dj-feedback.css">
 </head>
@@ -3518,6 +3533,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
 
   <section id="appView" hidden>
     <div class="tabbar nomore" id="tabBar">
+    <div class="tabxpn" id="tabXP" hidden role="group" aria-label="메뉴 더 보기"></div>
     <nav class="tabs" role="tablist" aria-label="스태프 메뉴" id="tabs">
       <button type="button" role="tab" data-tab="all" aria-selected="false" hidden>📡 전체</button>
       <button type="button" role="tab" data-tab="gate" aria-selected="false" hidden>🚪 입구</button>
@@ -3542,7 +3558,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       <button type="button" role="tab" data-tab="work" aria-selected="false" hidden>🕘 근무표</button>
       <button type="button" role="tab" data-tab="evaluation" aria-selected="false" hidden>평가</button>
     </nav>
-    <button type="button" class="tabmore" id="tabMore" hidden aria-haspopup="dialog"><span class="ti tsvi" aria-hidden="true"><svg class="tsv" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span><span class="tml">더보기</span><span class="dot" id="tabMoreDot" hidden></span></button>
+    <button type="button" class="tabmore" id="tabMore" hidden aria-expanded="false" aria-controls="tabXP"><span class="ti tsvi" aria-hidden="true"><svg class="tsv" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span><span class="tml" id="tabMoreL">펼치기</span><span class="dot" id="tabMoreDot" hidden></span></button>
     </div>
     <p class="tabedit" id="tabEditW"><button type="button" class="tabeditb" id="tabEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>탭 순서</button></p>
     <nav id="loungeQuick" class="lounge-quick" aria-label="라운지 빠른 메뉴 / Lounge shortcuts" hidden></nav>
@@ -4544,8 +4560,9 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var more = $('tabMore'), on = state.tabOver.indexOf(state.tab) >= 0, cnt = state.tabOver.reduce(function (s, t) { return s + ((L[t] && L[t][1]) || 0); }, 0);
     more.hidden = !over.length; more.classList.toggle('on', on);
     if (on) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
-    $('tabMoreDot').hidden = !cnt; $('tabMoreDot').textContent = cnt > 99 ? '99+' : cnt || ''; more.setAttribute('aria-label', '더보기' + (cnt ? ' · 새 소식 ' + cnt : ''));
+    $('tabMoreDot').hidden = !cnt; $('tabMoreDot').textContent = cnt > 99 ? '99+' : cnt || ''; 
     if (!nav.contains(document.activeElement)) nav.scrollLeft = 0;
+    dockPaint();
   }
   function moreSheet() {
     var L = state.tabLabels || {};
@@ -4561,7 +4578,30 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if ($('moreMe')) $('moreMe').addEventListener('click', function () { close(); if (state.data) goTab('me'); });
     if ($('moreAl')) $('moreAl').addEventListener('click', function () { close(); alertsSheet(); });
   }
-  $('tabMore').addEventListener('click', function () { if (state.s && state.data) moreSheet(); });
+  $('tabMore').addEventListener('click', function () { if (!state.s || !state.data) return; dkSave(!dkOpen()); dockPaint(); dmFitSoon(); });
+  // 📱 탭바 펼치기: 더보기 안의 메뉴(state.tabOver)를 탭바 위 줄로 — 같은 항목·권한·배지. 펼침은 이 기기에 기억
+  var DK_KEY = 'gs_dock_open', DK_COUNT = 3, DK_PICK = [];   // 펼친 줄 = 더보기 목록 앞 DK_COUNT(3)개 + '더보기'. 골라 쓰려면 DK_PICK 에 탭 id (예: ['order','inc','rsv'])
+  function dkOpen() { try { return localStorage.getItem(DK_KEY) === '1'; } catch (e) { return false; } }
+  function dkSave(v) { try { localStorage.setItem(DK_KEY, v ? '1' : '0'); } catch (e) {} }
+  function dockPaint() {
+    var L = state.tabLabels || {}, ov = state.tabOver || [], pn = $('tabXP'), b = document.body, more = $('tabMore');
+    if (!pn) return;
+    var on = !!BB_MQ && BB_MQ.matches && ov.length > 0, open = on && dkOpen();
+    pn.hidden = !open; b.classList.toggle('dkopen', open);
+    more.setAttribute('aria-expanded', open ? 'true' : 'false'); $('tabMoreL').textContent = open ? '접기' : '펼치기';
+    var cnt = ov.reduce(function (n, t) { return n + ((L[t] && L[t][1]) || 0); }, 0);
+    more.setAttribute('aria-label', (open ? '메뉴 접기' : '메뉴 펼치기') + (cnt ? ' · 새 소식 ' + cnt : ''));
+    if (!open) { b.style.removeProperty('--dkx'); pn.innerHTML = ''; return; }
+    var pk = DK_PICK.length ? DK_PICK.filter(function (t) { return ov.indexOf(t) >= 0; }).slice(0, DK_COUNT) : ov.slice(0, DK_COUNT);
+    var rest = ov.filter(function (t) { return pk.indexOf(t) < 0; }), rc = rest.reduce(function (n, t) { return n + ((L[t] && L[t][1]) || 0); }, 0), rcur = rest.indexOf(state.tab) >= 0;
+    pn.innerHTML = pk.map(function (t) {
+      var l = L[t] || [t, 0], m = TAB_EMO.exec(l[0]), cur = t === state.tab;
+      return '<button type="button" class="xt' + (cur ? ' on' : '') + '" data-xtab="' + esc(t) + '"' + (cur ? ' aria-current="page"' : '') + '><i class="ti tsvi" aria-hidden="true">' + (tabSvg(t) || esc(m ? m[1] : TAB_ICON[t] || '•')) + '</i><span>' + esc(m ? m[2] : l[0]) + '</span>' + (l[1] ? '<b class="n">' + (l[1] > 99 ? '99+' : l[1]) + '</b>' : '') + '</button>';
+    }).join('') + '<button type="button" class="xt' + (rcur ? ' on' : '') + '" data-xall="1"><i class="ti tsvi" aria-hidden="true"><svg class="tsv" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></i><span>더보기</span>' + (rc ? '<b class="n">' + (rc > 99 ? '99+' : rc) + '</b>' : '') + '</button>';
+    b.style.setProperty('--dkx', pn.offsetHeight + 'px');
+  }
+  $('tabXP').addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('button.xt'); if (!t || !state.s || !state.data) return; if (t.dataset.xall) moreSheet(); else goTab(t.dataset.xtab); });
+  window.addEventListener('resize', function () { if (dkOpen()) dockPaint(); });
   $('tabs').addEventListener('focusout', function () { var n = this; setTimeout(function () { if (!n.contains(document.activeElement)) n.scrollLeft = 0; }, 0); });
   if (BB_MQ) { var bbCh = function () { renderTabsOnly(); }; if (BB_MQ.addEventListener) BB_MQ.addEventListener('change', bbCh); else if (BB_MQ.addListener) BB_MQ.addListener(bbCh); }
   // 폰에서 글 쓰는 동안(키보드)은 아래 탭바를 숨겨 입력줄을 가리지 않게
