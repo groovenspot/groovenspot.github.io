@@ -3293,6 +3293,61 @@
     }
   },
   {
+    "date": "2026-12-07",
+    "title": "MONDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "ROAD",
+        "ZINO",
+        "MUMU",
+        "UZI",
+        "ZINO",
+        "TARO",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "N",
+        "UZI",
+        "TARO",
+        "ROAD",
+        "MUMU",
+        "EZZY",
+        "ZET DIA",
+        "A:ETH",
+        "KUPA",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-07.webp"
+  },
+  {
+    "date": "2026-12-08",
+    "title": "SPOT DAY",
+    "floor": "3F",
+    "open": "21:30",
+    "lineup": {
+      "3F": [
+        "N",
+        "TARO",
+        "MUMU",
+        "EZZY",
+        "WOOK2",
+        "DIA",
+        "ZET",
+        "BILL X A:ETH",
+        "KUPA",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-08.webp",
+    "desc": {
+      "ko": "3층 EDM 존 단독 운영",
+      "en": "3F EDM zone only"
+    }
+  },
+  {
     "date": "2026-12-12",
     "title": "VIP PARTY with LXX HOWL",
     "floor": "2F+3F",
