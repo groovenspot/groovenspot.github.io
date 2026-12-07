@@ -6632,8 +6632,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var di = state.wkDay, dday = addDays(w.start, di);
     var tLate = 0, tOpen = 0, tN = 0; w.rows.forEach(function (r) { tLate += r.lateN || 0; tOpen += r.open || 0; r.days.forEach(function (x) { if (x) tN++; }); });
     // 👥 팀장 기능 (2026-12-07, 대표가 켰을 때만): L.on · 팀장이면 mine(자기 팀원만 내려옴) · 📍 G = 출근 위치 확인
-    var L = w.lead || {}, G = w.geo || {}, mine = !!L.on && L.scope === 'team', boss = !mine;
-    var h = '<div class="gh"><div><h1>근무표</h1><span class="range">' + (mine ? esc(L.team) + ' 팀원만 보여요 · 기록을 누르면 고치기' : L.on ? '대표님은 전체, 팀장은 자기 팀원만 봐요 · 기록을 누르면 고치기' : '대표님만 보여요 · 기록을 누르면 시간 고치기') + '</span></div></div>' +
+    var L = w.lead || {}, G = w.geo || {}, wide = !!L.on && L.scope === 'wide', mine = !!L.on && (L.scope === 'team' || wide), boss = !mine;   // 🌐 wide: 전 직원 담당(김동기·양진호, 2026-12-07)
+    var h = '<div class="gh"><div><h1>근무표</h1><span class="range">' + (wide ? '전 직원 근무표예요 (본인 기록은 대표님만) · 기록을 누르면 고치기' : mine ? esc(L.team) + ' 팀원만 보여요 · 기록을 누르면 고치기' : L.on ? '대표님은 전체, 팀장은 자기 팀원만 봐요 · 기록을 누르면 고치기' : '대표님만 보여요 · 기록을 누르면 시간 고치기') + '</span></div></div>' +
       '<div class="wweek"><button type="button" class="btn wnb" data-wks="' + esc(prev) + '" aria-label="지난주">‹</button><div class="wwk"><b>' + esc(md(w.start)) + '(월) ~ ' + esc(md(w.end)) + '(일)</b><small>' + (thisWk ? '이번 주' : '영업일') + '</small></div>' +
       (next <= w.today ? '<button type="button" class="btn wnb" data-wks="' + esc(next) + '" aria-label="다음 주">›</button>' : '<span class="wnb off" aria-hidden="true"></span>') + '</div>';
     h += '<div class="wstat"><div><span>출근 기록</span><b>' + tN + '<small>건</small></b></div><div class="' + (tLate ? 'bad' : '') + '"><span>지각</span><b>' + tLate + '<small>번</small></b></div><div class="' + (tOpen ? 'warn' : '') + '"><span>퇴근 안 찍음</span><b>' + tOpen + '<small>건</small></b></div></div>';
@@ -6654,7 +6654,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
         return '<tr><th>' + esc(r.name) + nickH(r.name) + '<small>' + esc(r.team) + (r.open ? ' · 퇴근 안 찍음 ' + r.open : '') + '</small></th><td>' + r.n + '일</td><td>' + hm(r.mins) + '</td><td' + (r.lateN ? ' class="bad"' : '') + '>' + (r.lateN ? r.lateN + '번 · ' + r.late + '분' : '-') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     }
-    if (!w.rows.length) h += '<p class="empty">' + (mine ? '이 주에 찍힌 팀원 출근이 없어요.' : '이 주에 찍힌 출근이 없어요.') + '</p>';
+    if (!w.rows.length) h += '<p class="empty">' + (mine && !wide ? '이 주에 찍힌 팀원 출근이 없어요.' : '이 주에 찍힌 출근이 없어요.') + '</p>';
     else h += '<details class="wgrid"><summary>요일별 전체 표로 보기</summary><div class="wtab"><table><thead><tr><th class="wn">이름</th>' + DOW.map(function (x, i) { return '<th>' + x + ' <small>' + esc(md(addDays(w.start, i))) + '</small></th>'; }).join('') + '<th class="ws">합계</th></tr></thead><tbody>' + w.rows.map(function (r) {
       return '<tr><th>' + esc(r.name) + nickH(r.name) + '<small>' + esc(r.team) + '</small></th>' + r.days.map(function (x, i) {
         if (!x) return boss ? '<td><button type="button" class="wc empty" data-wadd="' + esc(r.name) + '|' + esc(addDays(w.start, i)) + '">·</button></td>' : '<td><span class="wc empty">·</span></td>';
@@ -6746,7 +6746,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     var ps = w.plans || [], lg = w.planLog || [];
     return '<details class="wgrid wpland"' + (state.wkPlanOpen ? ' open' : '') + '><summary>🗓 출근·퇴근 예정 시각 (' + ps.filter(function (p) { return p.plan; }).length + '/' + ps.length + '명 설정)</summary>' +
       '<p class="note" style="margin:6px 0 10px">예정 시각보다 늦게 출근 버튼을 누르면 자동으로 지각이에요. 바꾼 설정은 <b>다음 출근부터</b> 적용되고 지난 기록은 그대로예요. 설정이 없는 사람은 기본 기준을 따라요.</p>' +
-      '<button type="button" class="btn btn-hot" id="wpTeam" style="width:100%;margin:0 0 10px">' + (mine ? '우리 팀 전체에 한 번에 적용' : '팀 전체에 한 번에 적용') + '</button>' +
+      '<button type="button" class="btn btn-hot" id="wpTeam" style="width:100%;margin:0 0 10px">' + (mine && (w.lead || {}).scope !== 'wide' ? '우리 팀 전체에 한 번에 적용' : '팀 전체에 한 번에 적용') + '</button>' +
       (ps.length ? '<div class="wpl">' + ps.map(function (p) {
         return '<div class="wnr"><span class="wpn"><b>' + esc(p.name) + '</b>' + nickH(p.name) + '<small>' + esc(p.team) + (p.role === '팀장' ? ' · 팀장' : '') + '</small><small class="wpt' + (p.plan ? ' on' : '') + '">' + (p.plan ? esc(wkPlanTxt(p.plan)) : '설정 없음 · 기본 ' + esc(p.std.wd) + ' (금·토 ' + esc(p.std.we) + ')') + '</small></span><button type="button" class="btn" data-wpe="' + esc(p.name) + '">' + (p.plan ? '바꾸기' : '설정') + '</button></div>';
       }).join('') + '</div>' : '<p class="empty">설정할 팀원이 없어요.</p>') +
