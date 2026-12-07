@@ -14665,10 +14665,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var keyH = r.key === 'ok' ? '<span class="odk ok">암호화 열쇠 있음</span>' : r.key === 'nokey' ? '<span class="odk bad">암호화 열쇠(ORDER_KEY) 없음 — 넣기 전에는 켤 수 없어요</span>' : '<span class="odk bad">열쇠가 처음 것과 달라요 — 저장이 막혀 있어요</span>';
       var menuH = r.menu ? '메뉴 ' + r.menu.n + '개 · ' + esc(String(r.menu.at).slice(0, 16)) + ' 맞춤' : '아직 메뉴가 없어요';
       var siteH = r.siteOk ? (r.siteSame ? '<span class="odk ok">홈페이지 메뉴와 같아요</span>' : '<span class="odk warn">홈페이지 메뉴(' + r.siteN + '개)와 달라요</span>') : '<span class="odk warn">홈페이지 메뉴를 못 읽었어요</span>';
-      var h = '<div class="wsw"><div><b>직원에게 발주 탭 보여 주기</b><small>' + (r.on ? (r.live ? '켜짐 · 직원은 내 발주만, 승인권자는 전체를 봐요' : '켜져 있지만 열쇠 문제로 멈춤') : '꺼짐 · 직원에게는 아무것도 안 보여요 (지금까지와 같아요)') + '</small></div>' +
+      var h = '<div class="wsw"><div><b>발주 탭 켜기</b><small>' + (r.on ? (r.live ? (r.scope === 'all' ? '켜짐 · 직원은 내 발주만, 승인권자는 전체를 봐요' : '켜짐 · 대표님만 보여요') : '켜져 있지만 열쇠 문제로 멈춤') : '꺼짐 · 아무에게도 안 보여요 (지금까지와 같아요)') + '</small></div>' +
         '<button type="button" class="btn' + (r.on ? '' : ' btn-hot') + '" id="odSw" data-on="' + (r.on ? '0' : '1') + '">' + (r.on ? '끄기' : '켜기') + '</button></div>' +
         '<p class="odline">' + keyH + '</p><p class="odline">' + menuH + ' · ' + siteH + '</p>' +
         (r.siteOk && !r.siteSame ? '<button type="button" class="btn" id="odMenu">홈페이지 메뉴로 맞추기</button>' : '') +
+        '<p class="lb">누가 보나요</p><div class="odrow"><select id="odScope"><option value="boss"' + (r.scope === 'all' ? '' : ' selected') + '>대표님만</option><option value="all"' + (r.scope === 'all' ? ' selected' : '') + '>직원도 (내 발주만 · 승인권자는 전체)</option></select><button type="button" class="btn" id="odScopeGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">승인권자 <small>대표님은 늘 포함 · 쉼표로 구분</small></p><div class="odrow"><input id="odNames" value="' + esc(r.names.join(', ')) + '"><button type="button" class="btn" id="odNamesGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">보관 기간</p><div class="odrow"><select id="odKeep">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '"' + (n === r.keep ? ' selected' : '') + '>' + n + '년</option>'; }).join('') + '</select><button type="button" class="btn" id="odKeepGo" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="note">진행 중 ' + r.open + '건 · 지난 발주 ' + r.arch + '건' + (r.expired ? ' · 보관 기간 지난 것 ' + r.expired + '건' : '') + '</p>' +
@@ -14678,6 +14679,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       $('odSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'od_set', on: on }); });
       if ($('odMenu')) $('odMenu').addEventListener('click', function () { send(this, { a: 'od_set', menu: site }); });
       $('odNamesGo').addEventListener('click', function () { send(this, { a: 'od_set', names: $('odNames').value.split(/[,，·\n]/).map(function (s) { return s.trim(); }).filter(String) }); });
+      $('odScopeGo').addEventListener('click', function () { send(this, { a: 'od_set', scope: $('odScope').value }); });
       $('odKeepGo').addEventListener('click', function () { send(this, { a: 'od_set', keep: +$('odKeep').value }); });
       $('odArchGo').addEventListener('click', function () { odArchSheet(''); });
     };
