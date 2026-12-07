@@ -3265,6 +3265,77 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   <form class="chatf" id="chatF"><label class="chatpic" aria-label="사진·영상 올리기" title="사진·영상"><svg class="cmi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" id="chatFile" accept="image/*,video/*" multiple hidden></label><textarea id="chatIn" rows="1" maxlength="1000" placeholder="메시지" autocomplete="off"></textarea><button class="btn btn-hot" type="submit">보내기</button></form>
 </section>
 
+<script>
+/* 🔏 캡처 유출 추적 워터마크 (2026-12-07): 로그인한 동안 모든 화면 맨 위에 "이름 · MM/DD HH:mm"(한국 시각)을 비스듬히 반복해 깐다.
+   - 덮개 하나(#gwm) + SVG 배경 한 장 — 글자 DOM 을 만들지 않는다. 클릭은 그대로 아래로(pointer-events:none).
+   - 지우거나 스타일을 바꾸면 바로 다시 붙인다(MutationObserver). 인쇄에도 남는다.
+   - 앱은 window.grooveWm.set(이름) 으로 켜고(로그인·계정 바뀜), set('') 으로 끈다(로그아웃). 발주 등 화면별 워터마크는 따로 만들지 않는다. */
+(function () {
+  'use strict';
+  var root = document.documentElement, el = null, css = null, who = '', txt = '', timer = 0, mo = null, fixing = false;
+  var STYLE = 'position:fixed!important;inset:-64px!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;visibility:visible!important;opacity:1!important;'
+    + 'background-repeat:repeat!important;background-position:0 0!important;transform:none!important;filter:none!important;clip-path:none!important;margin:0!important;padding:0!important;border:0!important;width:auto!important;height:auto!important;';
+  var PRINT = '@media print{#gwm{position:fixed!important;inset:0!important;display:block!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;background-image:var(--gwm-p)!important}}';
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp() { var d = new Date(Date.now() + 9 * 3600e3); return pad(d.getUTCMonth() + 1) + '/' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+  function xml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; }); }
+  // 타일 하나에 두 줄(반 칸 어긋나게) → 반복하면 엇갈린 격자. 28도 기울임.
+  // 기울인 글자가 타일 끝에서 잘리지 않게, 각 글자를 위·아래·옆 타일 자리에도 한 번씩 더 찍는다(이어 붙이면 끊김 없이 이어짐).
+  function svg(t, fill, stroke) {
+    var W = 300, H = 190, uses = '', at = [[W / 2, H / 4], [0, H * 3 / 4]];
+    at.forEach(function (q) { for (var dx = -W; dx <= W; dx += W) for (var dy = -H; dy <= H; dy += H) uses += '<use href="#t" transform="translate(' + (q[0] + dx) + ' ' + (q[1] + dy) + ') rotate(-28)"/>'; });
+    var body = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><defs><text id="t" x="0" y="0" font-family="-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',\'Noto Sans KR\',\'Malgun Gothic\',sans-serif" font-size="15" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.7" paint-order="stroke">' + xml(t) + '</text></defs>' + uses + '</svg>';
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(body) + '")';
+  }
+  function paint() {   // 글자가 바뀔 때만 다시 그린다(1분에 한 번)
+    if (!el) return;
+    var light = root.getAttribute('data-theme') === 'light';
+    var t = who + ' · ' + stamp(), key = t + (light ? '|l' : '|d');
+    if (key === txt && el.style.backgroundImage) return;
+    txt = key;
+    var bg = light ? svg(t, 'rgba(0,0,0,0.11)', 'rgba(255,255,255,0.10)') : svg(t, 'rgba(255,255,255,0.13)', 'rgba(0,0,0,0.12)');
+    el.setAttribute('style', STYLE + '--gwm-s:' + bg + ';--gwm-p:' + svg(t, 'rgba(0,0,0,0.16)', 'rgba(255,255,255,0)') + ';background-image:var(--gwm-s);');   // 인쇄 땐 아래 @media print 가 진한 글씨로 바꿔 끼운다
+  }
+  function tick() { clearTimeout(timer); if (!who) return; paint(); timer = setTimeout(tick, 60000 - Date.now() % 60000 + 50); }
+  function attach() {   // 덮개가 없거나 떨어졌거나 건드려졌으면 다시
+    if (!who) return;
+    fixing = true;
+    if (!el) { el = document.createElement('div'); el.id = 'gwm'; el.setAttribute('aria-hidden', 'true'); txt = ''; }
+    if (el.id !== 'gwm') el.id = 'gwm';
+    if (el.attributes.length > 3 || el.className) { var keep = el.getAttribute('style'); while (el.attributes.length) el.removeAttribute(el.attributes[0].name); el.id = 'gwm'; el.setAttribute('aria-hidden', 'true'); if (keep) el.setAttribute('style', keep); }
+    if (!css || css.parentNode !== el || css.textContent !== PRINT) { css = document.createElement('style'); css.textContent = PRINT; while (el.firstChild) el.removeChild(el.firstChild); el.appendChild(css); }
+    else if (el.childNodes.length !== 1) { while (el.firstChild) el.removeChild(el.firstChild); el.appendChild(css); }
+    if (el.parentNode !== root) root.appendChild(el);
+    if (el.getAttribute('style') == null || el.getAttribute('style').indexOf(STYLE) !== 0) txt = '';
+    paint();
+    if (mo) mo.takeRecords();
+    fixing = false;
+  }
+  function watch() {
+    if (mo || !window.MutationObserver) return;
+    mo = new MutationObserver(function (list) {
+      if (fixing) return;
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.target === root && m.type === 'attributes') { if (who) paint(); continue; }   // 밝은/어두운 화면 바뀜
+        if (!who) return;
+        return attach();
+      }
+    });
+    mo.observe(root, { childList: true, attributes: true, attributeFilter: ['data-theme'] });
+  }
+  function watchEl() { if (mo && el) { mo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); } }
+  window.grooveWm = Object.freeze({
+    set: function (name) {
+      name = String(name == null ? '' : name).trim();
+      if (!name) { who = ''; clearTimeout(timer); fixing = true; if (el && el.parentNode) el.parentNode.removeChild(el); el = null; css = null; txt = ''; if (mo) mo.takeRecords(); fixing = false; return; }
+      who = name; txt = ''; watch(); attach(); watchEl(); tick();
+    },
+    get name() { return who; }
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && who) { attach(); tick(); } });
+})();
+</script>
 <script src="/assets/vendor/qrcode-generator-1.4.4.js"></script>
 <script src="/assets/media-share.js?v=2"></script>
 <script src="/staff/l26-followers.js"></script>
@@ -3608,6 +3679,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     state.bview = 'list'; state.btag = ''; state.bpost = null; state.comp = null; state.cdraft = {}; state.dm = null; state.dmView = 'list'; state.dmWith = ''; state.chat = null; state.chatDrafts = {}; state.dmDraft = {}; state.dmPick = false;
     Object.keys(state.imgs).forEach(function (k) { try { URL.revokeObjectURL(state.imgs[k]); } catch (e) {} }); state.imgs = {};
     if ($('bell')) $('bell').hidden = true;
+    try { window.grooveWm && window.grooveWm.set(''); } catch (e) {}   // 🔏 로그인 화면엔 워터마크 없음
     $('who').hidden = true; show('loginView'); busy(false);
     seg(false);
     $('loginMsg').textContent = msg || '';
@@ -3669,6 +3741,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   // 비밀번호 바꾸기는 내 정보와 같은 me_pw(old·pw). 다시 열어도(새로고침) 바꿀 때까지 이 화면 — 그때는 임시 비밀번호를 한 번 더 넣는다.
   function mustChangeView() {
     if (!state.s) return toLogin('');
+    try { window.grooveWm && window.grooveWm.set(''); } catch (e) {}   // 🔏 로그인 화면엔 워터마크 없음
     $('who').hidden = true; show('loginView'); busy(false);
     document.querySelector('#loginView .seg').hidden = true; $('loginForm').hidden = true; $('joinForm').hidden = true; $('pwForm').hidden = false;
     $('pwWho').textContent = state.s.name; $('pwUser').value = state.s.name; $('pwMsg').className = 'msg'; $('pwMsg').textContent = '';
@@ -3717,6 +3790,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   function setWho() {
     var s = state.s;
     $('whoName').textContent = s.name;
+    try { window.grooveWm && window.grooveWm.set(s.name); } catch (e) {}   // 🔏 캡처 추적 워터마크(이름 바뀌면 같이)
     $('whoTeam').innerHTML = (s.admin ? roleChip('관리자') : roleChip(s.role || (s.lead ? '팀장' : ''))) + (s.team ? ' ' + teamChip(s.team) : '');
   }
   function openApp() {
