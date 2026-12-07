@@ -2461,6 +2461,25 @@ html:where([data-theme="light"]) .wwk small { color: var(--g-ink); }
 .msi .bar { height: 6px; border-radius: 3px; background: var(--card-2); overflow: hidden; }
 .msi .bar i { display: block; height: 100%; background: var(--g); border-radius: 3px; }
 .msi p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.msi .r, .msi .bar { min-width: 0; } .msi span.bar { display: block; }
+.msi-t { display: grid; gap: 5px; width: 100%; min-height: 44px; margin: -6px 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msi-t:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; border-radius: 8px; }
+.msi-t .chev { display: inline-block; width: 8px; height: 8px; margin: 0 2px 2px 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .18s ease; }
+.msi-t[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-bottom: -2px; }
+.msi li.x[data-open] > .msi-t .r b { color: var(--g-ink, var(--g)); }
+.msx { display: grid; gap: 10px; margin-top: 4px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+.msx[hidden] { display: none; }
+.msx-d { margin: 0; display: grid; gap: 6px; }
+.msx-d div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
+.msx-d dt { color: var(--muted); font-size: 13px; font-weight: 700; flex: none; max-width: 45%; overflow-wrap: anywhere; }
+.msx-d dd { margin: 0; font-size: 14px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.msx-p { display: grid; gap: 4px; } .msx-p .bar { height: 8px; border-radius: 4px; background: var(--card-2); overflow: hidden; display: block; }
+.msx-p .bar i { display: block; height: 100%; background: var(--g); border-radius: 4px; }
+.msx-p small { color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.msi .msx-c { padding: 10px 12px; border-radius: 10px; background: var(--card-2); color: var(--txt); font-size: 13px; }
+.msx-c b { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.msi .msx-t { color: var(--g-ink, var(--g)); font-weight: 800; }
+.msc .msx-hint { margin: -2px 0 10px; font-size: 12px; color: var(--muted); }
 .mst { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .mst li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); }
 .mst li.me { box-shadow: 0 0 0 1px var(--g) inset; }
@@ -5261,12 +5280,38 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     };
     call({ a: 'score_me', token: q.token, week: q.week }).then(fin, function () { fin({ error: 'net' }); });
   }
-  function msItemsH(items) {
-    return '<ul class="msi">' + (items || []).map(function (x) {
+  // 항목 상세(선택): detail [[이름, 값]…] · pct 0~1(팀 1위 대비) · calc 계산 방법 · tip 점수 올리는 법 — 하나라도 있으면 눌러서 펼침(처음엔 첫 항목만 열림)
+  function msPct(x) { var v = x && x.pct; return v != null && v !== '' && isFinite(+v) && +v >= 0 && +v <= 1 ? +v : null; }
+  function msDet(x) { return x && Array.isArray(x.detail) ? x.detail.filter(function (l) { return Array.isArray(l) && (l[0] != null || l[1] != null); }).slice(0, 8) : []; }
+  function msHasX(x) { return !!(x && (msDet(x).length || msPct(x) != null || x.calc || x.tip)); }
+  var msXN = 0;
+  function msItemsH(items, pfx) {
+    items = items || []; pfx = String(pfx || 'me');
+    var open = state.msOpen = state.msOpen || {}, first = -1;
+    items.some(function (x, i) { if (msHasX(x)) { first = i; return true; } return false; });
+    return '<ul class="msi">' + items.map(function (x, i) {
       var wait = x.score == null, mx = x.max != null && +x.max > 0 ? +x.max : 0, pct = !wait && mx ? Math.max(0, Math.min(100, Math.round(+x.score / mx * 100))) : 0;
-      return '<li><div class="r"><b>' + esc(x.label) + '</b>' + (wait ? '<span class="wait">집계 준비 중</span>' : '<span>' + esc(msN(x.score)) + (mx ? '<i> / ' + esc(msN(mx)) + '</i>' : '점') + '</span>') + '</div>' +
-        (!wait && mx ? '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '</li>';
+      var head = '<span class="r"><b>' + esc(x.label) + '</b>' + (wait ? '<span class="wait">집계 준비 중</span>' : '<span>' + esc(msN(x.score)) + (mx ? '<i> / ' + esc(msN(mx)) + '</i>' : '점') + '</span>') + '</span>' +
+        (!wait && mx ? '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' : ''), note = x.note ? '<p>' + esc(x.note) + '</p>' : '';
+      if (!msHasX(x)) return '<li>' + head + note + '</li>';
+      var k = pfx + '|' + i + '|' + x.label, on = open[k] != null ? !!open[k] : i === first, id = 'msx' + (++msXN), d = msDet(x), p = msPct(x);
+      head = head.replace('</span></span>', '<em class="chev" aria-hidden="true"></em></span></span>');   // 점수(또는 '집계 준비 중') 오른쪽에 ⌄
+      var body = (d.length ? '<dl class="msx-d">' + d.map(function (l) { return '<div><dt>' + esc(l[0] == null ? '' : l[0]) + '</dt><dd>' + esc(l[1] == null ? '' : l[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+        (p != null ? '<div class="msx-p"><span class="bar" aria-hidden="true"><i style="width:' + Math.round(p * 100) + '%"></i></span><small>팀 1위 대비 ' + Math.round(p * 100) + '%</small></div>' : '') +
+        (x.calc ? '<p class="msx-c"><b>계산 방법</b>' + esc(x.calc) + '</p>' : '') + (x.tip ? '<p class="msx-t">💡 ' + esc(x.tip) + '</p>' : '');
+      return '<li class="x"' + (on ? ' data-open' : '') + '><button type="button" class="msi-t" data-msx="' + esc(k) + '" aria-expanded="' + on + '" aria-controls="' + id + '">' + head + '</button>' + note +
+        '<div class="msx" id="' + id + '"' + (on ? '' : ' hidden') + '>' + body + '</div></li>';
     }).join('') + '</ul>';
+  }
+  function msXBind(root) {   // 항목 펼치기 — 다시 그리지 않고 그 자리에서만 바꿈(열린 상태는 state.msOpen 에 기억)
+    (root || document).querySelectorAll('[data-msx]').forEach(function (b) {
+      if (b.dataset.msxOn) return; b.dataset.msxOn = '1';
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-expanded') !== 'true', pn = document.getElementById(b.getAttribute('aria-controls')), li = b.parentNode;
+        (state.msOpen = state.msOpen || {})[b.dataset.msx] = on;
+        b.setAttribute('aria-expanded', String(on)); if (pn) pn.hidden = !on; if (on) li.setAttribute('data-open', ''); else li.removeAttribute('data-open');
+      });
+    });
   }
   function msTopH(top, mine) {
     return '<ol class="mst">' + (top || []).map(function (x) {
@@ -5282,7 +5327,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
     if (!r.week) return h + '<p class="msnone">아직 올라온 점수표가 없어요.<br>매주 점수표가 올라오면 여기에서 볼 수 있어요.</p></section>';
     var m = r.mine, now = r.week === r.latest;
     if (m) h += '<div class="msc-big"><div><small>총점</small><b>' + esc(msN(m.total)) + '<i>점</i></b></div><div><small>내 순위</small><b>' + esc(msN(m.rank)) + '<i>위 / ' + esc(msN(r.of)) + '명 중</i></b></div></div>' +
-      (m.items && m.items.length ? '<h3>항목별 점수와 근거</h3>' + msItemsH(m.items) : '');
+      (m.items && m.items.length ? '<h3>항목별 점수와 근거</h3>' + (m.items.some(msHasX) ? '<p class="msx-hint" id="msHint">항목을 누르면 상세 내역이 열려요</p>' : '') + msItemsH(m.items, 'me|' + r.week) : '');
     else h += '<p class="msnone" id="msNone">' + (now ? '이번 주 점수 대상이 아니에요.' : '이 주는 점수 대상이 아니었어요.') + '</p>';
     if (r.top && r.top.length) h += '<h3>🏅 상위 ' + r.top.length + '명</h3>' + msTopH(r.top, m);
     if (r.past && r.past.length) h += '<h3>지난 주 <small>최근 ' + r.past.length + '주</small></h3><div class="msp">' + r.past.map(function (p) {
@@ -5293,6 +5338,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
   }
   function msBind(area) {
     area.querySelectorAll('#msCard [data-msw]').forEach(function (b) { b.addEventListener('click', function () { msLoad(b.dataset.msw); }); });
+    msXBind(area.querySelector('#msCard'));
     if ($('msRetry')) $('msRetry').addEventListener('click', function () { msLoad(''); render(); });
   }
   // 대표: 평가 탭 '주간 점수표'
@@ -5330,7 +5376,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       return { week: Array.isArray(j) ? '' : String(msPick(j, ['week', '주']) || ''), rows: list.map(function (p) {
         var its = msPick(p, ['items', '항목']);
         return { name: msPick(p, ['name', '이름']), part: msPick(p, ['part', '파트']), total: msPick(p, ['total', '총점']), rank: msPick(p, ['rank', '순위']),
-          items: Array.isArray(its) ? its.map(function (x) { return { label: msPick(x, ['label', '항목', '이름']), score: msPick(x, ['score', '점수']), max: msPick(x, ['max', '만점']), note: msPick(x, ['note', '근거']) }; }) : its };
+          items: Array.isArray(its) ? its.map(function (x) { return { label: msPick(x, ['label', '항목', '이름']), score: msPick(x, ['score', '점수']), max: msPick(x, ['max', '만점']), note: msPick(x, ['note', '근거']),
+            detail: msPick(x, ['detail', '상세']), pct: msPick(x, ['pct', '비율']), calc: msPick(x, ['calc', '계산']), tip: msPick(x, ['tip', '팁']) }; }) : its };
       }) };
     }
     var first = text.split(/\r?\n/)[0], cells = msCells(text, first.indexOf('\t') >= 0 ? '\t' : ','), head = cells[0] || [], col = { name: -1, part: -1, total: -1, rank: -1 }, items = [];
@@ -5377,7 +5424,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       h += '<div class="msa-w"><select id="msaWeek" aria-label="주 고르기">' + r.weeks.map(function (w) { return '<option value="' + esc(w.week) + '"' + (w.week === r.week ? ' selected' : '') + '>' + esc(msRange(w.week, w.to)) + ' · ' + w.n + '명</option>'; }).join('') + '</select>' +
         '<button type="button" class="btn btn-bad" id="msaDel" data-week="' + esc(r.week) + '">이 주 지우기</button></div>' +
         '<div class="msa-l">' + r.rows.map(function (x) {
-          return '<details><summary><i>' + esc(msN(x.rank)) + '위</i><b>' + esc(x.name) + '<small>' + esc(x.part) + (x.key ? '' : ' · ⚠️ 계정 없음') + '</small></b><span>' + esc(msN(x.total)) + '점</span></summary>' + (x.items.length ? msItemsH(x.items) : '<p class="note" style="margin:0">항목이 없어요.</p>') + '</details>';
+          return '<details><summary><i>' + esc(msN(x.rank)) + '위</i><b>' + esc(x.name) + '<small>' + esc(x.part) + (x.key ? '' : ' · ⚠️ 계정 없음') + '</small></b><span>' + esc(msN(x.total)) + '점</span></summary>' + (x.items.length ? msItemsH(x.items, 'adm|' + r.week + '|' + x.name) : '<p class="note" style="margin:0">항목이 없어요.</p>') + '</details>';
         }).join('') + '</div>';
     }
     h += '<h2 class="sec">올린 이력</h2>' + (r.log.length ? '<ul class="msa-log">' + r.log.map(function (l) {
@@ -5397,13 +5444,14 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       }).catch(function () { btn.disabled = false; say(msErr({ error: 'net' })); });
     };
     if ($('msaRetry')) $('msaRetry').addEventListener('click', function () { msAdminLoad(''); render(); });
+    msXBind(area.querySelector('.msa-l'));
     if ($('msSw')) $('msSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'score_set', on: on }, function () { refresh(true); }); });
     if ($('msUpBtn')) $('msUpBtn').addEventListener('click', msUploadSheet);
     if ($('msaWeek')) $('msaWeek').addEventListener('change', function () { msAdminLoad(this.value); });
     if ($('msaDel')) $('msaDel').addEventListener('click', function () { if (armed(this, '지우기')) send(this, { a: 'score_del', week: this.dataset.week }, function () { toast('그 주 점수표를 지웠어요.'); }); });
   }
   var MS_EX_TABLE = '이름\t파트\t총점\t순위\t출근(20)\t출근 근거\t업무(50)\t업무 근거\t동료평가(30)\n김동기\t운영\t86\t1\t20\t지각 0회\t46\t업무 12건 완료\t\n수연\t영업\t71.5\t2\t18\t지각 1회 (12/3 10분)\t38\t게스트 21팀\t';
-  var MS_EX_JSON = '{ "week": "2026-11-30", "rows": [\n  { "name": "김동기", "part": "운영", "total": 86, "rank": 1, "items": [\n    { "label": "출근", "score": 20, "max": 20, "note": "지각 0회" },\n    { "label": "동료평가", "score": null, "max": 30 } ] }\n] }';
+  var MS_EX_JSON = '{ "week": "2026-11-30", "rows": [\n  { "name": "김동기", "part": "운영", "total": 86, "rank": 1, "items": [\n    { "label": "업무", "score": 46, "max": 50, "note": "업무 12건 완료",\n      "detail": [["내 기록", "295점"], ["하루 평균", "73.8점 (출근 4일)"],\n                 ["운영팀 안 순위", "총량 2위 · 하루 평균 3위 / 19명"],\n                 ["운영팀 평균", "106.6점"], ["운영팀 1위", "460점"]],\n      "pct": 0.64,\n      "calc": "완료한 업무 1건 = 5점, 마감 전 완료 +2점. 한 주 합계를 50점 만점으로 환산",\n      "tip": "마감 전에 완료 버튼을 누르면 건당 2점 더 받아요" },\n    { "label": "출근", "score": 20, "max": 20, "note": "지각 0회" },\n    { "label": "동료평가", "score": null, "max": 30 } ] }\n] }';
   function msUploadSheet() {
     if (!evaluationAllowed(state.data)) return;
     var up = state.msUp = { week: msLastMonday(), pre: null };
@@ -5411,7 +5459,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
       '<label for="msuWeek">주 (그 주 월요일)</label><input type="date" id="msuWeek" value="' + esc(up.week) + '"> <span id="msuRange" class="sub"></span>' +
       '<label for="msuText">점수표 붙여넣기</label><textarea id="msuText" spellcheck="false" autocomplete="off" placeholder="엑셀·구글 시트에서 표를 복사해 붙여넣거나, JSON 을 붙여넣어 주세요"></textarea>' +
       '<details class="msu-ex"><summary>붙여넣는 형식 보기</summary><p class="note" style="margin:0">① 표: 첫 줄은 제목 줄 — <b>이름 · 파트 · 총점 · 순위</b>(순위는 비워도 돼요 → 총점 순), 그 뒤는 항목 칸. 항목 제목에 <b>출근(20)</b>처럼 만점을 적을 수 있고, <b>출근 근거</b> 칸은 그 항목의 근거 글이에요. 점수 칸을 비우면 ‘집계 준비 중’으로 보여요. 칸은 탭(시트에서 복사) 또는 쉼표로 나눠요.</p><pre id="msuExT"></pre>' +
-      '<p class="note" style="margin:0">② JSON: score 가 null 이면 ‘집계 준비 중’, max·note·rank 는 빼도 돼요.</p><pre id="msuExJ"></pre><button type="button" class="btn" id="msuFill">표 예시 넣어 보기</button></details>' +
+      '<p class="note" style="margin:0">② JSON: score 가 null 이면 ‘집계 준비 중’, max·note·rank 는 빼도 돼요. 항목 상세(JSON 에서만, 모두 빼도 돼요): <b>detail</b> [이름, 값] 최대 8줄·각 40자 · <b>pct</b> 0~1 (팀 1위 대비 막대) · <b>calc</b> 계산 방법(200자) · <b>tip</b> 점수 올리는 법(120자) — 직원은 항목을 눌러 펼쳐 봐요.</p><pre id="msuExJ"></pre><button type="button" class="btn" id="msuFill">표 예시 넣어 보기</button></details>' +
       '<button type="button" class="btn btn-hot" id="msuPrev">미리보기</button><div id="msuPre"></div><p class="msg" id="msuMsg"></p></div>');
     $('msuExT').textContent = MS_EX_TABLE.replace(/\t/g, ' ⇥ '); $('msuExJ').textContent = MS_EX_JSON;
     var say = function (t) { if ($('msuMsg')) $('msuMsg').textContent = t; }, alive = function () { return state.msUp === up && $('msuText'); };
