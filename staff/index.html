@@ -561,6 +561,40 @@ details.all .list { margin-top: 8px; }
 .pphotos img { width: 100%; max-height: 70vh; object-fit: contain; background: #000; border-radius: 12px; border: 1px solid var(--line); min-height: 80px; cursor: zoom-in; }
 .must-box { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,59,92,.08); border: 1px solid rgba(255,59,92,.35); font-size: 14px; }
 .must-box span { color: var(--muted); font-size: 13px; }
+.pl { margin: 16px 0 0; padding: 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line-2); }
+.pl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }
+.pl-h h2 { font-size: 16px; margin: 0; }
+.pl-anon { border-color: var(--s); color: var(--s); } .pl-named { border-color: var(--g); color: var(--g); } .pl-live { border-color: var(--ok); color: var(--ok); } .pl-end { color: var(--muted); }
+.pl-chip { border-color: var(--g); color: var(--g); }
+.pl-meta { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.pl-how { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pl-done { margin: 10px 0 8px; font-size: 14px; font-weight: 700; }
+.plq { margin: 14px 0 0; }
+.plq-t { font-weight: 800; font-size: 15px; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.plo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; font: inherit; color: var(--txt); background: var(--card); border: 1.5px solid var(--line-2); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; position: relative; overflow: hidden; }
+button.plo { cursor: pointer; }
+.plo .t { flex: 1; min-width: 0; position: relative; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
+.plo .pld { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-2); }
+.plo[aria-checked="true"] { border-color: var(--g); box-shadow: inset 0 0 0 1px var(--g); }
+.plo[aria-checked="true"] .pld { border-color: var(--g); background: radial-gradient(var(--g) 42%, transparent 48%); }
+.plr .bar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,122,26,.2); }
+.plr.me { border-color: var(--g); }
+.plr .n { flex: none; position: relative; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.plr .mk { flex: none; position: relative; font-size: 12px; font-weight: 800; color: var(--g); white-space: nowrap; }
+.pl-nm { margin: -4px 0 8px; padding: 0 4px; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.pl .plgo { width: 100%; margin: 12px 0 0; }
+.pl > .btn { margin: 8px 8px 0 0; }
+.pl-own { margin: 12px 0 0; } .pl-own summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.plc { margin: 0 0 12px; padding: 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line-2); }
+.plc-f { border: 0; padding: 0; margin: 0 0 12px; } .plc-f legend { font-weight: 800; font-size: 14px; padding: 0; margin: 0 0 6px; }
+.eform .plc-r { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
+.eform .plc-r input[type="radio"] { flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; accent-color: var(--g); }
+.plc input:not([type]), .plc input[type="datetime-local"] { width: 100%; font: inherit; color: var(--txt); background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+.plcq { margin: 12px 0 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+.plco { display: flex; gap: 6px; margin: 6px 0 0; } .plco input { flex: 1; min-width: 0; }
+.plco .btn { min-height: 44px; padding: 0 12px; flex: none; }
+.plcb { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; } .plcb .btn { min-height: 40px; font-size: 13px; padding: 0 14px; }
+@media print { .pl { break-inside: avoid; } }
 .pacts { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
 .pacts .btn { min-height: 40px; font-size: 13px; padding: 0 14px; }
 .cmts { display: grid; gap: 8px; margin: 0 0 10px; }
@@ -7813,7 +7847,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function tagChip(t) { return t ? '<span class="chip g-' + esc(t) + '">' + esc(t) + '</span>' : ''; }
   function bErr(r) {
     return { empty: '내용을 넣어 주세요.', long: '글자가 너무 길어요.', busy: '잠깐 사이에 너무 많이 올렸어요. 잠시 후 다시 해 주세요.', team: '이 게시판에는 쓸 수 없어요.', tag: '공지 말머리는 팀장님·대표님만 쓸 수 있어요.',
-      photo: '사진은 3장까지, jpg·png 만 올릴 수 있어요.', forbidden: '권한이 없어요.', notfound: '지워졌거나 볼 수 없는 글이에요.', to: '보낼 수 없는 사람이에요.' }[r.error] || '처리가 안 됐어요. 다시 해 주세요.';
+      photo: '사진은 3장까지, jpg·png 만 올릴 수 있어요.', poll_off: '지금은 투표를 쓸 수 없어요.', poll_perm: '투표는 공지 말머리를 쓸 수 있는 팀장님·대표님만 붙일 수 있어요.', poll_mode: '투표는 실명인지 익명인지 꼭 골라 주세요.', poll_q: '투표 질문을 확인해 주세요. (1~5개)', poll_opt: '투표 선택지를 확인해 주세요. (질문마다 2~8개, 같은 것 없이)', poll_long: '투표 글자가 너무 길어요. (80자까지)', poll_close: '투표 마감 시각을 확인해 주세요. (지금보다 뒤, 30일 안)', poll_bad: '투표 내용을 확인해 주세요.', forbidden: '권한이 없어요.', notfound: '지워졌거나 볼 수 없는 글이에요.', to: '보낼 수 없는 사람이에요.' }[r.error] || '처리가 안 됐어요. 다시 해 주세요.';
   }
   function bFind(id) {
     var b = state.data && state.data.board; if (!b) return null;
@@ -7860,7 +7894,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     else h += '<div class="list">' + posts.map(function (p) {
       var rpct = p.readers && p.readers.total ? Math.round(p.readers.n / p.readers.total * 100) : 0;   // 🎨 필독: 읽음 막대
       return '<button type="button" class="pitem' + (p.read ? '' : ' unread') + (p.pin ? ' pinned' : '') + (p.must ? ' must' : '') + '" data-pid="' + esc(p.id) + '">' +
-        '<span class="pt">' + (p.pin ? '<span class="pin" aria-label="고정">' + cmIco('pin') + '</span>' : '') + (p.must ? '<span class="chip must">필독</span>' : '') + tagChip(p.tag) +
+        '<span class="pt">' + (p.pin ? '<span class="pin" aria-label="고정">' + cmIco('pin') + '</span>' : '') + (p.must ? '<span class="chip must">필독</span>' : '') + tagChip(p.tag) + (p.hasPoll ? '<span class="chip pl-chip">🗳 투표</span>' : '') +
         (p.read ? '' : '<span class="dot" aria-label="안 읽음"></span>') + '</span>' +
         '<strong class="ptt">' + esc(p.title) + '</strong>' +
         (p.preview && p.preview !== p.title ? '<span class="pv">' + esc(p.preview) + '</span>' : '') +
@@ -7874,7 +7908,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     area.querySelectorAll('[data-pid]').forEach(function (x) { x.addEventListener('click', function () { openPost(x.dataset.pid); }); });
     if ($('bRetry')) $('bRetry').addEventListener('click', function () { state.bview = 'edit'; render(); if ($('eMsg')) $('eMsg').textContent = state.sendErr; });
     if ($('bNew')) $('bNew').addEventListener('click', function () {
-      state.comp = { team: t, tag: t === '전체' ? '공지' : '자유', title: '', text: '', pin: false, must: false, keep: [], add: [], editId: '' };
+      state.comp = { team: t, tag: t === '전체' ? '공지' : '자유', title: '', text: '', pin: false, must: false, keep: [], add: [], editId: '', pollOn: false, poll: null };
       state.bview = 'edit'; render(); window.scrollTo(0, 0);
     });
   }
@@ -7893,7 +7927,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (r.ok) state.pcache[id] = { post: r.post, comments: r.comments };
       if (state.bview !== 'post' || !state.bpost || state.bpost.post.id !== id) return;
       if (!r.ok) { state.bpost.loading = false; state.bpost.partial = false; state.bpost.err = bErr(r); return renderSoon(); }
-      var same = state.bpost.fresh && JSON.stringify(state.bpost.comments) === JSON.stringify(r.comments) && state.bpost.post.text === r.post.text;
+      var same = state.bpost.fresh && JSON.stringify(state.bpost.comments) === JSON.stringify(r.comments) && state.bpost.post.text === r.post.text && JSON.stringify(state.bpost.post.poll || null) === JSON.stringify(r.post.poll || null);
       state.bpost = { post: r.post, comments: r.comments };
       if (same) { saveData(state.data); return; }
       saveData(state.data);
@@ -7928,6 +7962,134 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       });
     });
   }
+  // ── 🗳 투표 (대표 지시 2026-12-07, 서버 스위치 poll_on — 꺼져 있으면 목록에 poll 이 없고 글에도 poll 이 안 와서 아무것도 안 그림) ──
+  // 작성: 공지 글(팀장·대표) '투표 붙이기' — 실명/익명(글 전체, 꼭 골라야 함) · 질문 1~5개 · 질문마다 선택지 2~8개 · 마감 시각.
+  // 직원: 질문마다 선택지가 똑같은 모양으로 나란히(추천·기본 선택 없음) → 모두 골라야 '투표하기'. 낸 뒤 내 선택·현황, 마감 뒤엔 결과만.
+  // 모든 글자는 textContent 로만 그림(innerHTML 안 씀). 익명 투표는 서버가 내 선택을 모르므로 '내 선택'은 이 기기에만 적어 둠.
+  var plUi = {};
+  function plEl(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function plFmt(s) { s = String(s || ''); return s ? (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) + ' ' + s.slice(11, 16) : ''; }
+  function plLoc(id, set) {
+    var k = 'gplm|' + (state.s && state.s.name || '') + '|' + id;
+    try { if (set) localStorage.setItem(k, JSON.stringify(set)); var v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; }
+  }
+  var PL_ERR = { poll_closed: '마감됐어요. 투표할 수 없어요.', poll_voted: '이미 투표가 들어가 있어요. (익명 투표는 고칠 수 없어요)', poll_ans: '모든 질문에서 하나씩 골라 주세요.', busy: '잠깐 사이에 너무 많이 눌렀어요. 잠시 후 다시 해 주세요.',
+    notfound: '지워졌거나 볼 수 없는 글이에요.', forbidden: '권한이 없어요.', unknown: '지금은 투표를 쓸 수 없어요.', poll_off: '지금은 투표를 쓸 수 없어요.' };
+  function plMine(p, pl) { return pl.anon ? plLoc(p.id) : pl.qs.every(function (q) { return q.m != null; }) ? pl.qs.map(function (q) { return q.m; }) : null; }
+  function plMount(box, p) {
+    var pl = p.poll, ui = plUi[p.id] = plUi[p.id] || { pick: [], edit: false, msg: '' };
+    var mine = plMine(p, pl), canPick = !pl.closed && (!pl.voted || (ui.edit && pl.editable));
+    box.textContent = '';
+    var head = plEl('div', 'pl-h'); head.appendChild(plEl('h2', '', '투표'));
+    head.appendChild(plEl('span', 'chip ' + (pl.anon ? 'pl-anon' : 'pl-named'), pl.anon ? '🙈 익명' : '🪪 실명'));
+    head.appendChild(plEl('span', 'chip ' + (pl.closed ? 'pl-end' : 'pl-live'), pl.closed ? '마감' : '진행 중'));
+    box.appendChild(head);
+    box.appendChild(plEl('p', 'pl-meta', (pl.closed ? '마감 ' : '마감 ') + plFmt(pl.close) + ' · 참여 ' + pl.voters + (pl.pool ? '/' + pl.pool : '') + '명'));
+    var how = pl.anon ? '누가 뭘 골랐는지는 저장되지 않아요. 대표님도 볼 수 없어요. 한 번 내면 고칠 수 없어요.'
+      : '이름과 함께 저장돼요. ' + (pl.closed ? (pl.reveal === 'all' ? '이름은 모두에게 공개돼요.' : '이름은 작성자·대표님만 볼 수 있어요.') : '마감 전에는 작성자·대표님만 이름을 볼 수 있고, 마감 전까지 고칠 수 있어요.');
+    box.appendChild(plEl('p', 'pl-how', how));
+    var total = function (qi) { return (pl.qs[qi].c || []).reduce(function (a, b) { return a + b; }, 0); };
+    function results(into) {
+      pl.qs.forEach(function (q, qi) {
+        var fs = plEl('div', 'plq'); fs.appendChild(plEl('div', 'plq-t', (qi + 1) + '. ' + q.q));
+        var tot = total(qi);
+        q.o.forEach(function (o, oi) {
+          var n = q.c ? q.c[oi] : 0, pc = tot ? Math.round(n / tot * 100) : 0, isMine = mine && mine[qi] === oi;
+          var row = plEl('div', 'plo plr' + (isMine ? ' me' : '')), bar = plEl('i', 'bar'); bar.style.width = pc + '%'; row.appendChild(bar);
+          row.appendChild(plEl('span', 't', o)); if (isMine) row.appendChild(plEl('span', 'mk', '✓ 내 선택'));
+          row.appendChild(plEl('span', 'n', n + '표 · ' + pc + '%')); fs.appendChild(row);
+          var nm = pl.names && pl.names[qi] && pl.names[qi][oi]; if (nm && nm.length) fs.appendChild(plEl('div', 'pl-nm', '이름: ' + nm.join(', ')));
+        });
+        into.appendChild(fs);
+      });
+    }
+    function draw() { plMount(box, p); }
+    if (!canPick) {
+      results(box);
+      if (pl.voted && !pl.closed) box.appendChild(plEl('p', 'pl-done', pl.anon ? '투표했어요. 아래는 지금까지의 현황이에요.' : '투표했어요. 마감 전에는 고칠 수 있어요.'));
+      if (pl.voted && pl.anon && !mine) box.appendChild(plEl('p', 'pl-how', '익명이라 이 기기에 내 선택이 없으면 표시되지 않아요.'));
+      if (pl.voted && pl.editable) { var eb = plEl('button', 'btn', '다시 고르기'); eb.type = 'button'; eb.addEventListener('click', function () { ui.edit = true; ui.pick = (mine || []).slice(); ui.msg = ''; draw(); }); box.appendChild(eb); }
+      if (!pl.voted && pl.closed) box.appendChild(plEl('p', 'pl-done', '투표하지 않았어요. 마감 후에는 결과만 볼 수 있어요.'));
+      return;
+    }
+    pl.qs.forEach(function (q, qi) {
+      var fs = plEl('div', 'plq'); fs.setAttribute('role', 'radiogroup'); fs.setAttribute('aria-label', q.q);
+      fs.appendChild(plEl('div', 'plq-t', (qi + 1) + '. ' + q.q));
+      q.o.forEach(function (o, oi) {
+        var b = plEl('button', 'plo'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', ui.pick[qi] === oi ? 'true' : 'false');
+        b.appendChild(plEl('span', 'pld')); b.appendChild(plEl('span', 't', o));
+        b.addEventListener('click', function () { ui.pick[qi] = oi; ui.msg = ''; draw(); });
+        fs.appendChild(b);
+      });
+      box.appendChild(fs);
+    });
+    var ready = pl.qs.every(function (q, qi) { return ui.pick[qi] != null; });
+    var go = plEl('button', 'btn btn-hot plgo', pl.voted ? '고친 내용으로 저장' : '투표하기'); go.type = 'button'; go.disabled = !ready;
+    var msg = plEl('p', 'msg', ready ? '' : '모든 질문에서 하나씩 골라 주세요. (' + pl.qs.filter(function (q, qi) { return ui.pick[qi] != null; }).length + '/' + pl.qs.length + ')'); msg.setAttribute('role', 'alert');
+    if (ui.msg) msg.textContent = ui.msg;
+    go.addEventListener('click', function () {
+      if (!ready) return;
+      if (pl.anon && !armed(go, '제출 (고칠 수 없어요)')) return;
+      go.disabled = true; msg.textContent = '';
+      var sent = ui.pick.slice(0, pl.qs.length);
+      call({ a: 'poll_vote', token: state.s.token, post: p.id, ans: sent }).then(function (r) {
+        if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (r.ok) { if (pl.anon) plLoc(p.id, sent); p.poll = r.poll; if (state.pcache[p.id]) state.pcache[p.id].post.poll = r.poll; ui.edit = false; ui.pick = []; ui.msg = ''; draw(); return; }
+        ui.msg = PL_ERR[r.error] || '처리가 안 됐어요. 다시 해 주세요.';
+        if (r.error === 'poll_closed' || r.error === 'poll_voted') return call({ a: 'post_get', token: state.s.token, id: p.id }).then(function (g) { if (g.ok && g.post.poll) { p.poll = g.post.poll; ui.edit = false; ui.pick = []; } draw(); }, draw);
+        draw();
+      }).catch(function () { ui.msg = '연결이 안 돼요. 다시 해 주세요.'; draw(); });
+    });
+    box.appendChild(go); box.appendChild(msg);
+    if (pl.voted && ui.edit) { var cb = plEl('button', 'btn', '취소'); cb.type = 'button'; cb.addEventListener('click', function () { ui.edit = false; ui.pick = []; ui.msg = ''; draw(); }); box.appendChild(cb); }
+    if (pl.own && pl.qs[0].c && !pl.voted) { var dt = plEl('details', 'pl-own'); dt.appendChild(plEl('summary', '', '지금 현황 (작성자·대표님만 보여요)')); results(dt); box.appendChild(dt); }
+  }
+  // 글쓰기: 투표 붙이기
+  function plNew() { var t = new Date(Date.now() + 864e5), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return { anon: null, reveal: 'boss', close: t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()) + 'T21:00', qs: [{ q: '', o: ['', ''] }] }; }
+  function plComposeH(c) {
+    var h = '<div class="echk"><label><input type="checkbox" id="ePl"' + (c.pollOn ? ' checked' : '') + '> 🗳 투표 붙이기</label></div>';
+    if (!c.pollOn) return h;
+    var pl = c.poll;
+    h += '<div class="plc"><fieldset class="plc-f"><legend>실명 / 익명 (올린 뒤엔 못 바꿔요)</legend>' +
+      '<label class="plc-r"><input type="radio" name="plAnon" value="n"' + (pl.anon === false ? ' checked' : '') + '> 🪪 실명 — 이름과 함께 저장. 마감 전에는 작성자·대표만 이름을 보고, 마감 전까지 고칠 수 있어요.</label>' +
+      '<label class="plc-r"><input type="radio" name="plAnon" value="y"' + (pl.anon === true ? ' checked' : '') + '> 🙈 익명 — 누가 뭘 골랐는지 저장하지 않아요(대표도 못 봐요). 한 번 내면 고칠 수 없어요.</label></fieldset>';
+    if (pl.anon === false) h += '<fieldset class="plc-f"><legend>마감 후 이름 공개</legend>' +
+      '<label class="plc-r"><input type="radio" name="plReveal" value="boss"' + (pl.reveal === 'boss' ? ' checked' : '') + '> 작성자·대표만 봄</label>' +
+      '<label class="plc-r"><input type="radio" name="plReveal" value="all"' + (pl.reveal === 'all' ? ' checked' : '') + '> 모두에게 공개</label></fieldset>';
+    h += '<label>마감 시각<input type="datetime-local" id="plClose" value="' + esc(pl.close) + '"></label>';
+    pl.qs.forEach(function (q, qi) {
+      h += '<div class="plcq"><label>질문 ' + (qi + 1) + '<input data-pq="' + qi + '" maxlength="80" placeholder="질문" value="' + esc(q.q) + '"></label>';
+      q.o.forEach(function (o, oi) { h += '<div class="plco"><input data-po="' + qi + ':' + oi + '" maxlength="80" aria-label="질문 ' + (qi + 1) + ' 선택지 ' + (oi + 1) + '" placeholder="선택지 ' + (oi + 1) + '" value="' + esc(o) + '">' + (q.o.length > 2 ? '<button type="button" class="btn" data-pod="' + qi + ':' + oi + '" aria-label="선택지 지우기">✕</button>' : '') + '</div>'; });
+      h += '<div class="plcb">' + (q.o.length < 8 ? '<button type="button" class="btn" data-poa="' + qi + '">+ 선택지</button>' : '') + (pl.qs.length > 1 ? '<button type="button" class="btn btn-bad" data-pqd="' + qi + '">질문 지우기</button>' : '') + '</div></div>';
+    });
+    if (pl.qs.length < 5) h += '<button type="button" class="btn" id="plAddQ">+ 질문 추가</button>';
+    return h + '<p class="cnt">질문 1~5개 · 질문마다 선택지 2~8개 · 마감은 30일 안</p></div>';
+  }
+  function plSync(c) {
+    var pl = c.poll; if (!pl || !c.pollOn) return;
+    var a = document.querySelector('input[name="plAnon"]:checked'); if (a) pl.anon = a.value === 'y';
+    var r = document.querySelector('input[name="plReveal"]:checked'); if (r) pl.reveal = r.value;
+    if ($('plClose')) pl.close = $('plClose').value;
+    document.querySelectorAll('[data-pq]').forEach(function (x) { pl.qs[+x.dataset.pq].q = x.value; });
+    document.querySelectorAll('[data-po]').forEach(function (x) { var k = x.dataset.po.split(':'); pl.qs[+k[0]].o[+k[1]] = x.value; });
+  }
+  function plBody(c) {   // 보낼 poll 또는 { err }
+    var pl = c.poll;
+    if (pl.anon !== true && pl.anon !== false) return { err: '투표는 실명인지 익명인지 꼭 골라 주세요.' };
+    var m = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(pl.close || ''); if (!m) return { err: '마감 시각을 넣어 주세요.' };
+    var close = m[1] + ' ' + m[2]; if (new Date(pl.close).getTime() <= Date.now()) return { err: '마감 시각이 지났어요.' };
+    if (new Date(pl.close).getTime() > Date.now() + 30 * 864e5) return { err: '마감은 30일 안으로 해 주세요.' };
+    var qs = [];
+    for (var i = 0; i < pl.qs.length; i++) {
+      var q = pl.qs[i].q.replace(/\s+/g, ' ').trim(), os = pl.qs[i].o.map(function (x) { return x.replace(/\s+/g, ' ').trim(); });
+      if (!q) return { err: '질문 ' + (i + 1) + '번을 적어 주세요.' };
+      if (os.some(function (x) { return !x; })) return { err: '질문 ' + (i + 1) + '번에 빈 선택지가 있어요. 채우거나 ✕ 로 지워 주세요.' };
+      if (os.length < 2) return { err: '질문 ' + (i + 1) + '번은 선택지가 2개 이상 있어야 해요.' };
+      if (os.some(function (x, j) { return os.indexOf(x) !== j; })) return { err: '질문 ' + (i + 1) + '번에 같은 선택지가 있어요.' };
+      qs.push({ q: q, o: os });
+    }
+    return { poll: { anon: pl.anon, reveal: pl.reveal, close: close, qs: qs } };
+  }
   function renderPost(area, d) {
     var bp = state.bpost, p = bp.post, can = p.can || {};
     var h = '<button class="btn back cmback" id="pBack" type="button">' + cmIco('back') + esc(cmNoEmo(bName(p.team || state.bteam))) + '</button>';
@@ -7942,6 +8104,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (p.photoIds && p.photoIds.length) h += '<div class="pphotos">' + p.photoIds.map(function (id) { return '<img data-img="' + esc(id) + '" alt="사진">'; }).join('') + '</div>';
       if (p.readers) h += '<p class="must-box">필독 · 읽음 <b>' + p.readers.n + '/' + p.readers.total + '</b><i class="mbar" aria-hidden="true"><u style="width:' + (p.readers.total ? Math.round(p.readers.n / p.readers.total * 100) : 0) + '%"></u></i>' +
         (p.unreadNames ? (p.unreadNames.length ? '<br><span>안 읽은 사람: ' + p.unreadNames.map(esc).join(', ') + '</span>' : '<br><span>모두 읽었어요 ✓</span>') : '') + '</p>';
+      if (p.poll) h += '<div class="pl" id="plBox"></div>';   // 🗳 투표 (아래에서 textContent 로 그림)
       var acts = '';
       if (can.edit) acts += '<button class="btn" data-pa="edit" type="button">수정</button>';
       if (can.mod) acts += '<button class="btn" data-pa="pin" type="button">' + cmIco('pin') + (p.pin ? '고정 풀기' : '맨 위 고정') + '</button>' +
@@ -7962,6 +8125,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     }
     area.innerHTML = h;
     hydrateImgs(area);
+    if (p.poll && $('plBox')) plMount($('plBox'), p);
     $('pBack').addEventListener('click', function () { state.bview = 'list'; state.bpost = null; render(); });
     var msg = $('pMsg');
     function apply(r) {
@@ -8043,6 +8207,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       c.add.map(function (x, i) { return '<span class="ph"><img class="pv-local" src="' + esc(x.url) + '" alt=""><button type="button" data-ra="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') +
       (c.keep.length + c.add.length < 3 ? '<label class="addph">📷 사진<input type="file" id="eFile" accept="image/*" multiple hidden></label>' : '') + '</div>';
     if (isNew && mod) h += '<div class="echk"><label><input type="checkbox" id="ePin"' + (c.pin ? ' checked' : '') + '> 📌 맨 위 고정</label><label><input type="checkbox" id="eMust"' + (c.must ? ' checked' : '') + '> 필독 (읽음 확인)</label></div>';
+    var pollOk = isNew && mod && d.poll === true && c.tag === '공지';   // 🗳 투표 붙이기: 서버 스위치가 켜져 있고 공지 글(팀장·대표)일 때만
+    if (pollOk) h += plComposeH(c);
     h += '<button class="btn btn-hot" id="eBtn" type="submit">' + (isNew ? '올리기' : '저장') + '</button><p class="msg" id="eMsg" role="alert"></p></form>';
     area.innerHTML = h;
     hydrateImgs(area);
@@ -8052,11 +8218,21 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if ($('eTeam')) c.team = $('eTeam').value;
       if ($('ePin')) c.pin = $('ePin').checked;
       if ($('eMust')) c.must = $('eMust').checked;
+      if ($('ePl')) { c.pollOn = $('ePl').checked; if (c.pollOn && !c.poll) c.poll = plNew(); plSync(c); }
       $('eCnt').textContent = ta.value.length + ' / 2000';
     }
     area.querySelectorAll('input,textarea,select').forEach(function (x) { x.addEventListener('input', sync); x.addEventListener('change', sync); });
     sync();
+    if ($('eTag')) $('eTag').addEventListener('change', function () { sync(); if ((d.poll === true) && (b.mod || []).indexOf(c.team) >= 0) render(); });   // 🗳 말머리가 공지일 때만 투표 붙이기가 보임
     if ($('eTeam')) $('eTeam').addEventListener('change', function () { sync(); if (c.tag === '공지' && (b.mod || []).indexOf(c.team) < 0) c.tag = '자유'; render(); });
+    if ($('ePl')) {   // 🗳 투표 붙이기 켜고 끄기 · 질문·선택지 늘리고 줄이기 (글자는 sync 가 c.poll 에 담아 둠)
+      $('ePl').addEventListener('change', function () { sync(); render(); });
+      area.querySelectorAll('input[name="plAnon"],input[name="plReveal"]').forEach(function (x) { x.addEventListener('change', function () { sync(); render(); }); });
+      area.querySelectorAll('[data-poa]').forEach(function (x) { x.addEventListener('click', function () { sync(); var q = c.poll.qs[+x.dataset.poa]; if (q.o.length < 8) q.o.push(''); render(); }); });
+      area.querySelectorAll('[data-pod]').forEach(function (x) { x.addEventListener('click', function () { sync(); var k = x.dataset.pod.split(':'), q = c.poll.qs[+k[0]]; if (q.o.length > 2) q.o.splice(+k[1], 1); render(); }); });
+      area.querySelectorAll('[data-pqd]').forEach(function (x) { x.addEventListener('click', function () { sync(); if (c.poll.qs.length > 1) c.poll.qs.splice(+x.dataset.pqd, 1); render(); }); });
+      if ($('plAddQ')) $('plAddQ').addEventListener('click', function () { sync(); if (c.poll.qs.length < 5) c.poll.qs.push({ q: '', o: ['', ''] }); render(); });
+    }
     $('eBack').addEventListener('click', function () { state.comp = null; state.bview = c.editId ? 'post' : 'list'; render(); });
     area.querySelectorAll('[data-rk]').forEach(function (x) { x.addEventListener('click', function () { c.keep = c.keep.filter(function (id) { return id !== x.dataset.rk; }); render(); }); });
     area.querySelectorAll('[data-ra]').forEach(function (x) { x.addEventListener('click', function () { c.add.splice(+x.dataset.ra, 1); render(); }); });
@@ -8070,11 +8246,12 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       ev.preventDefault(); sync();
       var msg = $('eMsg');
       if (!c.text.trim()) { msg.textContent = '내용을 넣어 주세요.'; return ta.focus(); }
+      var pb = null; if (pollOk && c.pollOn && c.poll) { pb = plBody(c); if (pb.err) { msg.textContent = pb.err; return; } }
       $('eBtn').disabled = true; msg.textContent = c.add.length ? '사진 올리는 중…' : '';
       var photos = c.add.map(function (x) { return { type: x.type, data: x.data }; });
       var body = isNew ? { a: 'post', team: c.team, tag: c.tag, title: c.title, text: c.text, pin: !!c.pin, must: !!c.must, photos: photos }
         : { a: 'post_edit', id: c.editId, tag: c.tag, title: c.title, text: c.text, keep: c.keep, photos: photos };
-      body.token = state.s.token;
+      body.token = state.s.token; if (isNew && pb && pb.poll) body.poll = pb.poll;
       if (isNew) return sendNew(c, body);
       call(body).then(function (r) {
         if (r.error === 'auth') return toLogin(AUTH_OUT);
