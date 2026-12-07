@@ -8808,11 +8808,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // ── 킵 장부 (대표·팀장) ─────────────────────────────
   // 담당 → 손님(닉네임) → 술 × 병 수. 일부만 남은 병은 남은 양(¾ ½ ⅓ ¼). 보관 30일.
   var KGROUPS = ['영업진', '스텝·DJ', '퇴사자'];
+  function kGroups() { var g = state.keep && state.keep.groups; return g && g.length ? g : KGROUPS; }   // 🔗 팀 연동이 켜지면 서버가 팀 이름 + 퇴사자 목록을 내려줌 (꺼져 있으면 예전 3개)
+  function kSyncOf(name) { var s = ((state.keep && state.keep.staffs) || []).filter(function (x) { return x.name === name; })[0]; return !!(s && s.sync); }
   function kErr(r) {
     return { forbidden: '권한이 없어요. 자기 담당 손님만 볼 수 있어요.', notfound: '지워졌거나 없는 손님이에요.', items: '술 이름과 병 수를 확인해 주세요.', name: '손님 이름을 넣어 주세요. (< > " 는 못 써요)',
       staff: '담당을 넣어 주세요.', phone: '연락처를 확인해 주세요.', n: '병 수를 확인해 주세요.', amt: '남은 양을 골라 주세요.', memo: '메모에 < > " 는 못 써요.', late: '되돌리기는 15분 안에, 직접 한 것만 돼요.',
       changed: '그 사이 바뀌어서 되돌릴 수 없어요.', dup: '같은 담당에 같은 이름 손님이 이미 있어요.', busy: '잠깐 사이에 너무 많이 눌렀어요. 잠시 후 다시 해 주세요.', group: '구분을 확인해 주세요.',
-      birth: '생일을 확인해 주세요.' }[r.error] || '처리가 안 됐어요. 다시 해 주세요.';
+      birth: '생일을 확인해 주세요.', synced: '가입 승인 탭 팀을 따라가는 직원이라 여기서 못 바꿔요. 팀은 가입 승인 탭에서 바꿔요.' }[r.error] || '처리가 안 됐어요. 다시 해 주세요.';
   }
   // 🪩 손님 '내 페이지' (2026-11-20): 손님은 링크 + 전화번호 뒤 4자리로 들어온다 → 연락처가 없으면 킵만 보인다
   function kHasPhone(c) { return c.hasPhone != null ? !!c.hasPhone : !!(c.phone || c.p4); }
@@ -9526,11 +9528,12 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (d.memberManage) h += '<div class="member-tools"><button type="button" class="btn" id="memberRoster">멤버 등급</button>' +
       (d.admin ? '<button type="button" class="btn" id="memberBenefits">멤버 혜택 설정</button><button type="button" class="btn" id="guestPushOpen">손님 알림 보내기</button>' : '') + '</div>';
     if (d.keepRoom || d.keepRoomEdit) h += '<div class="krbar">' + (d.keepRoom ? '<button class="btn" type="button" id="kRoomOpen">🍾 킵 대화</button>' : '') + (d.keepRoomEdit ? '<button class="btn" type="button" id="kRoomMem">👥 오늘 킵 대화 멤버</button>' : '') + '</div>';
+    if (d.admin && k.all) h += '<button class="btn kdaybtn" type="button" id="kSync">🔗 구분 = 팀 연동' + (k.teamSync ? ' · 켜짐' : ' · 꺼짐') + '</button>';
     if (k.all || k.see) h += '<button class="btn kdaybtn" type="button" id="kDay"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>킵 하루 결산 · 입고·출고 병 수</button>';
     if (k.grantor && KP_GRANT_UI) { var kgOn = (k.grants || []).filter(function (x) { return x.on; }); h += '<button class="btn kdaybtn" type="button" id="kGrant"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>킵 승인 권한 (오늘)' + (kgOn.length ? ' · ' + kgOn.map(function (x) { return esc(x.name); }).join(', ') : '') + '</button>'; }
     if (k.granted) h += '<p class="note" style="margin:0 0 10px">✅ 오늘 영업일 동안 킵 승인 권한을 받았어요 (대표가 줌).</p>';
     var hasNone = all.some(function (c) { return !kGroupOf(c.staff); });
-    h += '<div class="kfil">' + [['', '전체'], ['exp', '만료 임박']].concat(k.all || k.see ? KGROUPS.map(function (g) { return [g, g]; }) : []).concat((k.all || k.see) && hasNone ? [['none', '구분 없음']] : []).map(function (x) {
+    h += '<div class="kfil">' + [['', '전체'], ['exp', '만료 임박']].concat(k.all || k.see ? kGroups().map(function (g) { return [g, g]; }) : []).concat((k.all || k.see) && hasNone ? [['none', '구분 없음']] : []).map(function (x) {
       return '<button type="button" data-kf="' + esc(x[0]) + '" aria-pressed="' + (f === x[0]) + '">' + esc(x[1]) + '</button>';
     }).join('') + '</div>';
     if (k.all && retired.length && f !== '퇴사자') h += '<p class="kalert"><b>퇴사자 담당 손님 ' + retired.length + '명</b> · 손님을 눌러 담당을 바꿔 주세요.</p>';
@@ -9541,6 +9544,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if ($('memberBenefits')) $('memberBenefits').addEventListener('click', memberBenefitsSheet);
     if ($('guestPushOpen')) $('guestPushOpen').addEventListener('click', function () { guestPushSheet(); });
     if ($('kDay')) $('kDay').addEventListener('click', function () { kDayOpen(''); });
+    if ($('kSync')) $('kSync').addEventListener('click', function () { kSyncOpen(null); });
     if ($('kGrant')) $('kGrant').addEventListener('click', kGrantSheet);
     if ($('kRoomOpen')) $('kRoomOpen').addEventListener('click', function () { chatOpen('keep'); });
     if ($('kRoomMem')) $('kRoomMem').addEventListener('click', kRoomSheet);
@@ -9640,11 +9644,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     // 담당별로 묶기 (영업진 → 스텝·DJ → 퇴사자 → 구분 없음, 같은 구분 안에서는 처음 나온 순서)
     var order = [], by = {};
     shown.forEach(function (c) { if (!by[c.staff]) { by[c.staff] = []; order.push(c.staff); } by[c.staff].push(c); });
-    order.sort(function (a, b) { var ga = KGROUPS.indexOf(kGroupOf(a)), gb = KGROUPS.indexOf(kGroupOf(b)); return (ga < 0 ? 9 : ga) - (gb < 0 ? 9 : gb); });
+    order.sort(function (a, b) { var ga = kGroups().indexOf(kGroupOf(a)), gb = kGroups().indexOf(kGroupOf(b)); return (ga < 0 ? 9 : ga) - (gb < 0 ? 9 : gb); });
     var fold = kFolds();
     order.forEach(function (s) {
       var g = kGroupOf(s), list = by[s], n = list.reduce(function (t, c) { return t + kBottles(c) + kOpens(c); }, 0), shut = !state.kq && !!fold[key(s)];   // 찾는 중이면 다 펼침
-      h += '<div class="kg' + (shut ? ' shut' : '') + '"><strong>' + esc(s) + nickH(s) + '</strong>' + (k.all ? '<button type="button" class="chip' + (g ? '' : ' none') + '" data-kgs="' + esc(s) + '">' + esc(g || '구분 정하기') + '</button>' : (g ? '<span class="chip">' + esc(g) + '</span>' : '')) +
+      h += '<div class="kg' + (shut ? ' shut' : '') + '"><strong>' + esc(s) + nickH(s) + '</strong>' + (k.all && !kSyncOf(s) ? '<button type="button" class="chip' + (g ? '' : ' none') + '" data-kgs="' + esc(s) + '">' + esc(g || '구분 정하기') + '</button>' : (g ? '<span class="chip"' + (kSyncOf(s) ? ' title="가입 승인 탭 팀을 따라가요"' : '') + '>' + esc(g) + '</span>' : '')) +
         '<button type="button" class="kfold" data-kfold="' + esc(s) + '" aria-expanded="' + !shut + '">' + (shut ? '펼치기' : '접기') + '</button>' +
         '<span class="row">손님 ' + list.length + ' · ' + n + '병</span></div><div class="list">';
       if (shut) { h += '</div>'; return; }
@@ -9663,10 +9667,36 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // 킵 장부 담당별 접기 (2026-11-18): 이 기기에 기억
   function kFolds() { try { var o = JSON.parse(localStorage.getItem('gs_kfold') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function key(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  // 🔗 킵 장부 구분 = 가입 승인 탭 팀 (대표만): 스위치 · 변경 전/후 미리보기 표 → 확인 후 적용
+  function kSyncOpen(pv, msg) {
+    function paint(r) {
+      var rows = r.rows || [], chg = rows.filter(function (x) { return x.kind === 'change' || x.kind === 'new'; }), skip = rows.filter(function (x) { return x.kind === 'noteam' || x.kind === 'noacct'; });
+      var h = '<h2>🔗 구분 = 가입 승인 탭 팀</h2><p class="note" style="margin:0 0 8px">켜면 킵 장부 구분이 가입 승인 탭의 팀 이름을 따라가요 (운영팀·클로버·아룬·고트·DJ팀·경호팀). 계정이 중지되면 퇴사자로 보여요.</p>' +
+        '<button type="button" class="btn ' + (r.on ? 'btn-ok' : 'btn-hot') + '" id="ksTog">' + (r.on ? '켜짐 · 끄기' : '꺼짐 · 켜기') + '</button>';
+      h += '<h3 class="sec">변경 전 → 후 (' + chg.length + '명)</h3>' + (chg.length ? '<table class="kstb"><thead><tr><th>이름</th><th>변경 전</th><th>변경 후</th></tr></thead><tbody>' +
+        chg.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.before || '없음') + '</td><td><b>' + esc(x.after) + '</b></td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">바꿀 사람이 없어요.</p>');
+      if (skip.length) h += '<p class="note">대표 확인 필요 ' + skip.length + '명 (팀이 없거나 계정이 없어 그대로 둠): ' + skip.map(function (x) { return esc(x.name) + (x.before ? '(' + esc(x.before) + ')' : ''); }).join(', ') + '</p>';
+      if (r.on && chg.length) h += '<button type="button" class="btn btn-ok" id="ksGo">위 ' + chg.length + '명 적용</button>';
+      else if (!r.on && chg.length) h += '<p class="note">적용은 켠 뒤에 할 수 있어요. 켜기만 해도 화면에는 팀이 바로 보여요.</p>';
+      h += '<p class="msg" id="ksM" role="alert">' + esc(msg || '') + '</p>';
+      showSheet(h);
+      function act(body, done) {
+        call(Object.assign({ token: state.s.token }, body)).then(function (x) {
+          if (x.error === 'auth') return toLogin(AUTH_OUT);
+          if (!x.ok) { $('ksM').textContent = x.error === 'changed' ? '그 사이 표가 바뀌었어요. 다시 확인해 주세요.' : '처리가 안 됐어요. 다시 해 주세요.'; if (x.error === 'changed') kSyncOpen(null); return; }
+          done(x);
+        }).catch(function () { $('ksM').textContent = '연결이 안 돼요. 다시 해 주세요.'; });
+      }
+      if ($('ksTog')) $('ksTog').addEventListener('click', function () { act({ a: 'team_sync_set', on: !r.on }, function (x) { loadKeep(); paint(x); }); });
+      if ($('ksGo')) $('ksGo').addEventListener('click', function () { act({ a: 'team_sync_apply', ver: r.token }, function (x) { msg = x.applied + '명 적용했어요. 변경 이력은 시트 \'킵 구분 이력\'에 남았어요.'; loadKeep(); paint(x); }); });
+    }
+    if (pv) return paint(pv);
+    call({ a: 'team_sync_preview', token: state.s.token }).then(function (x) { if (x.error === 'auth') return toLogin(AUTH_OUT); if (!x.ok) return showSheet('<h2>🔗 구분 = 팀 연동</h2><p class="msg">불러오지 못했어요.</p>'); paint(x); }).catch(function () { showSheet('<h2>🔗 구분 = 팀 연동</h2><p class="msg">연결이 안 돼요.</p>'); });
+  }
   function kGroupSheet(name) {
     var cur = kGroupOf(name);
-    showSheet('<h2>' + esc(name) + ' · 구분</h2><p class="note" style="margin:0">목록을 묶는 기준이에요. 퇴사하면 \'퇴사자\'로 바꾸고 손님 담당을 넘겨 주세요.</p><div class="kgrp">' +
-      KGROUPS.concat(['']).map(function (g) { return '<button type="button" class="btn' + (g === cur ? ' btn-ok' : '') + '" data-g="' + esc(g) + '">' + esc(g || '구분 없음') + (g === cur ? ' ✓' : '') + '</button>'; }).join('') +
+    showSheet('<h2>' + esc(name) + ' · 구분</h2><p class="note" style="margin:0">목록을 묶는 기준이에요. 퇴사하면 \'퇴사자\'로 바꾸고 손님 담당을 넘겨 주세요.' + (state.keep.teamSync ? ' 팀이 있는 직원은 가입 승인 탭 팀을 따라가요.' : '') + '</p><div class="kgrp">' +
+      kGroups().concat(['']).map(function (g) { return '<button type="button" class="btn' + (g === cur ? ' btn-ok' : '') + '" data-g="' + esc(g) + '">' + esc(g || '구분 없음') + (g === cur ? ' ✓' : '') + '</button>'; }).join('') +
       '</div><p class="msg" id="kgM" role="alert"></p>');
     document.querySelectorAll('#sheet [data-g]').forEach(function (b) {
       b.addEventListener('click', function () {
