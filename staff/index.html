@@ -3628,6 +3628,109 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   document.addEventListener('visibilitychange', function () { if (!document.hidden && who) { attach(); tick(); } });
 })();
 </script>
+<script>
+/* 🔏 눈에 안 띄는 개인별 표식 (2026-12-07, 서버 스위치 mark_on — 꺼져 있으면 아무것도 안 그림)
+   - 계정마다 서버가 정해 주는 6자리 코드(mk_get)를 화면 전체에 아주 옅은 점무늬 타일로 깐다. 보이는 이름·시각 워터마크(#gwm)와 따로 — 그건 잘라낼 수 있어서.
+     타일 96×96px = 8×8칸, 칸마다 흰 점·검은 점 하나씩(비트 1 = 왼쪽이 흰 점). 어두운 화면에선 흰 점, 밝은 화면에선 검은 점이 남는다. 64칸 = 동기 16 + 코드 24비트 + CRC-24 24비트.
+     스크린샷·JPEG·축소·크롭에도 남도록 타일이 화면에 수십 번 반복된다. 읽는 쪽 = 저장소 groove-staff-api 의 scripts/mark_read.py (규칙이 같아야 함 — 바꾸면 둘 다).
+   - 덮개 하나(#gmk), 클릭은 그대로 아래로(pointer-events:none), 그림은 코드가 바뀔 때만 한 번 만든다. #gwm 은 건드리지 않는다.
+   - 글 복사 유출용 보조: 두 낱말 이상을 복사하면 글자 사이에 안 보이는 글자(제로폭)로 같은 코드를 끼운다(주소·전화번호 한 덩어리는 건드리지 않음).
+   - 앱은 window.grooveMark.start(이름, () => call(mk_get)) 로 켜고, stop() 으로 끈다(로그아웃). */
+(function () {
+  'use strict';
+  var root = document.documentElement, el = null, code = '', alpha = 0.045, mo = null, fixing = false, timer = 0, who = '', syncAt = 0, KEYC = 'gs_mk';
+  var SYNC_POS = [0, 2, 12, 18, 20, 22, 23, 26, 27, 31, 36, 38, 40, 43, 47, 54], SYNC_BITS = [1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0];
+  var STYLE = 'position:fixed!important;inset:0!important;z-index:2147483646!important;pointer-events:none!important;display:block!important;visibility:visible!important;opacity:1!important;'
+    + 'background-repeat:repeat!important;background-position:0 0!important;background-size:96px 96px!important;transform:none!important;filter:none!important;clip-path:none!important;mix-blend-mode:normal!important;margin:0!important;padding:0!important;border:0!important;width:auto!important;height:auto!important;';
+  function crc24(bytes) {
+    var crc = 0xB704CE;
+    for (var i = 0; i < bytes.length; i++) { crc ^= bytes[i] << 16; for (var k = 0; k < 8; k++) { crc <<= 1; if (crc & 0x1000000) crc ^= 0x1864CFB; } }
+    return crc & 0xFFFFFF;
+  }
+  function bitsOf(v, n) { var o = []; for (var i = 0; i < n; i++) o.push((v >> (n - 1 - i)) & 1); return o; }
+  function idBytes(id) { return [(id >> 16) & 255, (id >> 8) & 255, id & 255]; }
+  function cells(hex) {   // 64칸 비트 (칸 번호 = 줄*8 + 열)
+    var id = parseInt(hex, 16), arr = [], i, d = bitsOf(id, 24).concat(bitsOf(crc24(idBytes(id)), 24));
+    for (i = 0; i < 64; i++) arr.push(0);
+    for (i = 0; i < 16; i++) arr[SYNC_POS[i]] = SYNC_BITS[i];
+    var q = 0; for (i = 0; i < 64; i++) { if (SYNC_POS.indexOf(i) < 0) arr[i] = d[q++]; }
+    return arr;
+  }
+  function svg(arr, a) {
+    var w = '', b = '', x, y, bit, l, r;
+    for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) {
+      bit = arr[y * 8 + x];
+      l = '<circle cx="' + (x * 12 + 3) + '" cy="' + (y * 12 + 6) + '" r="1.6"/>'; r = '<circle cx="' + (x * 12 + 9) + '" cy="' + (y * 12 + 6) + '" r="1.6"/>';
+      if (bit) { w += l; b += r; } else { w += r; b += l; }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#fff" fill-opacity="' + a + '">' + w + '</g><g fill="#000" fill-opacity="' + a + '">' + b + '</g></svg>';
+  }
+  function styleFor() { return STYLE + 'background-image:url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(cells(code), alpha)) + '")!important;'; }
+  var cur = '';
+  function attach() {   // 덮개가 없거나 떨어졌거나 건드려졌으면 다시
+    if (!code) return;
+    fixing = true;
+    if (!el) { el = document.createElement('div'); el.id = 'gmk'; el.setAttribute('aria-hidden', 'true'); cur = ''; }
+    if (!cur) { cur = styleFor(); }
+    if (el.getAttribute('style') !== cur) el.setAttribute('style', cur);
+    if (el.attributes.length > 3 || el.className || el.firstChild) { while (el.attributes.length) el.removeAttribute(el.attributes[0].name); el.id = 'gmk'; el.setAttribute('aria-hidden', 'true'); el.setAttribute('style', cur); while (el.firstChild) el.removeChild(el.firstChild); }
+    if (el.parentNode !== root) root.appendChild(el);
+    if (mo) mo.takeRecords();
+    fixing = false;
+  }
+  function watch() {
+    if (mo || !window.MutationObserver) return;
+    mo = new MutationObserver(function () { if (!fixing && code) attach(); });
+    mo.observe(root, { childList: true });
+  }
+  function watchEl() { if (mo && el) mo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); }
+  function set(c, a) {
+    c = /^[0-9a-f]{6}$/i.test(String(c || '')) ? String(c).toUpperCase() : '';
+    if (a > 0 && a < 1) alpha = a;
+    if (!c) { code = ''; cur = ''; fixing = true; if (el && el.parentNode) el.parentNode.removeChild(el); el = null; if (mo) mo.takeRecords(); fixing = false; return; }
+    if (c === code && el && el.parentNode === root && a == null) return;
+    code = c; cur = ''; watch(); attach(); watchEl();
+  }
+  function load(name) { try { var o = JSON.parse(localStorage.getItem(KEYC) || 'null'); return o && o.n === name && /^[0-9A-F]{6}$/.test(o.c) ? o.c : ''; } catch (e) { return ''; } }
+  function keep(name, c) { try { if (c) localStorage.setItem(KEYC, JSON.stringify({ n: name, c: c })); else localStorage.removeItem(KEYC); } catch (e) {} }
+  function pull(fetchFn, name) {
+    return Promise.resolve().then(fetchFn).then(function (r) {
+      if (who !== name || !r || r.ok !== true) return;   // 오류·로그아웃·다른 계정이면 지금 상태 그대로
+      syncAt = Date.now();
+      if (r.on === true && /^[0-9a-f]{6}$/i.test(String(r.c || ''))) { set(r.c); keep(name, code); } else { set(''); keep(name, ''); }
+    }).catch(function () {});
+  }
+  function start(name, fetchFn) {
+    name = String(name || ''); if (!name || typeof fetchFn !== 'function') return;
+    if (who === name && timer) return;   // 이미 켜짐 (setWho 가 여러 번 불려도)
+    who = name; clearInterval(timer);
+    var c = load(name); if (c) set(c);   // 지난번 코드로 바로 (꺼졌으면 곧 서버 답으로 지워짐)
+    pull(fetchFn, name);
+    timer = setInterval(function () { if (!document.hidden && Date.now() - syncAt > 30 * 60e3) pull(fetchFn, name); }, 5 * 60e3);
+  }
+  function stop() { who = ''; clearInterval(timer); timer = 0; syncAt = 0; set(''); keep('', ''); }
+  // 글 복사 유출용: 안 보이는 글자(U+2060 + 32칸 U+200C/U+200D + U+2060)로 코드 24비트 + CRC 앞 8비트
+  function zw() {
+    var id = parseInt(code, 16), bits = bitsOf(id, 24).concat(bitsOf(crc24(idBytes(id)) >> 16, 8)), s = '⁠', i;
+    for (i = 0; i < 32; i++) s += bits[i] ? '‍' : '‌';
+    return s + '⁠';
+  }
+  function mark(text) {   // 두 낱말 이상: 첫 공백 뒤 · 줄마다 · 끝에
+    if (!code || text.length < 12 || !/\s/.test(text.replace(/^\s+|\s+$/g, ''))) return text;
+    var z = zw(), out = text.replace(/\n/g, function () { return '\n' + z; });
+    return out.replace(/(\S)(\s)/, function (m0, a, b) { return a + b + z; }) + z;
+  }
+  document.addEventListener('copy', function (e) {
+    try {
+      if (!code || e.defaultPrevented || !e.clipboardData) return;
+      var t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return;
+      var sel = window.getSelection && String(window.getSelection()); if (!sel) return;
+      var m = mark(sel); if (m === sel) return; e.clipboardData.setData('text/plain', m); e.preventDefault();
+    } catch (x) {}
+  });
+  window.grooveMark = Object.freeze({ start: start, stop: stop, set: set, cells: cells, svg: svg, mark: mark, get code() { return code; } });
+})();
+</script>
 <script src="/assets/vendor/qrcode-generator-1.4.4.js"></script>
 <script src="/assets/media-share.js?v=2"></script>
 <script src="/staff/l26-followers.js"></script>
@@ -3972,6 +4075,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     Object.keys(state.imgs).forEach(function (k) { try { URL.revokeObjectURL(state.imgs[k]); } catch (e) {} }); state.imgs = {};
     if ($('bell')) $('bell').hidden = true;
     try { window.grooveWm && window.grooveWm.set(''); } catch (e) {}   // 🔏 로그인 화면엔 워터마크 없음
+    try { window.grooveMark && window.grooveMark.stop(); } catch (e) {}   // 🔏 눈에 안 띄는 표식도 끔
     $('who').hidden = true; show('loginView'); busy(false);
     seg(false);
     $('loginMsg').textContent = msg || '';
@@ -4034,6 +4138,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function mustChangeView() {
     if (!state.s) return toLogin('');
     try { window.grooveWm && window.grooveWm.set(''); } catch (e) {}   // 🔏 로그인 화면엔 워터마크 없음
+    try { window.grooveMark && window.grooveMark.stop(); } catch (e) {}   // 🔏 눈에 안 띄는 표식도 끔
     $('who').hidden = true; show('loginView'); busy(false);
     document.querySelector('#loginView .seg').hidden = true; $('loginForm').hidden = true; $('joinForm').hidden = true; $('pwForm').hidden = false;
     $('pwWho').textContent = state.s.name; $('pwUser').value = state.s.name; $('pwMsg').className = 'msg'; $('pwMsg').textContent = '';
@@ -4083,6 +4188,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var s = state.s;
     $('whoName').textContent = s.name;
     try { window.grooveWm && window.grooveWm.set(s.name); } catch (e) {}   // 🔏 캡처 추적 워터마크(이름 바뀌면 같이)
+    try { window.grooveMark && window.grooveMark.start(s.name, function () { return state.s ? call({ a: 'mk_get', token: state.s.token }) : null; }); } catch (e) {}   // 🔏 눈에 안 띄는 개인별 표식 (서버 스위치 mark_on, 꺼져 있으면 아무것도 안 함)
     $('whoTeam').innerHTML = (s.admin ? roleChip('관리자') : roleChip(s.role || (s.lead ? '팀장' : ''))) + (s.team ? ' ' + teamChip(s.team) : '');
   }
   function openApp() {
@@ -7287,7 +7393,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
 
   function meHead(d) {   // 👤 내 프로필 머리: 이름·팀·역할 + 내 정보 바꾸기 + 출근·퇴근
     var role = state.s.admin ? '대표' : state.s.role === '부팀장' ? '부팀장' : state.s.role === '수습' ? '수습' : state.s.lead ? '팀장' : '직원';
-    return '<div class="gh prof"><span class="meav" aria-hidden="true">' + esc(String(state.s.name || '?').slice(-2, -1) || state.s.name) + '</span><div><h1>' + esc(state.s.name) + nickH(state.s.name) + '</h1><span class="range">' + esc(state.s.team || '팀 없음') + ' · ' + role + '</span></div><button type="button" class="btn" id="meEdit"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>내 정보 바꾸기</button></div>' + '<button type="button" class="btn mealbtn" id="meAlerts">🔔 지난 알림 <small>놓친 알림 다시 보기 · 24시간</small></button>' + punchBar(d) + msCardH(d) + odBossCardH(d) + incBossCardH(d) + profileWorkHtml(d) + loungeMenu() + loungeSignupStats(state.meWho ? null : state.me?.lounge) +
+    return '<div class="gh prof"><span class="meav" aria-hidden="true">' + esc(String(state.s.name || '?').slice(-2, -1) || state.s.name) + '</span><div><h1>' + esc(state.s.name) + nickH(state.s.name) + '</h1><span class="range">' + esc(state.s.team || '팀 없음') + ' · ' + role + '</span></div><button type="button" class="btn" id="meEdit"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>내 정보 바꾸기</button></div>' + '<button type="button" class="btn mealbtn" id="meAlerts">🔔 지난 알림 <small>놓친 알림 다시 보기 · 24시간</small></button>' + punchBar(d) + msCardH(d) + odBossCardH(d) + lkBossCardH(d) + incBossCardH(d) + profileWorkHtml(d) + loungeMenu() + loungeSignupStats(state.meWho ? null : state.me?.lounge) +
       '<div class="mequick">' + '<button type="button" class="btn" id="meBrief"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><span>오늘 브리핑<small>손님·킵·업무</small></span></button>' + '<button type="button" class="btn pprefb" id="pushPrefB"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>알림 설정<small>종류별 켜기·끄기</small></span></button>' +
       (state.s.admin ? '<button type="button" class="btn meroar" id="meRoar"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>사자후<small>전 직원 · 골라서 화면 가득</small></span></button>' : '') + '</div>' + themeRow();
   }
@@ -7531,6 +7637,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     msBind(area);   // 🏆 내 점수
     if ($('odBoss')) $('odBoss').addEventListener('click', odAdminSheet);   // 🧾 발주 설정 (대표)
     if ($('incBoss')) $('incBoss').addEventListener('click', incAdminSheet);   // 💰 인센티브 설정 (대표)
+    if ($('lkBoss')) $('lkBoss').addEventListener('click', lkSheet);   // 🔏 유출 추적 (대표)
     bindLoungeMenu(area);
     bindPunch(area); if ($('meEdit')) $('meEdit').addEventListener('click', openMe);
     if ($('meAlerts')) $('meAlerts').addEventListener('click', alertsSheet);
@@ -15097,6 +15204,44 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   // 대표: 설정 · 지난 발주 (꺼져 있어도 👤 내 프로필에서 열 수 있음)
   function odSiteMenu() { return fetch('/data/menu.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  // 🔏 유출 추적 (대표만 — 서버 스위치 mark_on(눈에 안 띄는 표식)·access_alert_on(접근 기록·이상 알림), 둘 다 기본 꺼짐)
+  function lkBossCardH(d) { return d && d.admin && !d.guard ? '<button type="button" class="btn mealbtn" id="lkBoss">🔏 유출 추적 <small>표식 · 접근 알림 · 코드로 계정 찾기</small></button>' : ''; }
+  function lkSheet() {
+    if (!state.s || !state.s.admin) return;
+    showSheet('<h2>🔏 유출 추적</h2><div id="lkA"><p class="load">불러오는 중…</p></div>');
+    var tok = state.s.token, last = null;
+    function ask(body) { return call(Object.assign({ token: tok }, body)); }
+    function sw(label, sub, on, key) {
+      return '<div class="wsw"><div><b>' + label + '</b><small>' + sub + ' · ' + (on ? '켜짐' : '꺼짐') + '</small></div><button type="button" class="btn' + (on ? '' : ' btn-hot') + '" data-lksw="' + key + '" data-on="' + (on ? '0' : '1') + '">' + (on ? '끄기' : '켜기') + '</button></div>';
+    }
+    function paint(r) {
+      if (!$('lkA')) return;
+      if (!r || !r.ok) { $('lkA').innerHTML = '<p class="msg">' + (r && r.error === 'cfg' ? '기준 숫자가 맞지 않아요(배수 1.5~20, 최소 5~1000).' : '불러오지 못했어요. 다시 열어 주세요.') + '</p>'; return; }
+      last = r;
+      var h = sw('눈에 안 띄는 표식', '화면 전체에 계정마다 다른 아주 옅은 무늬 — 유출된 캡처가 누구 건지 찾아요', r.mark, 'mark') +
+        sw('접근 이상 알림', '발주·점수·킵 장부를 연 기록 · 평소보다 유난히 많이 열면 대표님께만 알려요', r.access, 'access') +
+        '<p class="lb">알림 기준</p><div class="odrow"><span>평소(앞 14영업일 하루 평균)의</span><input id="lkF" type="number" inputmode="decimal" min="1.5" max="20" step="0.5" value="' + esc(String(r.cfg.factor)) + '" style="width:64px"><span>배 · 최소</span><input id="lkM" type="number" inputmode="numeric" min="5" max="1000" step="5" value="' + esc(String(r.cfg.min)) + '" style="width:72px"><span>번</span><button type="button" class="btn" id="lkCfg">저장</button></div>' +
+        '<p class="lb">코드로 계정 찾기</p><div class="odrow"><input id="lkCode" type="text" maxlength="12" placeholder="캡처에서 읽은 6자리" autocomplete="off" autocapitalize="characters" style="width:150px"><button type="button" class="btn" id="lkFind">찾기</button></div><div id="lkRes"></div>' +
+        '<p class="lb">오늘(' + esc(md(r.day)) + ' 영업일) 연 횟수</p>' + (r.who.length ? '<div class="mel">' + r.who.slice(0, 15).map(function (x) { return '<div class="mi">' + (x.over ? '⚠️ ' : '') + '<b>' + esc(x.name) + '</b> · ' + x.n + '번 <small>평소 하루 ' + esc(String(x.base)) + '번</small></div>'; }).join('') + '</div>' : '<p class="note">' + (r.access ? '아직 기록이 없어요.' : '접근 알림이 꺼져 있어서 기록하지 않아요.') + '</p>') +
+        '<p class="lb">최근 기록</p>' + (r.list.length ? '<div class="mel">' + r.list.slice(0, 30).map(function (x) { return '<div class="mi"><b>' + esc(x.who) + '</b> · ' + esc(x.screen) + ' <small>' + esc(x.at.slice(5, 16)) + '</small></div>'; }).join('') + '</div>' : '<p class="note">없어요.</p>') +
+        '<p class="note">알림·기록에는 금액·품목·손님 이름·점수 내용이 들어가지 않고, 계정과 횟수만 남아요. 캡처에서 코드를 읽는 법은 서버 저장소 README 의 ‘유출 추적’을 보세요.</p>';
+      $('lkA').innerHTML = h;
+      $('lkA').querySelectorAll('[data-lksw]').forEach(function (b) { b.addEventListener('click', function () {
+        if (!armed(this, b.dataset.on === '1' ? '켜요' : '꺼요')) return;
+        var body = { a: 'mk_set' }; body[b.dataset.lksw] = b.dataset.on === '1'; b.disabled = true;
+        ask(body).then(function () { return ask({ a: 'acc_get' }); }).then(paint, function () { b.disabled = false; });
+      }); });
+      $('lkCfg').addEventListener('click', function () { var f = parseFloat($('lkF').value), m = parseInt($('lkM').value, 10); ask({ a: 'mk_set', factor: f, min: m }).then(function (x) { if (x && x.error === 'cfg') { paint({ error: 'cfg' }); return; } return ask({ a: 'acc_get' }).then(paint); }); });
+      $('lkFind').addEventListener('click', function () {
+        var v = $('lkCode').value; $('lkRes').innerHTML = '<p class="load">찾는 중…</p>';
+        ask({ a: 'mk_trace', code: v }).then(function (x) {
+          $('lkRes').innerHTML = x && x.error === 'code' ? '<p class="msg">6자리(0-9, A-F)를 넣어 주세요.</p>' : !x || !x.ok ? '<p class="msg">못 찾았어요. 다시 해 주세요.</p>'
+            : x.matches.length ? '<div class="mel">' + x.matches.map(function (m) { return '<div class="mi"><b>' + esc(m.name) + '</b> · ' + esc(m.status) + ' <small>' + esc(m.via.join(' · ')) + (m.since ? ' · ' + esc(String(m.since).slice(0, 10)) : '') + '</small></div>'; }).join('') + '</div>' : '<p class="note">이 코드의 계정이 없어요(코드를 잘못 읽었거나 우리 앱 표식이 아닐 수 있어요).</p>';
+        }, function () { $('lkRes').innerHTML = '<p class="msg">못 찾았어요. 다시 해 주세요.</p>'; });
+      });
+    }
+    ask({ a: 'acc_get' }).then(paint, function () { paint(null); });
+  }
   function odAdminSheet() {
     state.odSheet = true; setTimeout(odGuard, 0);
     showSheet('<h2>🧾 발주 설정</h2><div id="odA"><p class="load">불러오는 중…</p></div>');
