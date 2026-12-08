@@ -105,12 +105,112 @@
    ]
   },
   {
+   "date": "2026-12-09",
+   "title": "WEDNESDAY NIGHT",
+   "floor": "2F+3F",
+   "doors": "21:30",
+   "djs": [
+    "MUMU",
+    "ZINO",
+    "MUTE",
+    "ROAD",
+    "WOOK2",
+    "N",
+    "A:ETH",
+    "BILL",
+    "MUTE WOOK2",
+    "DIA",
+    "EZZY",
+    "ZET",
+    "KUPA"
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "title": "THURSDAY NIGHT",
+   "floor": "2F+3F",
+   "doors": "21:30",
+   "djs": [
+    "MUMU",
+    "MUTE",
+    "ROAD",
+    "WOOK2",
+    "UZI",
+    "ZINO",
+    "TARO",
+    "BILL",
+    "DI",
+    "EZZY",
+    "KUPA"
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "title": "FRIDAY NIGHT",
+   "floor": "2F+3F",
+   "doors": "21:00",
+   "djs": [
+    "UZI",
+    "MUTE",
+    "WOOK2",
+    "MAD",
+    "BINU",
+    "CANTAR",
+    "TARO",
+    "SENDOW",
+    "ROAD",
+    "MUMU",
+    "N",
+    "EZZY",
+    "WINTER",
+    "ZET",
+    "MUMU BILL",
+    "A:ETH"
+   ]
+  },
+  {
    "date": "2026-12-12",
    "title": "VIP PARTY with LXX HOWL",
    "floor": "2F+3F",
    "doors": "21:00",
    "djs": [
+    "ROAD",
+    "MUTE",
+    "WOOK2",
+    "MAD",
+    "BINU",
+    "CANTAR",
+    "TARO",
+    "SENDOW",
+    "UZI",
+    "MUMU",
+    "N",
+    "HOWL",
+    "ZET",
+    "ROAD A:ETH",
+    "BILL",
+    "KUPA",
     "LXX HOWL"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "title": "SUNDAY NIGHT",
+   "floor": "2F+3F",
+   "doors": "21:30",
+   "djs": [
+    "TARO",
+    "MUTE",
+    "ROAD",
+    "WOOK2",
+    "UZI",
+    "ZINO",
+    "N",
+    "EZZY",
+    "DIA",
+    "ZET",
+    "BILL ROAD",
+    "KUPA A:ETH"
    ]
   },
   {
