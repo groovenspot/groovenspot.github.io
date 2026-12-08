@@ -15518,13 +15518,15 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (from) { f.kind = from.kind === 'soon' && !edit ? 'soon' : 'normal'; f.fromKind = from.kind === 'soon' ? 'soon' : 'normal'; f.fl = from.fl; f.pay = from.pay; f.cust = from.cust || ''; f.table = from.table || ''; f.memo = from.memo || ''; if (edit) f.edit = from.id; else f.from = from.id; (from.items || []).forEach(function (i) { f.q[i.v ? i.id + '|' + i.v : i.id] = i.q; }); }   // 딥·킹·퀸 줄은 id|종류
     state.odForm = f; state.odView = 'new'; render(); window.scrollTo(0, 0);
   }
+  // 인스타 3F 주대표: 딥·킹·퀸만 증정 수량 포함. 원본 품목키/ID/금액은 그대로 유지.
+  function odSetMenuLabel(n) {
+    var m = /^(모엣 샹동|모엣 N\.I\.R|페리에주에|돔페리뇽|아르망디) · (3\+1 \/ 3B|6\+2 \/ 5B)$/.exec(n);
+    return m ? m[1] + ' · ' + (m[2].startsWith('3') ? '3B' : '5B') : n;
+  }
   function odMenuFl(fl) {
-    var f = state.odForm;
-    return ((state.od && state.od.menu) || []).filter(function (m) {
-      if (m.fl !== fl) return false;
-      // 판매 종료: 새 발주에서는 숨기되 기존 주문 편집·반려 재제출의 원래 품목은 보존.
-      if (m.fl !== '3F' || m.n !== '페리에주에 · 3+1 / 3B') return true;
-      return !!(f && (f.edit || f.from) && f.q && f.q[m.id] > 0);
+    return ((state.od && state.od.menu) || []).filter(function (m) { return m.fl === fl; }).map(function (m) {
+      var n = m.fl === '3F' ? odSetMenuLabel(m.n) : m.n;
+      return n === m.n ? m : Object.assign({}, m, { n: n });
     });
   }
   var OD_VAR = /딥(\d*)\/킹\d*\/퀸\d*/, OD_VS = ['딥', '킹', '퀸'];   // 딥·킹·퀸 중 고르는 품목 (키 = id 또는 id|종류)
@@ -16082,7 +16084,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var set = {}; (k.map || []).forEach(function (x) { if (x.src === 'set') set[x.n] = x.e || []; });
     var txt = function (e) { return e ? (e.length ? e.map(function (y) { return y.b ? y.b + ' ' + y.q : '(' + y.any.join('/') + ' 중) ' + y.q; }).join(' + ') : '세지 않음') : '규칙 없음'; };
     showSheet('<h2>🍾 풀이표</h2><p class="sub">품목 이름 → 실제 병. 자동으로 읽은 것은 그대로 두고, 바꿀 품목만 아래 칸에 적어요. 예: {"MD 샴페인": [{"병": "딥 루미너스", "개수": 1}], "카마 3만": []} · 선택형은 {"후보": ["딥 루미너스", "킹", "퀸"], "개수": 6}</p>' +
-      '<div class="stw"><table class="kdt"><thead><tr><th>품목</th><th>풀이</th></tr></thead><tbody>' + (k.map || []).map(function (x) { return '<tr' + (x.src === 'none' ? ' class="stklow"' : '') + '><td class="nm">' + esc(x.n) + '</td><td class="nm">' + esc(txt(x.e)) + (x.src === 'set' ? ' ✏️' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="stw"><table class="kdt"><thead><tr><th>품목</th><th>풀이</th></tr></thead><tbody>' + (k.map || []).map(function (x) { return '<tr' + (x.src === 'none' ? ' class="stklow"' : '') + '><td class="nm">' + esc(odSetMenuLabel(x.n)) + '</td><td class="nm">' + esc(txt(x.e)) + (x.src === 'set' ? ' ✏️' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<label>대표님이 고친 줄 (JSON)<textarea id="stkMapT" rows="6" style="width:100%;font-family:monospace">' + esc(JSON.stringify(set, null, 1)) + '</textarea></label>' +
       '<label>부족 기준 (예상이 이 개수 이하면 표시)<input id="stkLow" type="number" min="0" step="1" value="' + (k.low != null ? k.low : 3) + '"></label><p class="msg" id="stkMM"></p><button class="btn btn-hot" type="button" id="stkMGo" style="width:100%">저장</button>');
     $('stkMGo').addEventListener('click', function () {
