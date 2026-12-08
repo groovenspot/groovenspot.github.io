@@ -15729,7 +15729,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function incPct(n) { return String(n).replace(/\.0+$/, ''); }
   function incErr(r) {
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', week: '볼 수 없는 주예요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.',
-      rate2: '비율은 0~100 사이(소수 한 자리까지)로 넣어 주세요.', guest: '게스트 금액은 0~1,000,000 원 사이 정수예요.', carry: '이월 상한은 0~52주 정수예요.', unknown: '인센티브 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r && r.error === 'rate' && r.set ? 'rate2' : r && r.error] || '못 했어요. 다시 해 주세요.';
+      rate2: '비율은 0~100 사이(소수 한 자리까지)로 넣어 주세요.', guest: '게스트 금액은 0~1,000,000 원 사이 정수예요.', carry: '이월 상한은 0~52주 정수예요.', excl: '제외 품목은 쉼표로 나눠 품목 이름을 넣어 주세요.', unknown: '인센티브 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r && r.error === 'rate' && r.set ? 'rate2' : r && r.error] || '못 했어요. 다시 해 주세요.';
   }
   // st = { data, week, who, err, fly } — 탭과 대표 미리보기 창이 같이 쓴다
   function incLoad(st, done, quiet) {
@@ -15750,6 +15750,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       '<div class="incrow"><span>현금 매출 <small>입금 완료 ' + m.cash.n + '건' + (late.n ? ' · 지난주에서 넘어온 ' + late.n + '건 포함' : '') + '</small></span><b>' + incWon(m.cash.sum) + '</b><small>× ' + incPct(R.cash) + '% = <b>' + incWon(m.cash.pay) + '</b> · 미불은 입금되면 현금과 같게 계산</small></div>' +
       (m.soon && (m.soon.n || m.soon.sum) ? '<div class="incrow"><span>🔢 순번 매출 <small>' + m.soon.n + '건 · 결제 방식 상관없이</small></span><b>' + incWon(m.soon.sum) + '</b><small>× ' + incPct(R.soon == null ? 10 : R.soon) + '% = <b>' + incWon(m.soon.pay) + '</b> · 순번으로 올린 발주는 카드·현금·미불 모두 같은 요율</small></div>' : '') +
       '<div class="incrow"><span>게스트 <small>' + m.guest.teams + '팀</small></span><b>' + incWon(m.guest.pay) + '</b><small>평일·금·토 ' + (m.guest.teams - (m.guest.hot || 0)) + '팀 × ' + incWon(R.guest) + ' + 목·일 ' + (m.guest.hot || 0) + '팀 × ' + incWon(R.guestHot) + ' <small>(영업일 기준 · 낮 12시 전이면 전날)</small></small></div>' +
+      (m.ex || (R.excl && R.excl.length) ? '<div class="incrow"><span>🚫 인센 제외 품목 <small>' + esc((R.excl || []).join(' · ') || '없음') + '</small></span><b>' + incWon(m.ex || 0) + '</b><small>단가 × 수량을 위 매출에서 빼고 계산 · 발주 금액·정산은 그대로</small></div>' : '') +
       '<div class="incrow sum"><span>' + (whoLabel || '인센티브') + ' 합계</span><b>' + incWon(m.total) + '</b></div></div>';
   }
   function incBodyH(r, st) {
@@ -15757,7 +15758,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (r.bad) h += '<p class="incwarn">⚠ 일부 발주 기록을 열지 못했어요. 금액이 실제보다 적게 보일 수 있으니 대표님께 알려 주세요.</p>';
     if (st.who) h += '<button type="button" class="btn" data-incwho="" style="margin:0 0 10px">← 전체 목록</button><h2 class="sec">' + esc(m.name) + (m.team ? ' <small class="secs">' + esc(m.team) + '</small>' : '') + '</h2>';
     if (boss && !st.who) {
-      h += '<div class="inctot"><small>이번 주 전체 인센티브</small><b>' + incWon(r.sum.total) + '</b><small>카드 ' + incWon(r.sum.card) + ' · 현금 ' + incWon(r.sum.cash) + (r.sum.soon ? ' · 순번 ' + incWon(r.sum.soon) : '') + ' · 게스트 ' + r.sum.guest + '팀</small></div>';
+      h += '<div class="inctot"><small>이번 주 전체 인센티브</small><b>' + incWon(r.sum.total) + '</b><small>카드 ' + incWon(r.sum.card) + ' · 현금 ' + incWon(r.sum.cash) + (r.sum.soon ? ' · 순번 ' + incWon(r.sum.soon) : '') + ' · 게스트 ' + r.sum.guest + '팀' + (r.sum.ex ? ' · 인센 제외 품목 ' + incWon(r.sum.ex) : '') + '</small></div>';
       h += r.rows.length ? '<h2 class="sec">직원별 <span class="osn">' + r.rows.length + '</span></h2><div class="incwho">' + r.rows.map(function (x) {
         return '<button type="button" data-incwho="' + esc(x.name) + '"><b>' + esc(x.name) + (x.team ? ' <small>' + esc(x.team) + '</small>' : '') + '</b><strong>' + incWon(x.total) + '</strong><small>카드 ' + incWon(x.card.sum) + ' · 현금 ' + incWon(x.cash.sum) + (x.soon && x.soon.sum ? ' · 순번 ' + incWon(x.soon.sum) : '') + ' · 게스트 ' + x.guest.teams + '팀' + (x.carryN ? ' · 이월 ' + x.carryN + '건 ' + incWon(x.carrySum) : '') + '</small></button>';
       }).join('') + '</div>' : '<p class="empty">이 주에는 매출·게스트 기록이 없어요.</p>';
@@ -15772,7 +15773,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (m.carry && m.carry.length) h += '<h2 class="sec">이월 중 <span class="osn">' + m.carryN + '</span> <small class="secs">' + incWon(m.carrySum) + ' · 입금 완료되는 주에 계산돼요</small></h2><ul class="incl">' + m.carry.map(function (x) {
       return '<li><em>' + incMd(x.day) + '</em><span>' + esc(INC_PAY[x.pay] || x.pay) + (x.soon ? '<span class="incchip soon">🔢 순번</span>' : '') + '<span class="incchip ' + (x.old ? 'old' : 'wait') + '">' + (x.old ? '기한 지남' : esc(x.state)) + '</span>' + (x.days > 1 && x.state !== '이후 확정' ? '<span class="incchip">' + x.days + '일째</span>' : '') + (x.at ? '<span class="incchip late">' + incMd(x.at) + ' 입금</span>' : '') + '</span><b>' + incWon(x.total) + '</b></li>'; }).join('') + '</ul>';
     if (m.lines && m.lines.length) h += '<h2 class="sec">이 주 정산 내역 <span class="osn">' + m.lines.length + '</span></h2><ul class="incl">' + m.lines.map(function (x) {
-      return '<li><em>' + incMd(x.day) + '</em><span>' + esc(INC_PAY[x.pay] || x.pay) + (x.soon ? '<span class="incchip soon">🔢 순번</span>' : '') + (x.late ? '<span class="incchip late">이월분 · ' + incMd(x.at) + ' 입금</span>' : '') + '</span><b>' + incWon(x.total) + '</b></li>'; }).join('') + '</ul>';
+      return '<li><em>' + incMd(x.day) + '</em><span>' + esc(INC_PAY[x.pay] || x.pay) + (x.soon ? '<span class="incchip soon">🔢 순번</span>' : '') + (x.late ? '<span class="incchip late">이월분 · ' + incMd(x.at) + ' 입금</span>' : '') + (x.ex ? '<span class="incchip">제외 ' + incWon(x.ex) + '</span>' : '') + '</span><b>' + incWon(x.total) + '</b></li>'; }).join('') + '</ul>';
     if (m.expired) h += '<p class="incwarn">이월 상한을 넘긴 ' + m.expired + '건은 계산에서 빠졌어요. 대표님께 물어보세요.</p>';
     h += '<p class="incfoot">카드는 승인된 주, 현금·미불은 입금 완료된 주에 계산돼요. 입금 전 건은 매주 이월돼요. 반려·취소된 건은 빠져요. 손님 정보는 이 화면에 나오지 않아요.</p>';
     return h;
@@ -15809,10 +15810,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         '<p class="lb">게스트 1팀당 (원)</p><div class="odrow"><input id="incGuest" inputmode="numeric" value="' + esc(R.guest) + '"><button type="button" class="btn" data-incset="guest" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">목·일 영업일 게스트 1팀당 (원)</p><div class="odrow"><input id="incGuestHot" inputmode="numeric" value="' + esc(R.guestHot) + '"><button type="button" class="btn" data-incset="guestHot" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
         '<p class="lb">이월 상한 (주) <small>0 = 없음 · 이 주 수보다 오래 묵은 건은 지급에서 빠져요</small></p><div class="odrow"><input id="incCarry" inputmode="numeric" value="' + esc(R.carry) + '"><button type="button" class="btn" data-incset="carry" style="flex:none;width:auto;padding:0 14px">저장</button></div>' +
+        (R.excl ? '<p class="lb">🚫 인센 제외 품목 <small>쉼표로 구분 · 발주 품목 이름 그대로(층 상관없이) · 비우면 안 뺌</small></p><div class="odrow"><input id="incExcl" value="' + esc(R.excl.join(', ')) + '"><button type="button" class="btn" data-incset="excl" style="flex:none;width:auto;padding:0 14px">저장</button></div>' : '') +
         '<button type="button" class="btn btn-hot" id="incPrev" style="margin-top:12px">👀 미리 보기 (꺼져 있어도 대표님만)</button><p class="msg" id="incAMsg"></p>';
       var send = function (btn, body) { btn.disabled = true; call(Object.assign({ token: state.s.token }, body)).then(function (x) { btn.disabled = false; if (x.error === 'auth') return toLogin(AUTH_OUT); if (!x.ok) { x.set = 1; $('incAMsg').textContent = incErr(x); return; } load(); refresh(true); }).catch(function () { btn.disabled = false; $('incAMsg').textContent = incErr({ error: 'net' }); }); };
       $('incSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'inc_set', on: on }); });
-      document.querySelectorAll('[data-incset]').forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.incset, body = { a: 'inc_set' }, el = $({ card: 'incCard', cash: 'incCash', soon: 'incSoon', guest: 'incGuest', guestHot: 'incGuestHot', carry: 'incCarry' }[k]); body[k] = el.value.trim() === '' ? '' : Number(el.value.replace(/,/g, '')); send(b, body); }); });
+      document.querySelectorAll('[data-incset]').forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.incset, body = { a: 'inc_set' }, el = $({ card: 'incCard', cash: 'incCash', soon: 'incSoon', guest: 'incGuest', guestHot: 'incGuestHot', carry: 'incCarry', excl: 'incExcl' }[k]); body[k] = k === 'excl' ? el.value : el.value.trim() === '' ? '' : Number(el.value.replace(/,/g, '')); send(b, body); }); });
       $('incPrev').addEventListener('click', function () {
         var st = {}; showSheet('<h2>💰 인센티브 미리 보기</h2><div id="incPv"></div>');
         var box = function () { return $('incPv'); }, again = function () { if (box()) incPaint(box(), st, { banner: r.on ? '' : '<p class="incwarn">꺼져 있어서 직원에게는 아직 안 보여요. 대표님만 미리 보는 화면이에요.</p>' }); };
