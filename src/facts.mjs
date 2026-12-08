@@ -18,6 +18,7 @@ export const FACTS = {
   addrEn: '2F–3F, 52 Jungang-daero 680beonga-gil, Busanjin-gu, Busan, South Korea',
   instagram: 'https://www.instagram.com/groovenspot/',
   youtube: 'https://www.youtube.com/@GROOVEBUSAN',
+  tiktok: 'https://www.tiktok.com/@groovenspot',
   // 12시 전 혜택 (메타 광고 「12시 전 그루브」와 같은 내용, 2026-12-04)
   early: { shot: 1000, shot6: 5000, bottle: 30000 },
 };
@@ -222,7 +223,7 @@ ${sec('table', L.sec.table, dl(L.tblFmt(P)) + `<p class="muted">${esc(L.priceNot
 ${sec('conv', L.sec.conv, dl([R.pay, R.smoke, R.locker, R.park, R.solo, R.cake, R.lost]))}
 ${sec('book', L.sec.book, dl([R.book]) + `<p><a href="${href(lang, 'reserve/')}">${esc(R.book[0])} →</a></p>`)}
 ${sec('week', L.sec.week, ev)}
-${sec('ch', L.sec.ch, `<ul><li>Instagram: <a href="${FACTS.instagram}" rel="me">@groovenspot</a></li><li>YouTube: <a href="${FACTS.youtube}" rel="me">GROOVE CLUB BUSAN</a></li><li><a href="/facts.json">facts.json</a> · <a href="/llms.txt">llms.txt</a></li></ul>`)}
+${sec('ch', L.sec.ch, `<ul><li>Instagram: <a href="${FACTS.instagram}" rel="me">@groovenspot</a></li><li>YouTube: <a href="${FACTS.youtube}" rel="me">GROOVE CLUB BUSAN</a></li><li>TikTok: <a href="${FACTS.tiktok}" rel="me">@groovenspot</a></li><li><a href="/facts.json">facts.json</a> · <a href="/llms.txt">llms.txt</a></li></ul>`)}
 </article>
 <style>.facts-dl{display:grid;gap:.6rem;margin:0}.facts-dl>div{display:grid;grid-template-columns:minmax(7.5rem,30%) 1fr;gap:.8rem;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.08)}.facts-dl dt{font-weight:700;opacity:.75}.facts-dl dd{margin:0}@media(max-width:520px){.facts-dl>div{grid-template-columns:1fr;gap:.15rem}}</style>
 <script type="application/ld+json">${JSON.stringify(faqLd(lang, P)).replace(/</g, '\\u003c')}</script>`;
@@ -265,7 +266,7 @@ export function factsJson({ MENU, UP, today, SITE }) {
     table_bottles_krw: { floor2_from: P.f2, floor3_from: P.f3, highest: P.max, full_menu: SITE + '/menu/', booking: R.book[1], booking_page: SITE + '/en/reserve/' },
     facilities: { payment: R.pay[1], smoking: R.smoke[1], lockers: R.locker[1], parking: R.park[1], solo: R.solo[1], birthday_cake: R.cake[1], lost_and_found: R.lost[1] + ' ' + SITE + '/lost/' },
     upcoming_events: UP.map((e) => ({ date: e.date, title: e.title, floor: e.floor, doors: e.open, djs: e.djs })),
-    official_channels: { instagram: FACTS.instagram, youtube: FACTS.youtube },
+    official_channels: { instagram: FACTS.instagram, youtube: FACTS.youtube, tiktok: FACTS.tiktok },
     pages: { facts_ko: SITE + '/facts/', facts_en: SITE + '/en/facts/', info: SITE + '/en/info/', menu: SITE + '/en/menu/', events: SITE + '/en/events/', guides: SITE + '/en/guide/' },
   };
 }
@@ -304,5 +305,6 @@ ${guides.map(([t, u]) => `- [${t}](${u})`).join('\n')}
 ## Optional
 - [日本語](${SITE}/ja/facts/) · [中文](${SITE}/zh/facts/)
 - [YouTube DJ live sets](${FACTS.youtube})
+- [TikTok short clips](${FACTS.tiktok})
 `;
 }

@@ -19,6 +19,7 @@ const INSTAGRAM = 'https://www.instagram.com/groovenspot/';
 const SOUNDCLOUD = 'https://on.soundcloud.com/IWtEmqOHfTecbn1cBI';
 const YOUTUBE = 'https://www.youtube.com/@GROOVEBUSAN';
 const YTMUSIC = 'https://music.youtube.com/channel/UCdS6A_RNPeys5ZBkvFSwuQg';
+const TIKTOK = 'https://www.tiktok.com/@groovenspot';
 const XHS = 'https://www.xiaohongshu.com/user/profile/679dc482000000000e01e057';
 const TRIPADVISOR = 'https://www.tripadvisor.com/Attraction_Review-g297884-d34781588-Reviews-Groove_Spot-Busan.html';
 // 신청곡 전달용 ntfy 토픽 (assets/admin.js 의 TOPIC 과 같아야 함)
@@ -71,7 +72,7 @@ function layout(lang, page, { title, desc, body, active }) {
 <meta name="description" content="${esc(desc || L('site.desc'))}">
 <link rel="canonical" href="${SITE}${href(lang, page)}">
 <meta name="keywords" content="${esc(L('site.kw'))}">
-<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'NightClub',name:'Groove & Spot',alternateName:['그루브앤스팟','GROOVE N SPOT','Groove Club Busan','그루브 클럽','グルーブアンドスポット'],description:L('site.desc'),url:SITE+'/',image:SITE+'/assets/og.png',logo:SITE+'/assets/icon-512.png',telephone:'+82-507-1301-5970',address:{'@type':'PostalAddress',streetAddress:'52 Jungang-daero 680beonga-gil, 2F-3F',addressLocality:'Busanjin-gu, Busan',addressCountry:'KR'},openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'21:30',closes:'06:00'},{'@type':'OpeningHoursSpecification',dayOfWeek:['Friday','Saturday'],opens:'21:00',closes:'07:00'}],isAccessibleForFree:true,publicAccess:true,priceRange:'₩1,000–₩2,200,000',hasMenu:SITE+'/menu/',makesOffer:[{'@type':'Offer',name:'₩1,000 shot before midnight (tequila or lemon drop; 6 for ₩5,000)',price:1000,priceCurrency:'KRW'},{'@type':'Offer',name:'₩30,000 bottle + 2 mixers before midnight (tequila, energy liqueur or sparkling)',price:30000,priceCurrency:'KRW'}],subjectOf:SITE+'/facts/',paymentAccepted:'Cash (KRW, USD), Credit Card, Debit Card, Kakao Pay, Bank Transfer',currenciesAccepted:'KRW, USD',amenityFeature:[['Free entry',true],['Two floors: hip-hop (2F) and EDM (3F)',true],['Open every night',true],['Foreign guests welcome (original passport required)',true],['Re-entry with stamp or wristband',true],['Lockers',true],['Smoking room',true],['Solo bar seats',true]].map(([name,value])=>({'@type':'LocationFeatureSpecification',name,value})),keywords:L('site.kw'),hasMap:'https://www.google.com/maps/place/groove+club+busan/data=!4m2!3m1!1s0x3568eb656144707d:0x40a16e9eec334ab7',sameAs:['https://www.instagram.com/groovenspot','https://www.youtube.com/@groovebusan','https://www.threads.com/@groovenspot','https://www.facebook.com/profile.php?id=61594858447057',XHS,TRIPADVISOR]}).replace(/</g,'\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'NightClub',name:'Groove & Spot',alternateName:['그루브앤스팟','GROOVE N SPOT','Groove Club Busan','그루브 클럽','グルーブアンドスポット'],description:L('site.desc'),url:SITE+'/',image:SITE+'/assets/og.png',logo:SITE+'/assets/icon-512.png',telephone:'+82-507-1301-5970',address:{'@type':'PostalAddress',streetAddress:'52 Jungang-daero 680beonga-gil, 2F-3F',addressLocality:'Busanjin-gu, Busan',addressCountry:'KR'},openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'21:30',closes:'06:00'},{'@type':'OpeningHoursSpecification',dayOfWeek:['Friday','Saturday'],opens:'21:00',closes:'07:00'}],isAccessibleForFree:true,publicAccess:true,priceRange:'₩1,000–₩2,200,000',hasMenu:SITE+'/menu/',makesOffer:[{'@type':'Offer',name:'₩1,000 shot before midnight (tequila or lemon drop; 6 for ₩5,000)',price:1000,priceCurrency:'KRW'},{'@type':'Offer',name:'₩30,000 bottle + 2 mixers before midnight (tequila, energy liqueur or sparkling)',price:30000,priceCurrency:'KRW'}],subjectOf:SITE+'/facts/',paymentAccepted:'Cash (KRW, USD), Credit Card, Debit Card, Kakao Pay, Bank Transfer',currenciesAccepted:'KRW, USD',amenityFeature:[['Free entry',true],['Two floors: hip-hop (2F) and EDM (3F)',true],['Open every night',true],['Foreign guests welcome (original passport required)',true],['Re-entry with stamp or wristband',true],['Lockers',true],['Smoking room',true],['Solo bar seats',true]].map(([name,value])=>({'@type':'LocationFeatureSpecification',name,value})),keywords:L('site.kw'),hasMap:'https://www.google.com/maps/place/groove+club+busan/data=!4m2!3m1!1s0x3568eb656144707d:0x40a16e9eec334ab7',sameAs:['https://www.instagram.com/groovenspot','https://www.youtube.com/@groovebusan','https://www.threads.com/@groovenspot','https://www.facebook.com/profile.php?id=61594858447057',TIKTOK,XHS,TRIPADVISOR]}).replace(/</g,'\\u003c')}</script>
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${SITE}/${page}">
 <meta property="og:type" content="website">
@@ -134,7 +135,7 @@ ${bare ? '' : `<footer class="ftr">
     </div>
     <div>
       <h2 class="ftr-h">${L('sec.contact')}</h2>
-      <p><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a><br><a href="${INSTAGRAM}" rel="noopener">Instagram @groovenspot</a><br><a href="${YTMUSIC}" rel="noopener">YouTube Music</a><br><a href="${SOUNDCLOUD}" rel="noopener">SoundCloud</a><br><a href="${YOUTUBE}" rel="noopener">YouTube @GROOVEBUSAN</a><br><a href="${TRIPADVISOR}" rel="noopener">Tripadvisor</a><br><a href="${XHS}" rel="noopener">小红书 Xiaohongshu</a></p>
+      <p><a href="tel:${PHONE.replace(/-/g, '')}">${PHONE}</a><br><a href="${INSTAGRAM}" rel="noopener">Instagram @groovenspot</a><br><a href="${YTMUSIC}" rel="noopener">YouTube Music</a><br><a href="${SOUNDCLOUD}" rel="noopener">SoundCloud</a><br><a href="${YOUTUBE}" rel="noopener">YouTube @GROOVEBUSAN</a><br><a href="${TIKTOK}" rel="noopener">TikTok @groovenspot</a><br><a href="${TRIPADVISOR}" rel="noopener">Tripadvisor</a><br><a href="${XHS}" rel="noopener">小红书 Xiaohongshu</a></p>
     </div>
   </div>
   <p class="ftr-small muted"><a href="${href(lang, 'facts/')}">${{ ko: '공식 정보', en: 'Official facts', ja: '公式情報', zh: '官方信息' }[lang]}</a> · <a href="${href(lang, 'guide/')}">${GUIDE[lang].t}</a> · <a href="${href(lang, 'artists/')}">${L('nav.artists')}</a> · <a href="${href(lang, 'lost/')}">${L('nav.lost')}</a> · <a href="${href(lang, 'privacy/')}"><b>${PRIVACY[lang].link}</b></a> · <a href="/admin/" rel="nofollow">Staff</a> · ${L('ft.age')} · © 2026 Groove &amp; Spot</p>
@@ -247,7 +248,7 @@ const BODIES = {
       { k: 'request', en: 'SONG REQUEST', u: href(lang, 'request/'), t: L('cta.request') },
       { k: 'guestdj', en: 'GUEST DJ', u: 'https://ig.me/m/groovenspot', t: L('lk.dj'), s: L('lk.dj.s'), ext: 1 },
     ];
-    const soc = [['Instagram', INSTAGRAM], ['YouTube', YOUTUBE], ['YouTube Music', YTMUSIC], ['SoundCloud', SOUNDCLOUD], ['Threads', 'https://www.threads.com/@groovenspot'], ['Tripadvisor', TRIPADVISOR], ['小红书', XHS]];
+    const soc = [['Instagram', INSTAGRAM], ['YouTube', YOUTUBE], ['YouTube Music', YTMUSIC], ['SoundCloud', SOUNDCLOUD], ['Threads', 'https://www.threads.com/@groovenspot'], ['TikTok', TIKTOK], ['Tripadvisor', TRIPADVISOR], ['小红书', XHS]];
     return `<section class="hero">
   <img class="hero-bg" src="/assets/img/floor-2f.webp" width="1079" height="606" alt="" fetchpriority="high">
   <div class="hero-in wrap">
@@ -544,7 +545,7 @@ ${ARTICLES.length ? `<section class="wrap sec" aria-labelledby="g-more"><h2 clas
     const pol = (k) => { const s = L(k); const i = s.indexOf(' · '); return i > 0 ? [s.slice(0, i), s.slice(i + 3)] : [s, '']; };
     const [ageT, ageD] = pol('pol.age');
     const [drT, drD] = pol('pol.dress');
-    const contacts = [['phone', `tel:${tel}`, PHONE], ['ig', INSTAGRAM, 'Instagram @groovenspot'], ['yt', YOUTUBE, 'YouTube @GROOVEBUSAN'], ['wave', YTMUSIC, 'YouTube Music'], ['wave', SOUNDCLOUD, 'SoundCloud'], ['star', TRIPADVISOR, 'Tripadvisor'], ['book', XHS, '小红书 Xiaohongshu']];
+    const contacts = [['phone', `tel:${tel}`, PHONE], ['ig', INSTAGRAM, 'Instagram @groovenspot'], ['yt', YOUTUBE, 'YouTube @GROOVEBUSAN'], ['wave', YTMUSIC, 'YouTube Music'], ['wave', SOUNDCLOUD, 'SoundCloud'], ['yt', TIKTOK, 'TikTok @groovenspot'], ['star', TRIPADVISOR, 'Tripadvisor'], ['book', XHS, '小红书 Xiaohongshu']];
     return `<section class="phead wrap cx-head"><p class="cx-kick">FIND US · FAQ</p><h1>${L('page.info.t')}</h1><p class="lede">${L('page.info.s')}</p></section>
 <section class="wrap in-grid">
   <div class="in-col">
