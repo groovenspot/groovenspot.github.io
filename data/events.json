@@ -3348,6 +3348,111 @@
     }
   },
   {
+    "date": "2026-12-09",
+    "title": "WEDNESDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "MUMU",
+        "ZINO",
+        "MUTE",
+        "ROAD",
+        "ZINO",
+        "WOOK2",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "N",
+        "A:ETH",
+        "ROAD",
+        "BILL",
+        "MUTE WOOK2",
+        "DIA",
+        "MUMU",
+        "EZZY",
+        "ZET",
+        "KUPA",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-09.webp"
+  },
+  {
+    "date": "2026-12-10",
+    "title": "THURSDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "MUMU",
+        "MUTE",
+        "ROAD",
+        "WOOK2",
+        "UZI",
+        "ZINO",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "UZI",
+        "TARO",
+        "BILL",
+        "MUTE",
+        "DI",
+        "WOOK2",
+        "EZZY",
+        "MUMU",
+        "ROAD",
+        "KUPA",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-10.webp",
+    "desc": {
+      "ko": "3F 01:40 DI 스페셜",
+      "en": "3F 01:40 DI special"
+    }
+  },
+  {
+    "date": "2026-12-11",
+    "title": "FRIDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:00",
+    "lineup": {
+      "2F": [
+        "UZI",
+        "MUTE",
+        "WOOK2",
+        "MAD",
+        "BINU",
+        "CANTAR",
+        "TARO",
+        "SENDOW",
+        "ROAD",
+        "MUMU"
+      ],
+      "3F": [
+        "N",
+        "TARO",
+        "ROAD",
+        "EZZY",
+        "WINTER",
+        "WOOK2",
+        "ZET",
+        "MUTE",
+        "MUMU BILL",
+        "A:ETH",
+        "UZI",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-11.webp",
+    "desc": {
+      "ko": "3F 01:40 WINTER 스페셜",
+      "en": "3F 01:40 WINTER special"
+    }
+  },
+  {
     "date": "2026-12-12",
     "title": "VIP PARTY with LXX HOWL",
     "floor": "2F+3F",
@@ -3359,10 +3464,70 @@
     },
     "ig": "https://www.instagram.com/p/DgXoykmE3gr/",
     "lineup": {
+      "2F": [
+        "ROAD",
+        "MUTE",
+        "WOOK2",
+        "MAD",
+        "BINU",
+        "CANTAR",
+        "TARO",
+        "SENDOW",
+        "UZI",
+        "MUMU"
+      ],
+      "3F": [
+        "N",
+        "UZI",
+        "TARO",
+        "MUMU",
+        "MUTE",
+        "WOOK2",
+        "HOWL",
+        "ZET",
+        "ROAD A:ETH",
+        "BILL",
+        "KUPA",
+        "SPOT DJ"
+      ],
       "GUEST": [
         "LXX HOWL"
       ]
-    }
+    },
+    "more": [
+      "/assets/timetables/2026-12-12.webp"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "title": "SUNDAY NIGHT",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "lineup": {
+      "2F": [
+        "TARO",
+        "MUTE",
+        "ROAD",
+        "WOOK2",
+        "UZI",
+        "ZINO",
+        "GROOVE DJ"
+      ],
+      "3F": [
+        "N",
+        "UZI",
+        "TARO",
+        "EZZY",
+        "DIA",
+        "WOOK2",
+        "ZET",
+        "MUTE",
+        "BILL ROAD",
+        "KUPA A:ETH",
+        "SPOT DJ"
+      ]
+    },
+    "flyer": "/assets/timetables/2026-12-13.webp"
   },
   {
     "date": "2026-12-19",
