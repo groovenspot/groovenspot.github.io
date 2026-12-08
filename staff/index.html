@@ -15518,7 +15518,15 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (from) { f.kind = from.kind === 'soon' && !edit ? 'soon' : 'normal'; f.fromKind = from.kind === 'soon' ? 'soon' : 'normal'; f.fl = from.fl; f.pay = from.pay; f.cust = from.cust || ''; f.table = from.table || ''; f.memo = from.memo || ''; if (edit) f.edit = from.id; else f.from = from.id; (from.items || []).forEach(function (i) { f.q[i.v ? i.id + '|' + i.v : i.id] = i.q; }); }   // 딥·킹·퀸 줄은 id|종류
     state.odForm = f; state.odView = 'new'; render(); window.scrollTo(0, 0);
   }
-  function odMenuFl(fl) { return ((state.od && state.od.menu) || []).filter(function (m) { return m.fl === fl; }); }
+  function odMenuFl(fl) {
+    var f = state.odForm;
+    return ((state.od && state.od.menu) || []).filter(function (m) {
+      if (m.fl !== fl) return false;
+      // 판매 종료: 새 발주에서는 숨기되 기존 주문 편집·반려 재제출의 원래 품목은 보존.
+      if (m.fl !== '3F' || m.n !== '페리에주에 · 3+1 / 3B') return true;
+      return !!(f && (f.edit || f.from) && f.q && f.q[m.id] > 0);
+    });
+  }
   var OD_VAR = /딥(\d*)\/킹\d*\/퀸\d*/, OD_VS = ['딥', '킹', '퀸'];   // 딥·킹·퀸 중 고르는 품목 (키 = id 또는 id|종류)
   function odIsVar(m) { return OD_VAR.test(m.n); }
   function odVarName(m, v) { return m.n.replace(OD_VAR, v + '$1'); }
