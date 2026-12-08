@@ -3442,6 +3442,8 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odseat.on { background: var(--hot, #ff7a1a); color: #1a0d00; }
 .odm.odvar { display: block; }
 .odvh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.odm.odvar > .odvh { display: flex; }   /* .odm > div:first-child(grid) 가 덮어 + 버튼이 아래로 떨어지던 것 → 다른 줄처럼 오른쪽 */
+.odvh > div:first-child { display: grid; gap: 2px; min-width: 0; }   /* 선택형 세트도 이름·가격 줄 나눔 ("퀸123,000원" 붙지 않게) */
 .odvs { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .odvs > span { color: var(--muted); font-size: 13px; }
 .odvs .btn { flex: 1; width: auto; min-height: 44px; }
@@ -3458,6 +3460,7 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odfoot { position: sticky; bottom: calc(var(--bbh, 0px) + 8px); background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 12px; margin: 12px 0; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .odsum { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; } .odsum span { color: var(--muted); font-size: 13px; } .odsum b { font-size: 20px; }
 .odfoot .btn { width: 100%; min-height: 50px; }
+.odfoot { bottom: calc(var(--bbh, 0px) + 84px + env(safe-area-inset-bottom)); margin-bottom: 76px; }   /* 🚨·💬 떠 있는 버튼(58px) 위로 올려 '발주 올리기' 양끝을 가리지 않게 */
 .odline { margin: 8px 0; font-size: 14px; }
 .odk { font-weight: 800; } .odk.ok { color: var(--ok); } .odk.bad { color: var(--bad); } .odk.warn { color: var(--warn); }
 .odl.arch .odc.sm { padding: 10px 12px; } .odtotsm { margin-left: auto; }
@@ -13918,6 +13921,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     }
     if (data.whereDone || data.peek?.kind === 'where-answer') { whereChanged(); return; }
     if (data.peek?.kind === 'yc-ready') { whereLoad(); }   // 🎆 B안: 준비 완료 푸시 → 열려 있는 화면에도 바로 카드
+    if (data.peek && /^od:/.test(data.peek.ref || '') && state.data && state.tab === 'order') loadOd(true);   // 🧾 발주 알림이 왔는데 발주 탭이 열려 있으면 목록 바로 새로
     if (state.pop) return;   // 따로 띄운 대화창은 그대로
     var t = e.data && e.data.tab, ct = /^chat:(table|yc|guest|ops|gate|live|order)$/.test(t || '') ? t.slice(5) : ''; if (ct) t = ct;
     if (ct && state.data) setTimeout(function () { chatOpen(ct); }, 300);
@@ -13929,7 +13933,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (t === 'rsv' && state.data) { goTab(t); refresh(true); return; }
     if (t === 'work' && (e.data && e.data.ref) === 'wkl:plan') state.wkPlanOpen = 1;   // 🔔 팀장 설정 알림: 근무표의 '예정 시각'을 펼쳐서
     var dr = /^dec:([-\w]{1,40})$/.exec((e.data && e.data.ref) || ''); if (dr && t === 'dec') decGo(dr[1]);   // 🔗 업무 알림 → 그 업무로
-    if (t && state.data) { state.tab = t; state.tabPick = ''; if (t === 'keep') { state.kview = 'list'; state.kcur = null; } render(); if (t === 'keep') loadKeep(); if (t === 'table') loadTb(); if (t === 'yc') loadYc(); if (t === 'lost') loadLost(); if (t === 'gate') loadGate(); if (t === 'all') loadAll(); if (t === 'ops') loadOps(); if (t === 'live') loadLive(); }
+    if (t && state.data) { var pt = state.tab; if (pt === 'settle' && t !== 'settle') state.settle = null; if (t === 'settle' && pt !== 'settle') state.settle = {}; if (t === 'order' && pt !== 'order' && state.odView === 'new') state.odView = 'list'; state.tab = t; state.tabPick = ''; if (t === 'keep') { state.kview = 'list'; state.kcur = null; } render(); if (t === 'order') loadOd(); if (t === 'inc') loadInc(); if (t === 'settle') loadSettle(''); if (t === 'keep') loadKeep(); if (t === 'table') loadTb(); if (t === 'yc') loadYc(); if (t === 'lost') loadLost(); if (t === 'gate') loadGate(); if (t === 'all') loadAll(); if (t === 'ops') loadOps(); if (t === 'live') loadLive(); }
   });
 
   // ── 🚨 경호 호출 (2026-11-19): 빨간 버튼 → 상황·위치 → 한 번 더 확인 → 출근 중 경호팀 전원. 경호원 🏃 출동 → ✅ 해결. 대화에 싸움·경호·상황 → 부를까요? ──
@@ -16040,13 +16044,13 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   function stkSend(body, msgEl, btn) {   // 쓰기 → 응답(전체 재고)으로 바꿔 그리고 창 닫기
     var st = state.settle; if (!st) return; if (btn) btn.disabled = true;
-    body.token = state.s.token;
+    body.token = state.s.token; if (state.s.admin) body.map = true;   // 쓰기 응답도 풀이표(map)를 같이 받아 🍾 풀이표가 비지 않게
     call(body).then(function (r) {
       if (btn) btn.disabled = false;
       if (r.error === 'auth') return toLogin(AUTH_OUT);
       if (!r.ok) { if (msgEl) msgEl.textContent = stkErr(r); return; }
       if (state.settle !== st) return;
-      if (r.rows) st.stock = r; else loadStock();
+      if (r.rows && (r.map || !state.s.admin)) st.stock = r; else { if (r.rows) st.stock = Object.assign(r, { map: st.stock && st.stock.map }); loadStock(); }
       $('sheet').hidden = true; $('sheet').innerHTML = ''; renderSoon();
     }).catch(function () { if (btn) btn.disabled = false; if (msgEl) msgEl.textContent = stErr({ error: 'net' }); });
   }
@@ -16111,6 +16115,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     }).catch(function () { btn.disabled = false; });
   }
   function stkMapSheet(k) {
+    if (!Array.isArray(k.map)) {   // 풀이표를 못 받은 상태로 열면 빈 {} 로 저장돼 대표님 풀이표가 통째로 지워짐 → 저장 막고 다시 불러오기
+      showSheet('<h2>🍾 풀이표</h2><p class="note" style="margin:0 0 10px">풀이표를 불러오는 중이에요. 잠시 뒤 다시 열어 주세요.</p>');
+      loadStock(); return;
+    }
     var set = {}; (k.map || []).forEach(function (x) { if (x.src === 'set') set[x.n] = x.e || []; });
     var txt = function (e) { return e ? (e.length ? e.map(function (y) { return y.b ? y.b + ' ' + y.q : '(' + y.any.join('/') + ' 중) ' + y.q; }).join(' + ') : '세지 않음') : '규칙 없음'; };
     showSheet('<h2>🍾 풀이표</h2><p class="sub">품목 이름 → 실제 병. 자동으로 읽은 것은 그대로 두고, 바꿀 품목만 아래 칸에 적어요. 예: {"MD 샴페인": [{"병": "딥 루미너스", "개수": 1}], "카마 3만": []} · 선택형은 {"후보": ["딥 루미너스", "킹", "퀸"], "개수": 6}</p>' +
