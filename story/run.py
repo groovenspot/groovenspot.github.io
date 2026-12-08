@@ -5,7 +5,10 @@
 # 인증: GitHub OIDC 토큰(audience=groove-staff-api)을 매 요청마다 새로 받아 Authorization: Bearer 로 보낸다. 시크릿 없음.
 # 상주 모드(2026-12-03, STORY_POLL=1 — story.yml): 영업 시간(KST 21:30~06:00 = UTC 12:30~21:00) 동안 10초마다 /story/next 를 불러
 #   업로드 즉시(최대 10초) 편집한다. 토큰 없이 자동 실행되게 하려고(예약 cron 은 GitHub 가 자주 건너뜀). 한 번 최대 5시간 40분 →
-#   영업 시간이면 GITHUB_TOKEN 으로 story.yml 을 다시 실행(이어 달리기). 영업 시간이 끝나면 끝.
+#   GITHUB_TOKEN 으로 story.yml 을 다시 실행(이어 달리기).
+# 끊기지 않는 이어 달리기(2026-12-09): GitHub 예약이 밤새 한 번도 안 오거나 영업 끝 직전에만 와서(12/4~12/8) 러너가 영업 시간에 못 돌았다.
+#   → 언제 켜지든(예약·main 반영·수동·스태프 API) 끄지 않고 이어 달린다. 영업 시간 밖에는 60초마다만 확인(늦게 올라온 영상 처리)하며
+#   다음 영업 시작을 기다리고, 시간 한도가 되면 영업 시간과 상관없이 다음 실행에 넘긴다. 예약 cron 은 사슬이 끊겼을 때 다시 켜는 비상용.
 # 단발 모드(STORY_POLL 없음): 한 번 실행 최대 8분 — 작업이 없으면 바로 끝.
 # 로컬 시험: STORY_API=http://127.0.0.1:8787 STORY_TOKEN=test python3 story/run.py
 import json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
@@ -19,6 +22,7 @@ NEW_JOB_UNTIL = float(os.environ.get('STORY_NEW_JOB_UNTIL', 6 * 60))
 EDIT_TIMEOUT = 240
 POLL = os.environ.get('STORY_POLL') == '1'
 POLL_SEC = float(os.environ.get('STORY_POLL_SEC', 10))
+IDLE_SEC = float(os.environ.get('STORY_IDLE_SEC', 60))   # 영업 시간 밖 확인 간격
 POLL_MAX = float(os.environ.get('STORY_POLL_MAX', 5 * 3600 + 40 * 60))   # 잡 한도 6시간 안에서
 # 영업 시간 = KST 21:30 ~ 06:00 (대표 결정 2026-12-03) = UTC 12:30 ~ 21:00. 'HH:MM-HH:MM'(UTC, 시작 포함·끝 미포함)
 WIN = [tuple(int(y) for y in x.split(':')) for x in os.environ.get('STORY_WINDOW_UTC', '12:30-21:00').split('-')]
@@ -191,45 +195,51 @@ def main():
 
 
 def chain():
-    """상주 러너 이어 달리기: 같은 워크플로를 다시 실행 (GITHUB_TOKEN 의 workflow_dispatch 는 새 실행을 만든다)."""
+    """상주 러너 이어 달리기: 같은 워크플로를 다시 실행 (GITHUB_TOKEN 의 workflow_dispatch 는 새 실행을 만든다). 실패하면 3번까지."""
     rid = os.environ.get('GITHUB_RUN_ID', '')
-    try:
-        r = subprocess.run(['gh', 'workflow', 'run', 'story.yml', '--ref', 'main', '-f', 'prev=' + rid], capture_output=True, text=True, timeout=60)
-        log('이어 달리기 요청', 'OK' if r.returncode == 0 else 'FAIL ' + (r.stderr or r.stdout)[-200:])
-    except Exception as e:
-        log('이어 달리기 요청 실패', e)
+    for i in range(3):
+        try:
+            r = subprocess.run(['gh', 'workflow', 'run', 'story.yml', '--ref', 'main', '-f', 'prev=' + rid], capture_output=True, text=True, timeout=60)
+            if r.returncode == 0:
+                log('이어 달리기 요청 OK'); return True
+            log('이어 달리기 요청 FAIL', (r.stderr or r.stdout)[-200:])
+        except Exception as e:
+            log('이어 달리기 요청 실패', e)
+        time.sleep(10 * (i + 1))
+    return False
 
 
 def poll_main():
-    if not in_window():
-        log('영업 시간 밖 — 단발 모드'); return main()
     djs = json.load(open(os.path.join(HERE, 'djs.json'), encoding='utf-8'))
     n = fails = errs = idle = 0
-    log(f'상주 러너 시작 — {POLL_SEC:.0f}초마다 확인, 최대 {POLL_MAX / 3600:.1f}시간, 영업 시간 UTC {os.environ.get("STORY_WINDOW_UTC", "12:30-21:00")} (KST 21:30~06:00)')
+    was = chained = None
+    log(f'상주 러너 시작 — 영업 시간 {POLL_SEC:.0f}초·밖 {IDLE_SEC:.0f}초마다 확인, 최대 {POLL_MAX / 3600:.1f}시간 뒤 이어 달리기, '
+        f'영업 시간 UTC {os.environ.get("STORY_WINDOW_UTC", "12:30-21:00")} (KST 21:30~06:00)')
     while True:
         el = time.time() - T0
+        if chained is None and el > POLL_MAX - 15 * 60:   # 다음 실행을 4분 먼저 불러 둠 — 새 러너가 뜨는 동안에도 끊기지 않게(잠깐 둘이 같이 돌아도 작업은 서버가 하나씩 나눠 줌)
+            log('다음 실행 미리 요청')
+            chained = chain()
         if el > POLL_MAX - 11 * 60:   # 꺼낸 작업은 10분 안에 끝내야 하므로 끝나기 11분 전부터 새 작업 안 받음
-            log(f'시간 한도 (처리 {n}개, 실패 {fails}개)')
-            if in_window(): chain()
-            return 0
-        if not in_window():
-            log(f'영업 시간 끝 (처리 {n}개, 실패 {fails}개)'); return 0
+            log(f'시간 한도 (처리 {n}개, 실패 {fails}개) — 다음 실행에 넘김')
+            return 0 if chained else 1
+        win = in_window()
+        if win != was:
+            log(f'영업 시간 — {POLL_SEC:.0f}초마다 확인' if win else f'영업 시간 밖 — 다음 영업 시작까지 대기({IDLE_SEC:.0f}초마다 확인)')
+            was = win
+        wait = POLL_SEC if win else IDLE_SEC
         try:
             res = call('POST', '/story/next', {})
             errs = 0
         except Exception as e:
             errs += 1
             log('작업 받기 실패', getattr(e, 'code', ''), str(e)[:150])
-            if errs >= 30:   # 5분 넘게 계속 실패 → 이 실행은 끝내고 다음 실행에 맡김
-                log('계속 실패 — 끝')
-                if in_window(): chain()
-                return 1
-            time.sleep(min(60, POLL_SEC * errs)); continue
+            time.sleep(min(60, max(wait, POLL_SEC * errs))); continue   # 계속 실패해도 끝내지 않음 — 서버가 돌아오면 이어서
         job = res.get('job') if res.get('ok') else None
         if not job:
             idle += 1
-            if idle % 180 == 0: log(f'대기 중… (처리 {n}개)')   # 30분에 한 줄
-            time.sleep(POLL_SEC); continue
+            if win and idle % 180 == 0: log(f'대기 중… (처리 {n}개)')   # 30분에 한 줄
+            time.sleep(wait); continue
         n += 1
         try:
             do_job(job, load_timetable(), djs)   # 타임테이블은 작업마다 최신으로
