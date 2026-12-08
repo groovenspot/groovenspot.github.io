@@ -383,6 +383,20 @@ details.all { margin-top: 14px; }
 .ksum div.w b { color: var(--warn); }
 .ksum div.x b { color: var(--bad); }
 .kdaybtn { width: 100%; margin: 0 0 10px; }
+/* 📒 일일 정산 (읽기 전용) */
+.stl .stlnav { display: grid; grid-template-columns: 52px 1fr 52px; gap: 6px; align-items: center; margin: 0 0 10px; }
+.stl .stlnav button { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 18px; font-weight: 800; }
+.stl .stlnav button:disabled { opacity: .35; }
+.stl .stlnav select { min-height: 44px; text-align: center; text-align-last: center; }
+.stl .ksum b { font-size: 20px; }
+.stl .stbusy { opacity: .5; pointer-events: none; }
+.stl .stw { overflow-x: auto; margin: 0 0 6px; }
+.stl .kdt { font-size: 13px; }
+.stl .kdt td, .stl .kdt th { padding: 7px 4px; white-space: nowrap; }
+.stl .kdt tfoot td { font-weight: 900; border-top: 2px solid var(--line); }
+.stl .kdt td.nm { white-space: normal; word-break: keep-all; }
+.stl .stsub { color: var(--muted); font-size: 12px; font-weight: 700; margin: -4px 0 6px; }
+.stl .stag { padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .kdn { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; margin: 0 0 6px; }
 .sheet-in .kdn .btn { width: auto; margin: 0; padding: 0 12px; min-height: 42px; }
 .kdn input { text-align: center; }
@@ -3564,6 +3578,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       <button type="button" role="tab" data-tab="acc" aria-selected="false" hidden>가입 승인</button>
       <button type="button" role="tab" data-tab="work" aria-selected="false" hidden>🕘 근무표</button>
       <button type="button" role="tab" data-tab="evaluation" aria-selected="false" hidden>평가</button>
+      <button type="button" role="tab" data-tab="settle" aria-selected="false" hidden>📒 정산</button>
     </nav>
     <button type="button" class="tabmore" id="tabMore" hidden aria-expanded="false" aria-controls="tabXP"><span class="ti tsvi" aria-hidden="true"><svg class="tsv" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span><span class="tml" id="tabMoreL">펼치기</span><span class="dot" id="tabMoreDot" hidden></span></button>
     </div>
@@ -4115,7 +4130,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if ($('sheet').querySelector('.lounge-screen')) $('sheetX').click();
     state.evaluation = null; state.evaluationDenied = null; state.evaluationPeer = null;
     state.profileSession = null; state.profileOps = null; state.profileWorkLocal = null; profileWorkClose();
-    state.s = null; state.data = null; state.tab = 'guest'; state.tabPick = ''; state.bteam = ''; state.draft = ''; state.gday = ''; state.gteam = ''; state.gdraft = {}; state.gmsg = ''; save(null);
+    state.settle = null; state.s = null; state.data = null; state.tab = 'guest'; state.tabPick = ''; state.bteam = ''; state.draft = ''; state.gday = ''; state.gteam = ''; state.gdraft = {}; state.gmsg = ''; save(null);
     state.tb = null; state.tbDay = ''; state.tbMsg = ''; state.tbErr = ''; state.tbFly = 0;
     state.yc = null; state.ycMsg = ''; state.ycErr = ''; state.ycFly = 0;
     state.lf = null; state.lfMsg = ''; state.lfErr = ''; state.lfFly = 0; state.me = null; state.meWho = ''; state.work = null; state.wkStart = '';
@@ -4262,7 +4277,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (h === 'where') { h = ''; history.replaceState(null, '', location.pathname + location.search); }
     whereLoad();
     if (h === 'sos') setTimeout(function () { loadSos(); }, 600);
-    if (['ops', 'live', 'all', 'gate', 'guest', 'table', 'yc', 'lost', 'board', 'dm', 'edu', 'notes', 'dec', 'acc', 'keep', 'order', 'inc', 'rsv', 'me', 'work', 'evaluation'].indexOf(h) >= 0) { state.tab = h; state.tabPick = ''; }
+    if (['ops', 'live', 'all', 'gate', 'guest', 'table', 'yc', 'lost', 'board', 'dm', 'edu', 'notes', 'dec', 'acc', 'keep', 'order', 'inc', 'rsv', 'me', 'work', 'evaluation', 'settle'].indexOf(h) >= 0) { state.tab = h; state.tabPick = ''; }
     else {   // 다시 불러오면 마지막에 보던 탭·대화창 그대로 (대표 요청 2026-11-19)
       var lt = tabLast(); if (lt) { state.tab = lt.t; state.tabPick = lt.t; if (lt.c && lt.c === lt.t && !state.chatOpenNext) state.chatOpenNext = lt.c; }
     }
@@ -4276,6 +4291,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (state.tab === 'lost') loadLost();
     if (state.tab === 'order') loadOd();
     if (state.tab === 'inc') loadInc();
+    if (state.tab === 'settle') loadSettle('');
     if (state.tab === 'anon') loadAnon();
     if (state.tab === 'dj' && state.dj) djLoad('', true);
     if (state.tab === 'keep') loadKeep();
@@ -4398,6 +4414,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (state.tab === 'lost') loadLost();
       if (state.tab === 'order') { if (state.odView === 'new' && prev !== 'order') state.odView = 'list'; loadOd(); }
       if (state.tab === 'inc') loadInc();
+      if (prev === 'settle' && state.tab !== 'settle') state.settle = null;   // 📒 정산: 나가면 화면 메모리에서도 지움
+      if (state.tab === 'settle') { if (prev !== 'settle') state.settle = {}; loadSettle(''); }
       if (state.tab === 'anon') loadAnon();
       if (state.tab === 'dj' && state.dj && state.dj.data) djLoad('', true);   // 🎧 탭에 들어올 때 새로
       if (state.tab === 'board' && state.bview !== 'edit') refresh(true);
@@ -4440,6 +4458,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       me: ['👤 내 프로필', 0],
       work: ['🕘 근무표', 0],
       evaluation: ['평가', 0],
+      settle: ['📒 정산', 0],   // 📒 일일 정산 (대표·승인권자만 — 서버가 목록에 settle 을 줄 때만 탭이 보임)
       gate: ['🚪 입구', (state.gate && state.gate.calls || []).filter(function (c) { return c.status === '호출'; }).length]
     };
     var workOn = !!d.admin || !!d.wkLead;   // 👤 내 프로필(이름을 누르면): 출근·퇴근 + 내 현황 · 🕘 근무표: 대표 (+ 👥 팀장 기능이 켜져 있으면 팀장 — 자기 팀원만, 2026-12-07)
@@ -4459,6 +4478,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (state.tab === 'keep' && !d.keep) state.tab = 'guest';
     if (state.tab === 'order' && !d.order) state.tab = 'guest';
     if (state.tab === 'inc' && !d.incentive) state.tab = 'guest';
+    if (state.tab === 'settle' && !d.settle) state.tab = 'guest';
     if (state.tab === 'rsv' && !(d.rsv && d.rsv.show)) state.tab = 'guest';
     if (state.tab === 'table' && !d.table) state.tab = 'guest';
     if (state.tab === 'yc' && !d.yc) state.tab = 'guest';
@@ -4481,6 +4501,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (b.dataset.tab === 'keep') b.hidden = !d.keep;
       if (b.dataset.tab === 'order') b.hidden = !d.order;
       if (b.dataset.tab === 'inc') b.hidden = !d.incentive;
+      if (b.dataset.tab === 'settle') b.hidden = !d.settle || !!d.guard;   // 📒 정산: 대표·승인권자 (경호팀 제외)
       if (b.dataset.tab === 'rsv') b.hidden = !(d.rsv && d.rsv.show);
       if (b.dataset.tab === 'table') b.hidden = !d.table;
       if (b.dataset.tab === 'yc') b.hidden = !d.yc;
@@ -4546,8 +4567,9 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   TAB_SVG.rsv = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/>';   // 📅 예약 (2026-11-20 디자인 정리)
   function tabSvg(t) { var p = TAB_SVG[t]; return p ? '<svg class="tsv" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' : ''; }   // 🎨 리디자인 2026-11-20: 탭 그림은 선 아이콘
   TAB_SVG.inc = '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.4-.5-2.9-1.4"/><path d="M12 6.5V8"/><path d="M12 16v1.5"/>';   // 💰 인센티브
+  TAB_SVG.settle = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h2"/><path d="M13 11h2"/><path d="M9 15h2"/><path d="M13 15h2"/>';   // 📒 정산: 계산기
   TAB_SVG.order = '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6"/><path d="M16 12H8"/><path d="M13 16H8"/>';   // 🧾 발주
-  var TAB_ICON = { all: '📡', gate: '🚪', guest: '👥', table: '🪑', yc: '🎆', ops: '🛎', live: '🎬', lost: '🔎', board: '📌', dm: '✉️', anon: '🕊', dj: '🎧', keep: '🍾', order: '🧾', edu: '🎓', notes: '📝', dec: '📋', acc: '✅', work: '🕘', me: '👤' };
+  var TAB_ICON = { all: '📡', gate: '🚪', guest: '👥', table: '🪑', yc: '🎆', ops: '🛎', live: '🎬', lost: '🔎', board: '📌', dm: '✉️', anon: '🕊', dj: '🎧', keep: '🍾', order: '🧾', settle: '📒', edu: '🎓', notes: '📝', dec: '📋', acc: '✅', work: '🕘', me: '👤' };
   var TAB_EMO = /^([^\s0-9A-Za-z\u3131-\u318e\uac00-\ud7a3]+)\s+(.+)$/;   // '🪑 테이블' → 🪑 · 테이블
   TAB_SVG.anon = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><rect x="9" y="9" width="6" height="4.5" rx="1"/><path d="M10.2 9V8a1.8 1.8 0 0 1 3.6 0v1"/>';   // 🕊 익명함: 말풍선 + 자물쇠
   TAB_SVG.dj = '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z"/><path d="M3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/>';   // 🎧 DJ: 헤드폰
@@ -4705,6 +4727,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (state.tab === 'lost') return renderLost(area);
     if (state.tab === 'order') return renderOrder(area);
     if (state.tab === 'inc') return renderInc(area);
+    if (state.tab === 'settle') return renderSettle(area);
     if (state.tab === 'anon') return renderAnon(area, d);
     if (state.tab === 'me') return renderMe(area, d);
     if (state.tab === 'work') return renderWork(area, d);
@@ -15117,7 +15140,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   // 🛡 캡처 억제 (대표 지시 2026-12-07): 웹페이지는 폰 스크린샷을 완전히 막을 수 없어서 — 금액·품목·손님은 누르고 있는 동안만 · 앱 전환·다른 창이면 흐림 · 복사·길게누르기·인쇄 막기 (워터마크는 앱 전체 작업에서 따로)
   function odv(h) { return '<span class="odv-plain">' + h + '</span>'; }   // 금액·품목·손님은 가리지 않고 그냥 보여요 (대표 지시 2026-12-07)   // h = 이미 esc 한 글자
   function odGuard() {   // 발주 탭·발주 창일 때만 body.odon (가림·흐림·복사 막기)
-    var on = !!(state.s && state.data && state.data.order && (state.tab === 'order')) || !!state.odSheet || state.chatRoom === 'order', b = document.body;
+    var on = !!(state.s && state.data && state.data.order && (state.tab === 'order')) || !!(state.s && state.data && state.data.settle && state.tab === 'settle') || !!state.odSheet || state.chatRoom === 'order', b = document.body;
     if (!state.odObs && $('sheet') && window.MutationObserver) { state.odObs = new MutationObserver(function () { if ($('sheet').hidden && state.odSheet) { state.odSheet = false; odGuard(); } }); state.odObs.observe($('sheet'), { attributes: true, attributeFilter: ['hidden'] }); }
     b.classList.toggle('odon', on); if (!on) b.classList.remove('odblur');
   }
@@ -15798,6 +15821,79 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     };
     var load = function () { call({ a: 'inc_admin', token: state.s.token }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); paint(r); }).catch(function () { paint({ error: 'net' }); }); };
     load();
+  }
+  // ── 📒 일일 정산 (대표 지시 2026-12-08, 서버 od_settle — 대표 + 승인권자만, 읽기 전용) ──
+  //   그 영업일 발주를 직원별로 현금·카드·미불 합계 + 술 종류·개수로. 승인·입금 여부와 상관없이 합치고 반려·취소·삭제됨은 뺀다(건수만).
+  //   서버가 숫자·품목명·직원 이름만 보낸다(손님·테이블·메모 없음). 화면 메모리(state.settle)에만 두고 저장하지 않으며, 탭을 나가면 지운다. 가림·복사 막기는 발주 탭과 같음(odGuard).
+  function stN(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function stErr(r) {
+    return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', day: '볼 수 없는 날짜예요.',
+      rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', unknown: '발주 기능이 꺼져 있어요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r && r.error] || '불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
+  }
+  function loadSettle(day) {
+    if (!state.s) return;
+    var st = state.settle || (state.settle = {});
+    if (st.fly) { st.next = day == null ? '' : day; return; }   // 날짜를 빨리 넘길 때 마지막 것만
+    st.fly = 1; var session = state.s.token, body = { a: 'od_settle', token: session }; if (day) body.day = day;
+    var fin = function () {
+      st.fly = 0; var nx = st.next; st.next = null;
+      if (nx != null) return loadSettle(nx);
+      if (state.tab === 'settle' && $('sheet').hidden) renderSoon();
+    };
+    call(body).then(function (r) {
+      if (!state.s || state.s.token !== session || state.settle !== st) { st.fly = 0; return; }
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok) { st.err = ''; st.agree = ''; st.data = r; }
+      else { st.err = stErr(r); st.agree = r.error === 'agree' ? String(r.text || '') : ''; if (r.error === 'agree') st.err = ''; if (r.error === 'unknown') refresh(true); }
+      fin();
+    }).catch(function () { if (state.settle !== st) return; st.err = stErr({ error: 'net' }); fin(); });
+  }
+  function stTableH(head, rows, foot, cls) {
+    return '<div class="stw"><table class="kdt"><thead><tr>' + head.map(function (x, i) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody>' + (foot ? '<tfoot>' + foot + '</tfoot>' : '') + '</table></div>';
+  }
+  function stItemsH(title, l, sub) {
+    var q = 0, sum = 0; l.forEach(function (x) { q += x.q; sum += x.sum; });
+    var h = '<h2 class="sec">' + esc(title) + ' <small class="secs">' + (l.length ? q + '병·개 · ' + stN(sum) + '원' : '없음') + '</small></h2>' + (sub ? '<p class="stsub">' + sub + '</p>' : '');
+    if (!l.length) return h + '<p class="empty">이 날은 없어요.</p>';
+    return h + stTableH(['품목', '개수', '금액'], l.map(function (x) { return '<tr><td class="nm">' + esc(x.n) + '</td><td>' + x.q + '</td><td>' + stN(x.sum) + '</td></tr>'; }), '<tr><td>합계</td><td>' + q + '</td><td>' + stN(sum) + '</td></tr>');
+  }
+  function stPaint(box, st) {
+    var r = st.data;
+    if (st.agree) {
+      box.innerHTML = '<div class="stag"><p style="margin:0 0 10px">' + esc(st.agree) + '</p><button type="button" class="btn btn-hot" id="stAgree">알겠어요, 정산 보기</button><p class="msg" id="stAgreeM"></p></div>';
+      $('stAgree').addEventListener('click', function () {
+        var b = this; b.disabled = true;
+        call({ a: 'od_agree', token: state.s.token, yes: true }).then(function (x) { if (x.error === 'auth') return toLogin(AUTH_OUT); if (!x.ok) { b.disabled = false; $('stAgreeM').textContent = stErr(x); return; } st.agree = ''; loadSettle(''); renderSoon(); }).catch(function () { b.disabled = false; $('stAgreeM').textContent = stErr({ error: 'net' }); });
+      });
+      return;
+    }
+    if (!r) { box.innerHTML = st.err ? '<p class="empty">' + esc(st.err) + '</p><button type="button" class="btn" id="stRetry">다시 불러오기</button>' : '<p class="load">불러오는 중…</p>'; if ($('stRetry')) $('stRetry').addEventListener('click', function () { st.err = ''; loadSettle(''); renderSoon(); }); return; }
+    var days = r.days || [], i = days.indexOf(r.day), older = i >= 0 ? days[i + 1] : '', newer = i > 0 ? days[i - 1] : '', t = r.totals || {};
+    var h = '<div class="stlnav"><button type="button" data-stgo="' + esc(older || '') + '" aria-label="이전 날"' + (older ? '' : ' disabled') + '>◀</button><select id="stDay" aria-label="영업일">' + days.map(function (x) {
+      return '<option value="' + esc(x) + '"' + (x === r.day ? ' selected' : '') + '>' + md(x) + '(' + dowOf(x) + ') 영업' + (x === r.today ? ' · 오늘' : '') + '</option>';
+    }).join('') + '</select><button type="button" data-stgo="' + esc(newer || '') + '" aria-label="다음 날"' + (newer ? '' : ' disabled') + '>▶</button></div>';
+    h += '<div class="ksum"><div><small>총 건수</small><b>' + (t.n || 0) + '건</b></div><div><small>총액</small><b>' + stN(t.total) + '원</b></div><div' + (r.pending ? ' class="w"' : '') + '><small>승인 전</small><b>' + (r.pending || 0) + '건</b></div></div>';
+    h += '<p class="note" style="margin:0 0 10px">' + md(r.day) + '(' + dowOf(r.day) + ') 영업일 · 낮 12시 ~ 다음 날 낮 12시' + ((r.voided || r.deleted) ? ' · 빠진 건: 반려·취소 ' + (r.voided || 0) + '건' + (r.deleted ? ' · 삭제됨 ' + r.deleted + '건' : '') : '') + '</p>';
+    if (r.bad) h += '<p class="incwarn">⚠ 일부 발주 기록을 열지 못했어요. 금액이 실제보다 적게 보일 수 있으니 대표님께 알려 주세요.</p>';
+    var rows = (r.staff || []).map(function (x) { return '<tr><td class="nm">' + esc(x.name) + '</td><td>' + stN(x.cash) + '</td><td>' + stN(x.card) + '</td><td>' + stN(x.unpaid) + '</td><td><b>' + stN(x.total) + '</b></td></tr>'; });
+    h += '<h2 class="sec">직원별 <small class="secs">원 · 승인 여부와 상관없이</small></h2>';
+    h += rows.length ? stTableH(['직원', '현금', '카드', '미불', '합계'], rows, '<tr><td>총합</td><td>' + stN(t.cash) + '</td><td>' + stN(t.card) + '</td><td>' + stN(t.unpaid) + '</td><td>' + stN(t.total) + '</td></tr>') : '<p class="empty">이 날은 올라온 발주가 없어요.</p>';
+    h += stItemsH('💵 현금 판매 술', r.cashItems || []);
+    h += stItemsH('💳 카드 판매 술', r.cardItems || []);
+    h += stItemsH('🧾 미불 술', r.unpaidItems || [], '아직 돈을 안 받은 건이라 현금·카드에 안 넣었어요.');
+    var ms = r.mixSum || {};
+    if (ms.n) h += stItemsH('💳+💵 카드+현금 술', r.mixItems || [], ms.n + '건 · 카드분 ' + stN(ms.card) + '원 · 현금분 ' + stN(ms.cash) + '원 (직원표의 카드·현금에는 나눠 넣었어요. 술은 나눌 수 없어 따로 모았어요.)');
+    h += '<p class="incfoot">승인·입금 대기, 부분 완료까지 모두 합친 숫자예요. 반려·취소·삭제됨은 빠져요. 손님 정보는 이 화면에 나오지 않고, 열람은 감사 기록에 날짜만 남아요.</p>';
+    box.innerHTML = '<div class="' + (st.fly ? 'stbusy' : '') + '">' + h + '</div>' + (st.err ? '<p class="msg">' + esc(st.err) + '</p>' : '');
+    box.querySelectorAll('[data-stgo]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.stgo) { loadSettle(b.dataset.stgo); renderSoon(); } }); });
+    var sel = $('stDay'); if (sel) sel.addEventListener('change', function () { loadSettle(sel.value); renderSoon(); });
+  }
+  function renderSettle(area) {
+    if (!state.settle) state.settle = {};
+    var st = state.settle;
+    area.innerHTML = '<div class="stl"><div class="tbh"><div><h1>📒 정산</h1><p class="sub">하루 직원별 현금·카드 총액과 술 종류·개수 · 읽기 전용</p></div></div><div id="stlBox"></div></div>';
+    stPaint($('stlBox'), st);
+    if (!st.data && !st.fly && !st.err && !st.agree) loadSettle('');
   }
   function odBossCardH(d) { return d && d.admin && !d.guard ? '<button type="button" class="btn mealbtn" id="odBoss">🧾 발주 탭 설정 <small>' + (d.order ? '켜짐' : '꺼짐') + ' · 승인권자·메뉴·지난 발주</small></button>' : ''; }
   // ── 🔎 분실물 (2026-11-18): 사진 올리면 홈페이지 /lost/ 에 그 날짜로. 찾아가면 '찾아감'. 10일 지나면 자동 삭제.
