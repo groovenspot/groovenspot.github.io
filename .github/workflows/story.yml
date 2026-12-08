@@ -4,8 +4,11 @@ name: Live story editor
 # 스태프앱 🎬 실시간에 올라온 영상을 스태프 API 에서 받아 @groovenspot 스토리 형식(1080×1920, 8초)으로 편집해 돌려준다.
 # 게시(인스타)는 스태프 API 가 한다. 이 워크플로는 편집만. 시크릿 없음 — GitHub OIDC 토큰으로 스태프 API 인증.
 #  - 상주 러너: 영업 시간(KST 21:30~06:00 = UTC 12:30~21:00, 대표 결정 2026-12-03) 동안 10초마다 새 영상을 확인 → 업로드 즉시 편집 (story/run.py STORY_POLL=1)
-#  - 한 번 최대 5시간 40분 → 영업 시간이면 스스로 다시 실행(GITHUB_TOKEN workflow_dispatch, 입력 prev = 앞 실행)
-#  - 켜는 곳: 예약(아래 cron, GitHub 가 가끔 건너뛰어서 10분마다 여러 번) · 이 파일·story/ 를 main 에 올릴 때 · 수동 실행 · 스태프 API(GH_STORY_TOKEN 있을 때)
+#  - 한 번 최대 5시간 40분 → 영업 시간과 상관없이 스스로 다시 실행(GITHUB_TOKEN workflow_dispatch, 입력 prev = 앞 실행)
+#  - 끊기지 않는 이어 달리기(2026-12-09): GitHub 예약이 밤새 안 오거나(12/7·12/8) 영업 끝 직전에만 와서(12/4~12/6) 러너가 영업 시간에 못 돌았다.
+#    → 언제 켜지든 끝내지 않는다. 영업 시간 밖이면 60초마다만 확인하며 다음 영업 시작(KST 21:30)까지 기다린다. (공개 저장소라 Actions 시간 무료)
+#  - 켜는 곳: 예약(아래 cron — 사슬이 끊겼을 때 다시 켜는 비상용, GitHub 가 자주 건너뛰거나 몇 시간 늦게 와서 하루 종일 10분마다)
+#    · 이 파일·story/ 를 main 에 올릴 때 · 수동 실행 · 스태프 API(GH_STORY_TOKEN 있을 때 — 영업 시간에 러너가 안 보이면 5분마다 깨움)
 #  - 이미 도는 러너가 있으면 새 실행은 바로 끝 (러너는 하나만)
 on:
   workflow_dispatch:
@@ -15,8 +18,7 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: "33,43,53 12 * * *"
-    - cron: "3,13,23,33,43,53 13-20 * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   push:
     branches: [main]
     paths:
@@ -39,10 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PREV: ${{ inputs.prev }}
         run: |
-          m=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
-          if [ "$m" -lt 750 ] || [ "$m" -ge 1260 ]; then   # UTC 12:30~21:00 = KST 21:30~06:00
-            if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "영업 시간 아님 — 끝"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          fi
+          # 영업 시간 밖이라고 끝내지 않는다 — run.py 가 다음 영업 시작까지 기다렸다가 시작 (2026-12-09)
           others=$(gh api "repos/${{ github.repository }}/actions/workflows/story.yml/runs?status=in_progress&per_page=30" \
             --jq "[.workflow_runs[] | select(.id < ${{ github.run_id }} and ((.id|tostring) != \"${PREV}\"))] | length" || echo 0)
           echo "먼저 도는 러너: $others"
@@ -67,5 +66,5 @@ jobs:
         if: steps.dup.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ github.token }}
-          STORY_POLL: '1'   # 영업 시간 밖에 수동 실행하면 run.py 가 단발 모드로
+          STORY_POLL: '1'   # 상주 + 이어 달리기 (영업 시간 밖에는 60초마다 확인하며 대기)
         run: python3 story/run.py
