@@ -617,6 +617,20 @@ button.plo { cursor: pointer; }
 .cmt .ch { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .cmt .ch strong { color: var(--txt); font-size: 14px; }
 .cmt .ch .btn { margin-left: auto; min-height: 30px; padding: 0 10px; font-size: 12px; }
+.cthread { display: grid; gap: 8px; }
+.cmt.reply { margin-left: 22px; border-left: 3px solid rgba(255,122,26,.45); }
+.cmt .ch { flex-wrap: wrap; }
+.cmt .ch .chip { font-size: 11px; padding: 1px 8px; }
+.cmt .cedt { color: var(--muted); font-size: 12px; }
+.cmt .cact { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cmt .cact .btn { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 13px; }
+.cmt .cact .clike[aria-pressed="true"] { border-color: var(--g); color: var(--g-ink, var(--g)); font-weight: 800; }
+.cmt .cedit textarea { width: 100%; font: inherit; color: var(--txt); background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; resize: vertical; min-height: 64px; margin-top: 6px; }
+.cmt .cedit textarea:focus { outline: none; border-color: var(--g); }
+.cmt .cedit .cact { align-items: center; }
+.rbar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 4px 4px 4px 12px; border: 1px solid rgba(255,122,26,.45); border-radius: 12px; background: rgba(255,122,26,.07); font-size: 13px; font-weight: 800; }
+.rbar[hidden] { display: none; }
+.rbar .btn { margin-left: auto; min-height: 44px; padding: 0 14px; font-size: 13px; }
 .ctx { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-size: 15px; margin-top: 2px; }
 .compose textarea[rows="2"] { min-height: 64px; }
 .eform textarea { width: 100%; font: inherit; color: var(--txt); background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; resize: vertical; min-height: 180px; }
@@ -8398,11 +8412,24 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (bp.partial && !bp.err) h += '<h2 class="sec">댓글 ' + (p.comments || 0) + '</h2><p class="load">댓글 불러오는 중…</p>';
     else if (!bp.loading && !bp.err && !bp.sending) {
       var cs = bp.comments || [];
-      h += '<h2 class="sec">댓글 ' + cs.length + '</h2><div class="cmts">' + cs.map(function (c) {
-        return '<div class="cmt' + (c.mine ? ' mine' : '') + '" data-cid="' + esc(c.id) + '"><div class="ch"><strong>' + esc(c.name) + nickH(c.name) + '</strong>' + esc(c.at.slice(5)) +
-          (c.del ? '<button type="button" class="btn btn-bad" data-cdel>지우기</button>' : '') + '</div><div class="ctx">' + esc(c.text) + '</div></div>';
-      }).join('') + oqCmtH(p.id) + '</div>' +
-        '<form class="compose" id="cForm" novalidate><textarea id="cText" maxlength="500" placeholder="댓글 달기" rows="2"></textarea>' +
+      var rt = (state.creply = state.creply || {})[p.id];
+      if (rt && !cs.some(function (c) { return c.id === rt.id; })) { delete state.creply[p.id]; rt = null; }   // 답글 달려던 댓글이 지워졌으면 답글 모드 해제
+      var cmtH = function (c) {
+        var rep = !!c.parent;
+        return '<div class="cmt' + (c.mine ? ' mine' : '') + (rep ? ' reply' : '') + '" data-cid="' + esc(c.id) + '"><div class="ch"><strong>' + esc(c.name) + nickH(c.name) + '</strong>' + (c.team ? teamChip(c.team) : '') +
+          (c.boss ? '<span class="chip adm cboss">대표 답변</span>' : '') + '<span>' + esc(c.at.slice(5)) + '</span>' +
+          (c.edited ? '<span class="cedt" data-cedt="1">· 수정됨 ' + esc(c.edited.slice(5)) + '</span>' : '') + '</div>' +
+          '<div class="ctx">' + esc(c.text) + '</div><div class="cact">' +
+          '<button type="button" class="btn clike" data-clike aria-pressed="' + (c.liked ? 'true' : 'false') + '" aria-label="' + (c.liked ? '좋아요 취소, 지금 ' + (c.likes || 0) + '개' : '좋아요, 지금 ' + (c.likes || 0) + '개') + '">' + (c.liked ? '♥' : '♡') + ' <span class="cln">' + (c.likes || 0) + '</span></button>' +
+          '<button type="button" class="btn" data-creply aria-label="' + esc(c.name) + ' 님 댓글에 답글 달기">답글</button>' +
+          (c.canEdit ? '<button type="button" class="btn" data-cedit aria-label="내 댓글 수정">수정</button>' : '') +
+          (c.del ? '<button type="button" class="btn btn-bad" data-cdel aria-label="댓글 지우기">지우기</button>' : '') + '</div></div>';
+      };
+      var thr = [], cur = null;
+      cs.forEach(function (c) { if (!c.parent) { cur = { top: c, kids: [] }; thr.push(cur); } else if (cur && cur.top.id === c.parent) cur.kids.push(c); });
+      h += '<h2 class="sec">댓글 ' + cs.length + '</h2><div class="cmts">' + thr.map(function (t) { return '<div class="cthread">' + cmtH(t.top) + t.kids.map(cmtH).join('') + '</div>'; }).join('') + oqCmtH(p.id) + '</div>' +
+        '<form class="compose" id="cForm" novalidate><div class="rbar" id="cRbar" role="status"' + (rt ? '' : ' hidden') + '><span id="cRtx">' + (rt ? esc('@' + rt.name + ' 에게 답글') : '') + '</span><button type="button" class="btn" id="cRcancel" aria-label="답글 취소">취소</button></div>' +
+        '<textarea id="cText" maxlength="500" placeholder="' + (rt ? '답글 달기' : '댓글 달기') + '" aria-label="' + (rt ? esc(rt.name) + ' 님에게 답글' : '댓글') + '" rows="2"></textarea>' +
         '<div class="bar"><span class="cnt" id="cCnt"></span><button class="btn btn-hot" id="cBtn" type="submit">등록</button></div></form>';
     }
     area.innerHTML = h;
@@ -8412,7 +8439,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var msg = $('pMsg');
     function apply(r) {
       if (r.error === 'auth') { toLogin(AUTH_OUT); return; }
-      if (!r.ok) { msg.textContent = bErr(r); area.querySelectorAll('.pacts .btn, #cBtn').forEach(function (x) { x.disabled = false; }); return; }
+      if (!r.ok) { msg.textContent = bErr(r); area.querySelectorAll('.pacts .btn, #cBtn, [data-clike]').forEach(function (x) { x.disabled = false; }); return; }
       if (r.board) { state.data.board = r.board; saveData(state.data); }
       if (r.post) { state.bpost = { post: r.post, comments: r.comments }; }
       else if (r.board) { var np = bFind(p.id); if (np) { Object.keys(np).forEach(function (k) { p[k] = np[k]; }); } }
@@ -8444,6 +8471,52 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
           .catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; x.disabled = false; });
       });
     });
+    // ♥ 좋아요 (눌렀다 다시 누르면 취소)
+    area.querySelectorAll('[data-clike]').forEach(function (x) {
+      x.addEventListener('click', function () {
+        x.disabled = true; msg.textContent = '';
+        call({ a: 'cmt_like', token: state.s.token, id: x.closest('.cmt').dataset.cid }).then(apply)
+          .catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; x.disabled = false; });
+      });
+    });
+    // ↩️ 답글 달기: 입력칸 위에 '@이름 에게 답글' + 취소
+    area.querySelectorAll('[data-creply]').forEach(function (x) {
+      x.addEventListener('click', function () {
+        var el = x.closest('.cmt'), c = (state.bpost.comments || []).filter(function (k) { return k.id === el.dataset.cid; })[0], ta0 = $('cText');
+        if (!c || !ta0) return;
+        (state.creply = state.creply || {})[p.id] = { id: c.id, name: c.name };
+        var bar = $('cRbar'); bar.hidden = false; $('cRtx').textContent = '@' + c.name + ' 에게 답글';
+        ta0.placeholder = '답글 달기'; ta0.setAttribute('aria-label', c.name + ' 님에게 답글');
+        if (c.parent && !ta0.value.trim()) ta0.value = '@' + c.name + ' ';   // 답글에 단 답글: @이름 자동 (서버도 한 번 더 확인)
+        ta0.dispatchEvent(new Event('input')); ta0.focus(); try { bar.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      });
+    });
+    if ($('cRcancel')) $('cRcancel').addEventListener('click', function () {
+      var ta0 = $('cText'), rt0 = (state.creply || {})[p.id];
+      delete (state.creply || {})[p.id]; $('cRbar').hidden = true; ta0.placeholder = '댓글 달기'; ta0.setAttribute('aria-label', '댓글');
+      if (rt0 && ta0.value.trim() === '@' + rt0.name) { ta0.value = ''; ta0.dispatchEvent(new Event('input')); }
+      ta0.focus();
+    });
+    // ✏️ 내 댓글 고치기 (쓴 본인만 · 500자)
+    area.querySelectorAll('[data-cedit]').forEach(function (x) {
+      x.addEventListener('click', function () {
+        var el = x.closest('.cmt'), c = (state.bpost.comments || []).filter(function (k) { return k.id === el.dataset.cid; })[0], tx = el.querySelector('.ctx');
+        if (!c || el.querySelector('.cedit')) return;
+        var f = document.createElement('form'); f.className = 'cedit'; f.noValidate = true;
+        f.innerHTML = '<textarea maxlength="500" rows="3" aria-label="댓글 고치기"></textarea><div class="cact"><span class="cnt"></span><button type="submit" class="btn btn-hot">저장</button><button type="button" class="btn" data-cecancel>취소</button></div>';
+        var t2 = f.querySelector('textarea'), cn = f.querySelector('.cnt'); t2.value = c.text;
+        var upd = function () { cn.textContent = t2.value.length + ' / 500'; }; t2.addEventListener('input', upd); upd();
+        tx.hidden = true; el.querySelector('.cact').hidden = true; tx.insertAdjacentElement('afterend', f); t2.focus();
+        f.querySelector('[data-cecancel]').addEventListener('click', function () { f.remove(); tx.hidden = false; el.querySelector('.cact').hidden = false; });
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var v = t2.value.trim(); if (!v) { msg.textContent = '댓글 내용을 넣어 주세요.'; return t2.focus(); }
+          f.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); msg.textContent = '';
+          call({ a: 'cmt_edit', token: state.s.token, id: c.id, text: v }).then(function (r) { if (r.ok) state.pcache[p.id] = { post: r.post, comments: r.comments }; apply(r); })
+            .catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; f.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); });
+        });
+      });
+    });
     var cf = $('cForm');
     if (cf) {
       var ta = $('cText'); ta.value = state.cdraft[p.id] || '';
@@ -8453,9 +8526,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         ev.preventDefault();
         var text = ta.value.trim(); if (!text) { msg.textContent = '댓글 내용을 넣어 주세요.'; return ta.focus(); }
         $('cBtn').disabled = true; msg.textContent = '';
-        call({ a: 'cmt_add', token: state.s.token, post: p.id, text: text }, { q: 1 }).then(function (r) {
-          if (r.queued) { state.cdraft[p.id] = ''; render(); return; }   // 📶 댓글 아래에 '보내는 중'
-          if (r.ok) { state.cdraft[p.id] = ''; bumpCount(p.id, r.comments.length); state.pcache[p.id] = { post: r.post, comments: r.comments }; flushPush(); }
+        var rt2 = (state.creply || {})[p.id], body = { a: 'cmt_add', token: state.s.token, post: p.id, text: text };
+        if (rt2) body.parent = rt2.id;   // ↩️ 답글 (답글에 단 답글은 서버가 최상위 댓글에 붙이고 @이름 을 넣음)
+        call(body, { q: 1 }).then(function (r) {
+          if (r.queued) { state.cdraft[p.id] = ''; if (state.creply) delete state.creply[p.id]; render(); return; }   // 📶 댓글 아래에 '보내는 중'
+          if (r.ok) { state.cdraft[p.id] = ''; if (state.creply) delete state.creply[p.id]; bumpCount(p.id, r.comments.length); state.pcache[p.id] = { post: r.post, comments: r.comments }; flushPush(); }
           apply(r);
         }).catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; $('cBtn').disabled = false; });
       });
