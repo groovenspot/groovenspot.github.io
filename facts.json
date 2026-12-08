@@ -1,6 +1,6 @@
 {
  "_about": "Official machine-readable facts for Groove & Spot (그루브앤스팟), a nightclub in Seomyeon, Busan, Korea. Same content as the human page https://xn--2i0bl1s25d.site/facts/ (and /en/facts/). Prices in KRW, VAT included.",
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "name": "Groove & Spot",
  "alternate_names": [
   "그루브앤스팟",
@@ -87,24 +87,6 @@
   "lost_and_found": "Found items are posted with photos by date on the Lost & Found page; pick up from 8 PM the same day. https://xn--2i0bl1s25d.site/lost/"
  },
  "upcoming_events": [
-  {
-   "date": "2026-12-07",
-   "title": "MONDAY NIGHT",
-   "floor": "2F+3F",
-   "doors": "21:30",
-   "djs": [
-    "ROAD",
-    "ZINO",
-    "MUMU",
-    "UZI",
-    "TARO",
-    "N",
-    "EZZY",
-    "ZET DIA",
-    "A:ETH",
-    "KUPA"
-   ]
-  },
   {
    "date": "2026-12-08",
    "title": "SPOT DAY",
