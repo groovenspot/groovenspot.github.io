@@ -397,6 +397,19 @@ details.all { margin-top: 14px; }
 .stl .kdt td.nm { white-space: normal; word-break: keep-all; }
 .stl .stsub { color: var(--muted); font-size: 12px; font-weight: 700; margin: -4px 0 6px; }
 .stl .stag { padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.stl .stun { color: var(--warn); }
+.stl .stkbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; }
+.stl .stkbtns .btn { margin: 0; min-height: 44px; }
+.stl .stkbtns #stkMap { grid-column: 1 / -1; }
+.stl tr.stklow td { color: var(--warn); font-weight: 800; }
+.stkhist { list-style: none; margin: 0 0 10px; padding: 0; }
+.stkhist li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.stkhist li .btn { width: auto; margin: 0; min-height: 36px; padding: 0 10px; }
+.stkhist li.stkdel span { text-decoration: line-through; opacity: .5; }
+.stkhist .stkby { color: var(--muted); }
+.stkrows { display: grid; gap: 6px; margin: 0 0 8px; }
+.stkrow { display: grid; grid-template-columns: 1fr 96px; gap: 8px; align-items: center; margin: 0; }
+.stkrow small { color: var(--muted); }
 .kdn { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; margin: 0 0 6px; }
 .sheet-in .kdn .btn { width: auto; margin: 0; padding: 0 12px; min-height: 42px; }
 .kdn input { text-align: center; }
@@ -14397,7 +14410,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       '<span>👥 게스트 <b>' + gt + '</b>' + (Object.keys(g).length ? ' (' + Object.keys(g).map(function (k) { return esc(k) + ' ' + g[k]; }).join(' · ') + ')' : '') + '</span>' +
       (r.keep ? '<span>🍾 킵 입고 <b>' + r.keep.in + '</b> · 출고 <b>' + r.keep.out + '</b>' + (r.keep.oin || r.keep.oout ? ' (딴 병 ' + r.keep.oin + '·' + r.keep.oout + ')' : '') + '</span>' : '') +
       (r.tb.stay ? '<span>⏱ 평균 체류 <b>' + durTxt(r.tb.stay) + '</b> · 회전 <b>' + r.tb.turn + '</b></span>' : '') +
-      '<span>🎬 실시간 <b>' + (r.lv || 0) + '</b></span><span>🕘 출근 <b>' + (r.duty || 0) + '</b>명</span></div>';
+      '<span>🎬 실시간 <b>' + (r.lv || 0) + '</b></span><span>🕘 출근 <b>' + (r.duty || 0) + '</b>명</span>' + (r.stockLine ? '<span class="repstk">' + esc(r.stockLine) + '</span>' : '') + '</div>';   // 📦 재고 줄 (실사·입고 기록이 있을 때만 서버가 줌)
   }
   function renderAll(area) {
     if (!state.all) {
@@ -15911,7 +15924,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (!state.s) return;
     var st = state.settle || (state.settle = {});
     if (st.fly) { st.next = day == null ? '' : day; return; }   // 날짜를 빨리 넘길 때 마지막 것만
-    st.fly = 1; var session = state.s.token, body = { a: 'od_settle', token: session }; if (day) body.day = day;
+    st.fly = 1; var session = state.s.token, body = { a: 'od_settle', token: session, units: true }; if (day) body.day = day;   // units = 🍾 병 단위 합계도
     var fin = function () {
       st.fly = 0; var nx = st.next; st.next = null;
       if (nx != null) return loadSettle(nx);
@@ -15960,10 +15973,130 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += stItemsH('🧾 미불 술', r.unpaidItems || [], '아직 돈을 안 받은 건이라 현금·카드에 안 넣었어요.');
     var ms = r.mixSum || {};
     if (ms.n) h += stItemsH('💳+💵 카드+현금 술', r.mixItems || [], ms.n + '건 · 카드분 ' + stN(ms.card) + '원 · 현금분 ' + stN(ms.cash) + '원 (직원표의 카드·현금에는 나눠 넣었어요. 술은 나눌 수 없어 따로 모았어요.)');
+    h += stUnitsH(r.units);
     h += '<p class="incfoot">승인·입금 대기, 부분 완료까지 모두 합친 숫자예요. 반려·취소·삭제됨은 빠져요. 손님 정보는 이 화면에 나오지 않고, 열람은 감사 기록에 날짜만 남아요.</p>';
-    box.innerHTML = '<div class="' + (st.fly ? 'stbusy' : '') + '">' + h + '</div>' + (st.err ? '<p class="msg">' + esc(st.err) + '</p>' : '');
+    box.innerHTML = '<div class="' + (st.fly ? 'stbusy' : '') + '">' + h + '</div>' + (st.err ? '<p class="msg">' + esc(st.err) + '</p>' : '') + '<div class="stk" id="stkBox">' + stkH(st) + '</div>';
+    stkBind($('stkBox'), st);
     box.querySelectorAll('[data-stgo]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.stgo) { loadSettle(b.dataset.stgo); renderSoon(); } }); });
     var sel = $('stDay'); if (sel) sel.addEventListener('change', function () { loadSettle(sel.value); renderSoon(); });
+  }
+  // ── 🍾 병 단위 합계 · 📦 재고 (대표 지시 2026-12-08, 서버 od_settle units · od_stock*) — 대표 + 승인권자, 정산 탭 아래쪽 ──
+  //   병 단위 = 세트·프로모션을 실제 병으로 푼 수 (발주 때 고른 딥/킹/퀸 종류대로 · 고른 기록이 없으면 '선택 미기록'으로 따로).
+  //   재고 = 병마다 가장 최근 실사(그 날 장사 전 개수) + 그 뒤 입고 − 그 뒤 판매 = 예상. 새 실사를 넣으면 예상 대비 차이를 보여 줌. 화면 메모리(state.settle.stock)에만 둠.
+  function stUnitsH(u) {
+    if (!u) return '';
+    var h = '<h2 class="sec">🍾 병 단위 합계 <small class="secs">' + (u.total || 0) + '병' + (u.unallocN ? ' + 미배분 ' + u.unallocN + '병' : '') + '</small></h2><p class="stsub">세트·프로모션을 실제 병으로 풀어 센 수예요 (현금·카드·미불·카드+현금 모두).</p>';
+    h += (u.bottles || []).length ? stTableH(['병', '개수'], u.bottles.map(function (x) { return '<tr><td class="nm">' + esc(x.b) + '</td><td>' + x.q + '</td></tr>'; }), '<tr><td>합계</td><td>' + (u.total || 0) + '</td></tr>') : '<p class="empty">이 날은 없어요.</p>';
+    if ((u.unalloc || []).length) h += '<p class="stsub stun">🔀 ' + u.unalloc.map(function (x) { return esc(x.label); }).join(' · ') + ' — 손님이 고른 종류가 기록에 없어 병을 못 정했어요.</p>';
+    if ((u.unmapped || []).length) h += '<p class="stsub stun">❔ 풀이 규칙 없음: ' + u.unmapped.map(function (x) { return esc(x.n) + ' ' + x.q; }).join(' · ') + ' (대표님이 풀이표에 넣으면 병으로 풀려요)</p>';
+    return h;
+  }
+  function stkErr(r) { return { date: '날짜를 확인해 주세요.', list: '개수를 하나 이상 넣어 주세요.', item: '병 이름·개수를 확인해 주세요.', qty: '개수를 확인해 주세요.', dup: '같은 병이 두 번 있어요.', notfound: '이미 지웠거나 없는 기록이에요.', nochange: '바뀐 게 없어요.', unpack: '풀이표 모양이 맞지 않아요.', stockLow: '0 이상 숫자로 넣어 주세요.' }[r && r.error] || stErr(r); }
+  function loadStock() {
+    var st = state.settle; if (!st || !state.s || st.skFly) return;
+    st.skFly = 1; var session = state.s.token;
+    call({ a: 'od_stock', token: session, map: !!state.s.admin }).then(function (r) {
+      if (state.settle !== st || !state.s || state.s.token !== session) return; st.skFly = 0;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (r.ok) { st.stock = r; st.skErr = ''; } else st.skErr = r.error === 'agree' ? '' : stkErr(r);
+      if (state.tab === 'settle' && $('sheet').hidden) renderSoon();
+    }).catch(function () { if (state.settle !== st) return; st.skFly = 0; st.skErr = stErr({ error: 'net' }); if (state.tab === 'settle' && $('sheet').hidden) renderSoon(); });
+  }
+  function stkSend(body, msgEl, btn) {   // 쓰기 → 응답(전체 재고)으로 바꿔 그리고 창 닫기
+    var st = state.settle; if (!st) return; if (btn) btn.disabled = true;
+    body.token = state.s.token;
+    call(body).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (r.error === 'auth') return toLogin(AUTH_OUT);
+      if (!r.ok) { if (msgEl) msgEl.textContent = stkErr(r); return; }
+      if (state.settle !== st) return;
+      if (r.rows) st.stock = r; else loadStock();
+      $('sheet').hidden = true; $('sheet').innerHTML = ''; renderSoon();
+    }).catch(function () { if (btn) btn.disabled = false; if (msgEl) msgEl.textContent = stErr({ error: 'net' }); });
+  }
+  function stkNames(k) { var seen = {}, out = []; (k.bottles || []).concat((k.rows || []).map(function (x) { return x.b; })).forEach(function (b) { if (b && !seen[b]) { seen[b] = 1; out.push(b); } }); return out; }
+  function stkDl(k) { return '<datalist id="stkDl">' + stkNames(k).map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>'; }
+  function stkCountSheet(k) {
+    var cur = {}; (k.rows || []).forEach(function (x) { cur[x.b] = x; });
+    showSheet('<h2>📝 실재고 입력</h2><p class="sub">센 병만 넣어요 (비운 칸은 그대로). 실사 날짜 = 그날 장사 시작 전 개수로 쳐요.</p>' +
+      '<label>실사 날짜<input id="stkCDate" type="date" value="' + esc(k.cal || k.today) + '"></label>' +
+      '<div class="stkrows">' + stkNames(k).map(function (b, i) { var x = cur[b]; return '<label class="stkrow"><span>' + esc(b) + (x && x.exp != null ? ' <small>예상 ' + x.exp + '</small>' : '') + '</span><input type="number" inputmode="numeric" min="0" step="1" data-stkb="' + esc(b) + '" placeholder="개수"></label>'; }).join('') + '</div>' +
+      '<label>다른 병 (이름)<input id="stkCNew" maxlength="40" list="stkDl" autocomplete="off" placeholder="목록에 없는 병"></label><label>그 병 개수<input id="stkCNewQ" type="number" inputmode="numeric" min="0" step="1"></label>' +
+      '<label>메모 (선택)<input id="stkCMemo" maxlength="100"></label>' + stkDl(k) + '<p class="msg" id="stkCM"></p><button class="btn btn-hot" type="button" id="stkCGo" style="width:100%">실사 저장</button>');
+    $('stkCGo').addEventListener('click', function () {
+      var list = []; document.querySelectorAll('[data-stkb]').forEach(function (el) { if (el.value !== '') list.push({ b: el.dataset.stkb, q: Number(el.value) }); });
+      var nn = $('stkCNew').value.trim(); if (nn && $('stkCNewQ').value !== '') list.push({ b: nn, q: Number($('stkCNewQ').value) });
+      if (!list.length) { $('stkCM').textContent = '개수를 하나 이상 넣어 주세요.'; return; }
+      stkSend({ a: 'od_stock_count', date: $('stkCDate').value, list: list, memo: $('stkCMemo').value }, $('stkCM'), this);
+    });
+  }
+  function stkInSheet(k) {
+    showSheet('<h2>➕ 술 입고</h2><label>입고 날짜<input id="stkIDate" type="date" value="' + esc(k.cal || k.today) + '"></label><label>병<input id="stkIB" maxlength="40" list="stkDl" autocomplete="off" placeholder="예: 딥 루미너스"></label>' +
+      '<label>개수<input id="stkIQ" type="number" inputmode="numeric" min="1" step="1"></label><label>메모 (선택)<input id="stkIMemo" maxlength="100" placeholder="예: 거래처·박스 수"></label>' + stkDl(k) + '<p class="msg" id="stkIM"></p><button class="btn btn-hot" type="button" id="stkIGo" style="width:100%">입고 저장</button>');
+    $('stkIGo').addEventListener('click', function () { stkSend({ a: 'od_stock_in', date: $('stkIDate').value, b: $('stkIB').value.trim(), q: Number($('stkIQ').value), memo: $('stkIMemo').value }, $('stkIM'), this); });
+  }
+  function stkEditSheet(k, kind, x) {
+    showSheet('<h2>✏️ ' + (kind === 'in' ? '입고' : '실사') + ' 고치기</h2><p class="sub">고치기 전 값은 이력에 남아요.</p><label>날짜<input id="stkEDate" type="date" value="' + esc(x.date) + '"></label><label>병<input id="stkEB" maxlength="40" list="stkDl" value="' + esc(x.b) + '"></label>' +
+      '<label>개수<input id="stkEQ" type="number" inputmode="numeric" min="' + (kind === 'in' ? 1 : 0) + '" step="1" value="' + x.q + '"></label><label>메모<input id="stkEMemo" maxlength="100" value="' + esc(x.memo || '') + '"></label>' + stkDl(k) +
+      '<p class="msg" id="stkEM"></p><button class="btn btn-hot" type="button" id="stkEGo" style="width:100%">고치기</button><button class="btn btn-bad" type="button" id="stkEDel" style="width:100%;margin-top:8px">🗑 지우기</button>');
+    $('stkEGo').addEventListener('click', function () {
+      var b = { a: 'od_stock_edit', kind: kind, id: x.id };
+      if ($('stkEDate').value !== x.date) b.date = $('stkEDate').value; if ($('stkEB').value.trim() !== x.b) b.b = $('stkEB').value.trim();
+      if (Number($('stkEQ').value) !== x.q) b.q = Number($('stkEQ').value); if ($('stkEMemo').value !== (x.memo || '')) b.memo = $('stkEMemo').value;
+      stkSend(b, $('stkEM'), this);
+    });
+    $('stkEDel').addEventListener('click', function () {
+      showSheet('<h2>🗑 지우기</h2><p class="note" style="margin:0 0 10px">' + esc(x.date) + ' · ' + esc(x.b) + ' ' + x.q + '병 — 기록은 남고 계산에서만 빠져요.</p><label>사유 (선택)<input id="stkDWhy" maxlength="100"></label><p class="msg" id="stkDM"></p><button class="btn btn-bad" type="button" id="stkDGo" style="width:100%">지우기</button>');
+      $('stkDGo').addEventListener('click', function () { stkSend({ a: 'od_stock_del', kind: kind, id: x.id, why: $('stkDWhy').value }, $('stkDM'), this); });
+    });
+  }
+  function stkMapSheet(k) {
+    var set = {}; (k.map || []).forEach(function (x) { if (x.src === 'set') set[x.n] = x.e || []; });
+    var txt = function (e) { return e ? (e.length ? e.map(function (y) { return y.b ? y.b + ' ' + y.q : '(' + y.any.join('/') + ' 중) ' + y.q; }).join(' + ') : '세지 않음') : '규칙 없음'; };
+    showSheet('<h2>🍾 풀이표</h2><p class="sub">품목 이름 → 실제 병. 자동으로 읽은 것은 그대로 두고, 바꿀 품목만 아래 칸에 적어요. 예: {"MD 샴페인": [{"병": "딥 루미너스", "개수": 1}], "카마 3만": []} · 선택형은 {"후보": ["딥 루미너스", "킹", "퀸"], "개수": 6}</p>' +
+      '<div class="stw"><table class="kdt"><thead><tr><th>품목</th><th>풀이</th></tr></thead><tbody>' + (k.map || []).map(function (x) { return '<tr' + (x.src === 'none' ? ' class="stklow"' : '') + '><td class="nm">' + esc(x.n) + '</td><td class="nm">' + esc(txt(x.e)) + (x.src === 'set' ? ' ✏️' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<label>대표님이 고친 줄 (JSON)<textarea id="stkMapT" rows="6" style="width:100%;font-family:monospace">' + esc(JSON.stringify(set, null, 1)) + '</textarea></label>' +
+      '<label>부족 기준 (예상이 이 개수 이하면 표시)<input id="stkLow" type="number" min="0" step="1" value="' + (k.low != null ? k.low : 3) + '"></label><p class="msg" id="stkMM"></p><button class="btn btn-hot" type="button" id="stkMGo" style="width:100%">저장</button>');
+    $('stkMGo').addEventListener('click', function () {
+      var o; try { o = JSON.parse($('stkMapT').value || '{}'); } catch (e) { $('stkMM').textContent = 'JSON 모양이 맞지 않아요.'; return; }
+      var b = this; b.disabled = true;
+      call({ a: 'od_set', token: state.s.token, unpack: Object.keys(o).length ? o : null, stockLow: Number($('stkLow').value) }).then(function (r) {
+        b.disabled = false; if (r.error === 'auth') return toLogin(AUTH_OUT); if (!r.ok) { $('stkMM').textContent = stkErr(r); return; }
+        $('sheet').hidden = true; $('sheet').innerHTML = ''; if (state.settle) state.settle.stock = null; loadStock(); renderSoon();
+      }).catch(function () { b.disabled = false; $('stkMM').textContent = stErr({ error: 'net' }); });
+    });
+  }
+  function stkH(st) {
+    var k = st.stock, sg = function (n) { return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; };
+    var h = '<h2 class="sec" id="stkSec">📦 재고 <small class="secs">대표·승인권자</small></h2><div class="stkbtns"><button type="button" class="btn" id="stkCount">📝 실재고 입력</button><button type="button" class="btn" id="stkIn">➕ 술 입고</button>' + (state.s && state.s.admin ? '<button type="button" class="btn" id="stkMap">🍾 풀이표</button>' : '') + '</div>';
+    if (!k) return h + (st.skErr ? '<p class="msg">' + esc(st.skErr) + '</p>' : '<p class="load">재고 불러오는 중…</p>');
+    if (k.nokey) h += '<p class="incwarn">⚠ 암호화 열쇠가 없어 판매를 못 셌어요.</p>';
+    if (k.bad) h += '<p class="incwarn">⚠ 일부 발주 기록을 못 열어 판매가 적게 잡혔을 수 있어요.</p>';
+    if (k.clip) h += '<p class="incwarn">⚠ 기준 실사가 오래됐거나 기록이 너무 많아 판매를 다 못 셌어요(최근 120일·4,000건까지). 예상이 실제보다 많을 수 있으니 새로 실사해 주세요.</p>';
+    if (!(k.rows || []).length) h += '<p class="empty">아직 실사·입고 기록이 없어요. 📝 실재고 입력으로 시작해 주세요.</p>';
+    else {
+      h += stTableH(['병', '기준 실사', '입고', '판매', '예상', '차이'], k.rows.map(function (x) {
+        return '<tr' + (x.low ? ' class="stklow"' : '') + '><td class="nm">' + esc(x.b) + (x.low ? ' ⚠' : '') + '</td><td>' + (x.base ? md(x.base.date) + ' · ' + x.base.q : '실사 없음') + '</td><td>' + (x.in || 0) + '</td><td>' + (x.sold || 0) + '</td><td><b>' + (x.exp != null ? x.exp : '—') + '</b></td><td>' + (x.diff != null ? sg(x.diff) : '') + '</td></tr>';
+      }), '<tr><td>예상 합계</td><td></td><td></td><td></td><td>' + (k.sumExp || 0) + (k.unallocN ? '*' : '') + '</td><td></td></tr>');
+      h += '<p class="stsub">예상 = 기준 실사(그날 장사 전) + 그 뒤 입고 − 그 뒤 판매(승인 상관없이 · 반려·취소·삭제됨 제외) · ⚠ = ' + k.low + '병 이하 · 차이 = 그 실사 − 직전 실사 기준 예상</p>';
+      if (k.unallocN) h += '<p class="stsub stun">* 미배분 ' + k.unallocN + '병: ' + k.unalloc.map(function (x) { return esc(x.label); }).join(' · ') + ' — 어느 병인지 몰라 예상에서 안 뺐어요. 실제는 그만큼 더 적을 수 있어요.</p>';
+      if ((k.unmapped || []).length) h += '<p class="stsub stun">❔ 풀이 규칙 없는 판매: ' + k.unmapped.map(function (x) { return esc(x.n) + ' ' + x.q; }).join(' · ') + '</p>';
+    }
+    var hist = function (title, l, kind) {
+      if (!l.length) return '';
+      return '<h2 class="sec">' + title + ' <small class="secs">최근 ' + l.length + '건</small></h2><ul class="stkhist">' + l.map(function (x) {
+        return '<li' + (x.del ? ' class="stkdel"' : '') + '><span>' + md(x.date) + ' · <b>' + esc(x.b) + ' ' + x.q + '</b>' + (x.diff != null ? ' <small>(예상 ' + x.exp + ' · 차이 ' + sg(x.diff) + ')</small>' : '') + (x.memo ? ' · ' + esc(x.memo) : '') + '<small class="stkby"> ' + esc(x.by) + (x.n ? ' · 고침 ' + x.n + '번' : '') + (x.del ? ' · 삭제됨' : '') + '</small></span>' + (x.del ? '' : '<button type="button" class="btn" data-stke="' + kind + '|' + esc(x.id) + '">✏️</button>') + '</li>';
+      }).join('') + '</ul>';
+    };
+    h += hist('📝 최근 실사', k.counts || [], 'count') + hist('➕ 최근 입고', k.ins || [], 'in');
+    return h;
+  }
+  function stkBind(box, st) {
+    var k = st.stock;
+    var on = function (id, fn) { var el = box.querySelector('#' + id); if (el) el.addEventListener('click', function () { if (st.stock) fn(st.stock); }); };
+    on('stkCount', stkCountSheet); on('stkIn', stkInSheet); on('stkMap', stkMapSheet);
+    box.querySelectorAll('[data-stke]').forEach(function (b) { b.addEventListener('click', function () { if (!st.stock) return; var p = b.dataset.stke.split('|'), l = p[0] === 'in' ? st.stock.ins : st.stock.counts, x = (l || []).filter(function (y) { return y.id === p[1]; })[0]; if (x) stkEditSheet(st.stock, p[0], x); }); });
+    if (!k && !st.skFly && !st.skErr) loadStock();
   }
   function renderSettle(area) {
     if (!state.settle) state.settle = {};
