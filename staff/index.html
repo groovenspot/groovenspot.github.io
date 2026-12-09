@@ -3541,6 +3541,18 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
 }
 @keyframes tabxin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tabxpn { animation: none; } body.hasbar .tabmore .tsv { transition: none; } }
+
+/* 📞 Claude 통화 (대표 2026-12-10): 앱 안 통화 화면 — 아이폰 받아쓰기(말→글)·읽어 주기(글→말), 생각·일은 맥미니 Claude Code */
+.ccv { position: fixed; inset: 0; z-index: 80; background: var(--bg, #0b0b0b); display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
+.ccv-h { text-align: center; } .ccv-h b { font-size: 18px; } .ccv-h small { display: block; color: var(--muted); margin-top: 2px; }
+.ccv-orb { width: 74px; height: 74px; border-radius: 50%; margin: 10px auto 6px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: #ff7a1a22; border: 2px solid #ff7a1a; }
+.ccv-orb.talk { animation: ccpulse 1s ease-in-out infinite; } .ccv-orb.listen { border-color: #2fd17a; background: #2fd17a22; }
+@keyframes ccpulse { 50% { transform: scale(1.08); } }
+.ccv-log { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 6px; margin: 8px 0; }
+.ccv-m { max-width: 86%; padding: 8px 11px; border-radius: 12px; font-size: 15px; line-height: 1.45; background: var(--card, #161616); border: 1px solid var(--line-2, #333); white-space: pre-wrap; }
+.ccv-m.u { justify-self: end; background: #ff7a1a; color: #120800; border-color: #ff7a1a; } .ccv-m small { display: block; opacity: .6; font-size: 11px; }
+.ccv-in { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .ccv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ccv-btns .btn { min-height: 52px; font-size: 16px; }
 </style>
 <link rel="stylesheet" href="/staff/l26-dj-feedback.css">
 </head>
@@ -3549,7 +3561,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   <div class="brandw"><div class="brand">GROOVE <b>STAFF</b></div><span class="onpill" id="onPill" hidden></span></div>
   <div class="who" id="who" hidden><button class="mebtn" id="meBtn" type="button" aria-label="내 프로필"><strong id="whoName"></strong> <span id="whoTeam"></span></button><button class="bell" id="bell" type="button" hidden aria-label="알림 켜기·끄기"><svg class="cei cei-belloff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></button><button class="logoutb" id="logout" type="button" aria-label="로그아웃"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>로그아웃</span></button></div>
   <div class="topnote" id="topNote" hidden>
-    <button type="button" class="byebtn" id="byeBtn" hidden><svg class="cei cei-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>영업종료</span></button>
+    <button type="button" class="byebtn" id="byeBtn" hidden><svg class="cei cei-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>영업종료</span></button><button type="button" class="byebtn ccbtn" id="ccBtn" hidden aria-label="Claude 통화">📞 <span>Claude</span></button>
     <button type="button" class="tnwait" id="tnWait" hidden aria-label="테이블 대기 명단 보기">🪑 테이블 대기 <b id="tnWaitN">0</b></button>
     <button type="button" class="tnfirst" id="tnFirst" hidden>👋 처음 설정 3단계</button>
     <div class="tnpush" id="tnPush" hidden role="status"><span id="tnPushT"></span><button type="button" class="btn btn-hot" id="tnPushB">켜기</button></div>
@@ -4313,6 +4325,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function openApp() {
     setWho(); $('who').hidden = false; show('appView');
     var h = (location.hash || '').slice(1);
+    ccBtnPaint(); if ($('ccBtn') && !$('ccBtn').dataset.b) { $('ccBtn').dataset.b = 1; $('ccBtn').addEventListener('click', function () { ccOpen(''); }); }
+    var cch = /^cc(?::([-\w]{1,40}))?$/.exec(h); if (cch) { var cid = cch[1] || ''; setTimeout(function () { ccOpen(cid); }, 500); h = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // 📞 Claude 전화 알림으로 열림
     const keepTarget = /^keep:([-\w]{1,100})$/.exec(h);
     if (keepTarget) {
       state.loungeKeepNext = keepTarget[1];
@@ -10679,7 +10693,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       }).catch(function () { delete b.dataset.busy; b.disabled = false; paintGo(); $('roarMsg').textContent = '연결이 안 돼요.'; });
     });
   }
-  function byeBtnPaint(d) { var b = $('byeBtn'); if (!b) return; b.hidden = !(d && d.byeOk); var hi = !!(d && d.bizClosed); b.innerHTML = hi ? ceSvg('sun') + '<span>영업시작</span>' : ceSvg('moon') + '<span>영업종료</span>'; b.classList.toggle('hi', hi); try { topNotePaint(); } catch (e) {} }
+  function ccBtnPaint() { var b = $('ccBtn'); if (b) b.hidden = !(state.s && state.s.admin); }
+  function byeBtnPaint(d) { ccBtnPaint(); var b = $('byeBtn'); if (!b) return; b.hidden = !(d && d.byeOk); var hi = !!(d && d.bizClosed); b.innerHTML = hi ? ceSvg('sun') + '<span>영업시작</span>' : ceSvg('moon') + '<span>영업종료</span>'; b.classList.toggle('hi', hi); try { topNotePaint(); } catch (e) {} }
   function hiConfirm() {
     showSheet('<h2>🌅 영업 시작</h2><p style="font-size:18px;font-weight:900;margin:4px 0 10px">영업 시작할까요?</p>' +
       '<p class="note" style="margin:0 0 12px">출근 중인 직원에게 <b>오늘도 화이팅 🔥</b> 알림이 가요.</p><p class="msg" id="hiMsg"></p><button class="btn btn-hot" type="button" id="hiGo" style="width:100%;min-height:52px;font-size:17px">네, 영업 시작</button>');
@@ -10710,6 +10725,81 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   // 📣 안내 띠 (2026-12-06): 맨 위 작은 글씨 대신 화면 위에 고정된 띠 — 스크롤·창이 열려 있어도 보임. 실패 안내는 빨갛게·더 오래·진동, 누르면 닫힘
   var SNACK_BAD = /안 됐|안 돼|안 됩|못 |못했|못해|실패|막혀|다시 해|다시 눌러|다시 시도|이미 |없어요|끊겼|끊어|오류|틀렸|틀려|안 맞|안 찍|허용해야|⚠️/;
+  // ── 📞 Claude 통화 (대표 지시 2026-12-10) ── 서버 cc_get·cc_pick·cc_say·cc_end·cc_start · 맥미니가 cc_poll·cc_reply 로 답함
+  var CC = { id: '', seen: 0, timer: 0, rec: null, recOn: false, talking: false, wantMic: true, busy: false };
+  function ccSpeak(t) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(String(t).replace(/[#*`_>]/g, ' ')); u.lang = 'ko-KR'; u.rate = 1.05;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^ko/i.test(x.lang); })[0]; if (v) u.voice = v;
+      CC.talking = true; ccMicStop(); ccPaintOrb();
+      u.onend = u.onerror = function () { CC.talking = speechSynthesis.speaking; if (!CC.talking) { ccPaintOrb(); if (CC.wantMic) ccMicStart(); } };
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function ccMicStart() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || !CC.id || CC.talking || CC.recOn) { ccPaintOrb(); return; }
+    try {
+      var r = new SR(); r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; CC.rec = r; CC.recOn = true;
+      r.onresult = function (e) { var fin = '', mid = ''; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else mid += e.results[i][0].transcript; } var h = $('ccHear'); if (h) h.textContent = mid || fin; if (fin.trim()) ccSay(fin.trim()); };
+      r.onend = function () { CC.recOn = false; ccPaintOrb(); if (CC.wantMic && !CC.talking && $('ccView')) setTimeout(ccMicStart, 250); };
+      r.onerror = function (e) { CC.recOn = false; if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { CC.wantMic = false; var h = $('ccHear'); if (h) h.textContent = '마이크를 쓸 수 없어요 — 아래 칸에 키보드 🎤 받아쓰기로 말해 주세요'; } ccPaintOrb(); };
+      r.start(); ccPaintOrb();
+    } catch (e) { CC.recOn = false; }
+  }
+  function ccMicStop() { try { if (CC.rec) CC.rec.abort(); } catch (e) {} CC.recOn = false; }
+  function ccPaintOrb() { var o = $('ccOrb'); if (!o) return; o.className = 'ccv-orb' + (CC.talking ? ' talk' : CC.recOn ? ' listen' : ''); var st = $('ccSt'); if (st) st.textContent = CC.talking ? 'Claude가 말하는 중' : CC.recOn ? '듣는 중… 말씀하세요' : CC.busy ? 'Claude가 생각하는 중' : '대기 중'; var mb = $('ccMic'); if (mb) mb.textContent = CC.wantMic ? '🎤 마이크 끄기' : '🎤 마이크 켜기'; }
+  function ccRender(c) {
+    var log = $('ccLog'); if (!log || !c) return;
+    var ms = c.msgs || [], add = ms.slice(CC.seen);
+    log.innerHTML = ms.map(function (m) { return '<div class="ccv-m ' + (m.w === 'u' ? 'u' : 'c') + '"><small>' + (m.w === 'u' ? '나' : 'Claude') + ' · ' + esc(m.at || '') + '</small>' + esc(m.t) + '</div>'; }).join('') || '<p class="sub" style="text-align:center">말씀하시면 Claude가 맥미니에서 받아요.</p>';
+    log.scrollTop = log.scrollHeight;
+    var last = ms[ms.length - 1]; CC.busy = !!(last && last.w === 'u');
+    if ($('ccTitle')) $('ccTitle').textContent = c.title || 'Claude 통화';
+    if (CC.seen) add.filter(function (m) { return m.w === 'c'; }).forEach(function (m) { ccSpeak(m.t); });
+    else { var lc = ms.filter(function (m) { return m.w === 'c'; }).pop(); if (lc && c.st === '울림') ccSpeak(lc.t); }   // 받자마자 Claude 첫 보고 읽기
+    CC.seen = ms.length;
+    if (c.st === '끝') { ccClose('통화가 끝났어요'); return; }
+    ccPaintOrb();
+  }
+  function ccLoad() {
+    if (!$('ccView')) return;
+    call({ a: 'cc_get', token: state.s.token, id: CC.id }).then(function (r) {
+      if (!r || !r.ok || !$('ccView')) return;
+      if (!r.call) { $('ccLog').innerHTML = '<p class="sub" style="text-align:center">아래 ‘말하기’로 Claude에게 먼저 걸 수 있어요.</p>'; return; }
+      if (!CC.id) CC.id = r.call.id;
+      if (r.call.st === '울림') call({ a: 'cc_pick', token: state.s.token, id: CC.id });
+      ccRender(r.call);
+    }).catch(function () {});
+  }
+  function ccSay(t) {
+    t = String(t || '').trim(); if (!t) return;
+    var go = function () { return call({ a: 'cc_say', token: state.s.token, id: CC.id, text: t }).then(function (r) { if (r && r.ok) ccRender(r.call); else if (r && r.error === 'ended') ccClose('끝난 통화예요'); }); };
+    if (!CC.id) call({ a: 'cc_start', token: state.s.token, text: t }).then(function (r) { if (r && r.ok) { CC.id = r.call.id; CC.seen = 0; ccRender(r.call); CC.seen = r.call.msgs.length; } });
+    else go();
+  }
+  function ccClose(msg) {
+    CC.wantMic = false; ccMicStop(); try { speechSynthesis.cancel(); } catch (e) {} clearInterval(CC.timer);
+    var v = $('ccView'); if (v) v.remove(); if (msg) toast(msg); CC.id = ''; CC.seen = 0;
+  }
+  function ccOpen(id) {
+    if (!state.s || !state.s.admin) return;
+    if ($('ccView')) $('ccView').remove();
+    CC.id = id || ''; CC.seen = 0; CC.wantMic = true; CC.talking = false;
+    var v = document.createElement('div'); v.id = 'ccView'; v.className = 'ccv';
+    v.innerHTML = '<div class="ccv-h"><div class="ccv-orb" id="ccOrb">📞</div><b id="ccTitle">Claude 통화</b><small id="ccSt">연결 중…</small></div>' +
+      '<div class="ccv-log" id="ccLog"><p class="load">불러오는 중…</p></div><p class="sub" id="ccHear" style="min-height:20px;text-align:center"></p>' +
+      '<div class="ccv-in"><input id="ccTxt" maxlength="500" placeholder="글로 보내기 (키보드 🎤 받아쓰기도 돼요)"><button type="button" class="btn btn-hot" id="ccSend" style="width:auto;padding:0 14px">보내기</button></div>' +
+      '<div class="ccv-btns"><button type="button" class="btn" id="ccMic">🎤 마이크 끄기</button><button type="button" class="btn btn-bad" id="ccEnd">끊기</button></div>';
+    document.body.appendChild(v);
+    $('ccSend').addEventListener('click', function () { var t = $('ccTxt').value; $('ccTxt').value = ''; ccSay(t); });
+    $('ccTxt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ccSend').click(); } });
+    $('ccMic').addEventListener('click', function () { CC.wantMic = !CC.wantMic; if (CC.wantMic) ccMicStart(); else ccMicStop(); ccPaintOrb(); });   // 첫 터치 = 마이크 허락·소리 재생 허락
+    $('ccEnd').addEventListener('click', function () { var i = CC.id; if (i) call({ a: 'cc_end', token: state.s.token, id: i }); ccClose('통화를 끊었어요'); });
+    try { speechSynthesis.getVoices(); } catch (e) {}
+    ccLoad(); clearInterval(CC.timer); CC.timer = setInterval(ccLoad, 1500);
+    setTimeout(ccMicStart, 600);
+  }
   function toast(t) {
     var s = $('snack');
     if (!s) { s = document.createElement('button'); s.type = 'button'; s.id = 'snack'; s.className = 'snack'; s.setAttribute('aria-live', 'polite'); s.hidden = true; s.addEventListener('click', function () { s.hidden = true; }); document.body.appendChild(s); }
@@ -13939,6 +14029,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (data.whereDone || data.peek?.kind === 'where-answer') { whereChanged(); return; }
     if (data.peek?.kind === 'yc-ready') { whereLoad(); }   // 🎆 B안: 준비 완료 푸시 → 열려 있는 화면에도 바로 카드
     if (data.peek && /^od:/.test(data.peek.ref || '') && state.data && state.tab === 'order') loadOd(true);   // 🧾 발주 알림이 왔는데 발주 탭이 열려 있으면 목록 바로 새로
+    if (e.data && /^cc:[-\w]{1,40}$/.test(e.data.ref || '') && state.s && state.s.admin) { ccOpen(e.data.ref.slice(3)); return; }   // 📞 Claude 전화 알림 누름
     if (state.pop) return;   // 따로 띄운 대화창은 그대로
     var t = e.data && e.data.tab, ct = /^chat:(table|yc|guest|ops|gate|live|order)$/.test(t || '') ? t.slice(5) : ''; if (ct) t = ct;
     if (ct && state.data) setTimeout(function () { chatOpen(ct); }, 300);
