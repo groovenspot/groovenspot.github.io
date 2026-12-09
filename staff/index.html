@@ -5592,7 +5592,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (x.can) c += '<form class="yccf" data-deccf="1"><label class="chatpic" aria-label="사진·영상 올리기" title="사진·영상">' + cmIco('cam') + '<input type="file" data-decfile="1" accept="image/*,video/*" multiple hidden></label><input data-deccmt="1" maxlength="200" placeholder="코멘트 (예: 내일까지 견적 받을게요)" autocomplete="off" value="' + esc((state.decTxt || {})[x.id] || '') + '"><button class="btn" type="submit">보내기</button></form><div class="chatph decph" data-decph="1" hidden></div>';
       c += dxH('cardEnd', x, d);
       if (d.admin || d.decEdit || x.edit) c += '<button class="btn" type="button" data-decedit="1" style="width:100%;margin-top:8px">' + cmIco('pen') + '내용 고치기</button>';   // 대표 (2026-11-18) → 팀장 이상 + 추가한 본인 (대표 결정 2026-11-22)
-      if (d.admin && x.status === '완료') c += '<button class="btn btn-bad" type="button" data-decdel="1" style="width:100%;margin-top:8px">' + cmIco('check') + '확인·보관</button>';
+      if (d.admin && x.status === '완료') c += '<label class="sub" style="display:flex;align-items:center;gap:8px;margin-top:8px">📋 배점 <select data-decpts="1" style="flex:1"><option value="">점수 없이</option>' + [1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return '<option value="' + n + '">' + n + '점</option>'; }).join('') + '</select></label><button class="btn btn-bad" type="button" data-decdel="1" style="width:100%;margin-top:8px">' + cmIco('check') + '확인·보관</button>';   // 📋 업무 배점 → 담당자 내 점수 (2026-12-09)
       return c + '</div></div>';
     }).join('') + '</div>';
     if (!rows.length) h += '<p class="empty">여기에 맞는 일이 없어요.</p>';
@@ -5688,10 +5688,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     function send(id, body, btn, okFn, oq) {
       var was = !d.admin && !body.del && body.status === '완료' ? ((all0.filter(function (x) { return x.id === id; })[0] || {}).status || '대기') : '';   // 직원이 완료(사진과 같이 완료 포함) → 되돌릴 이전 상태
       if (btn) btn.disabled = true;
-      call(Object.assign({ a: body.del ? 'dec_del' : 'dec_set', token: state.s.token, id: id }, body.del ? {} : body), oq ? { q: 1 } : null).then(function (r) {
+      call(Object.assign({ a: body.del ? 'dec_del' : 'dec_set', token: state.s.token, id: id }, body.del ? (body.pts ? { pts: body.pts } : {}) : body), oq ? { q: 1 } : null).then(function (r) {
         if (r.error === 'auth') return toLogin(AUTH_OUT);
         if (r.queued) { if (okFn) okFn(); render(); var qm = $('decMsg'); if (qm) qm.textContent = '📋 코멘트 ' + OQ_PEND; return; }
-        if (!r.ok) { if (btn) btn.disabled = false; var m = $('decMsg'); if (m) m.textContent = Object.assign({ forbidden: '내 이름·닉네임이 나온 일만 바꿀 수 있어요.', state: '완료된 일만 보관할 수 있어요.', notfound: '그 사이 보관됐거나 바뀌었어요.', busy: '잠시 후 다시 해 주세요.', text: '<, > 는 못 써요.', photo: '사진은 jpg·png 3장까지예요.', video: '영상을 다시 올려 주세요.' }, DX.err)[r.error] || '안 됐어요. 다시 해 주세요.'; return; }
+        if (!r.ok) { if (btn) btn.disabled = false; var m = $('decMsg'); if (m) m.textContent = Object.assign({ forbidden: '내 이름·닉네임이 나온 일만 바꿀 수 있어요.', state: '완료된 일만 보관할 수 있어요.', pts: '배점은 0~20점이에요.', notfound: '그 사이 보관됐거나 바뀌었어요.', busy: '잠시 후 다시 해 주세요.', text: '<, > 는 못 써요.', photo: '사진은 jpg·png 3장까지예요.', video: '영상을 다시 올려 주세요.' }, DX.err)[r.error] || '안 됐어요. 다시 해 주세요.'; return; }
         if (okFn) okFn();
         if (was && was !== '완료') decUndoOn(id, was);
         state.data.decisions = r.decisions; render();
@@ -5729,7 +5729,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
           send(id, body, fb, function () { state.decMd[id] = null; if (state.decTxt) state.decTxt[id] = ''; }, true);
         });
       }
-      var del = card.querySelector('[data-decdel]'); if (del) del.addEventListener('click', function () { if (!armed(del, '확인·보관')) return; send(id, { del: 1 }, del); });
+      var del = card.querySelector('[data-decdel]'); if (del) del.addEventListener('click', function () { if (!armed(del, '확인·보관')) return; var ps = card.querySelector('[data-decpts]'), pv = ps ? ps.value : ''; send(id, pv ? { del: 1, pts: +pv } : { del: 1 }, del); });
       var ed = card.querySelector('[data-decedit]'); if (ed) ed.addEventListener('click', function () { decEdit(all0.filter(function (x) { return x.id === id; })[0], d); });
     });
     // 코멘트 사진·영상 (대표 요청 2026-11-18)
