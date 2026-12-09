@@ -3463,6 +3463,11 @@ html:where([data-theme="light"]) .lounge-badge.lb-ops { box-shadow: inset 0 0 0 
 .odsum { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; } .odsum span { color: var(--muted); font-size: 13px; } .odsum b { font-size: 20px; }
 .odfoot .btn { width: 100%; min-height: 50px; }
 .odfoot { bottom: calc(var(--bbh, 0px) + 84px + env(safe-area-inset-bottom)); margin-bottom: 76px; }   /* 🚨·💬 떠 있는 버튼(58px) 위로 올려 '발주 올리기' 양끝을 가리지 않게 */
+/* 📏 발주 올리기 줄 얇게 (대표 2026-12-10 '너무 가린다'): 합계·버튼 한 줄 · 빈 안내줄 숨김 */
+.odfoot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 12px; }
+.odfoot .odsum { margin: 0; display: grid; gap: 0; min-width: 0; } .odfoot .odsum span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .odfoot .odsum b { font-size: 17px; }
+.odfoot .btn { width: auto; min-height: 42px; padding: 0 16px; font-size: 15px; }
+.odfoot .msg { grid-column: 1 / -1; margin: 0; } .odfoot .msg:empty { display: none; }
 .odline { margin: 8px 0; font-size: 14px; }
 .odk { font-weight: 800; } .odk.ok { color: var(--ok); } .odk.bad { color: var(--bad); } .odk.warn { color: var(--warn); }
 .odl.arch .odc.sm { padding: 10px 12px; } .odtotsm { margin-left: auto; }
