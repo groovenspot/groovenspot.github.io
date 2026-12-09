@@ -471,3 +471,27 @@ a.l26-my-points { color: inherit; text-decoration: none; }
 .l26-my-friend-stats strong { display: block; font-size: 1.25rem; font-weight: 800; }
 .l26-my-friend-stats span { color: var(--muted); font-size: .8rem; }
 .l26-friend-note { margin: 8px 0 12px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 14px; font-weight: 600; }
+
+/* ✨ VIP·VVIP 카드 움직임 (대표 결정 2026-12-10): VIP = 빛줄기가 지나감 · VVIP = 열릴 때 떠오르며 등장 + 보랏빛 숨쉬기 + 빛줄기 */
+.l26-my-pass[data-membership-tier="VIP"] { --tier-shine: #ffffff3d; --tier-shine-t: 4.5s; }
+.l26-my-pass[data-membership-tier="VVIP"] {
+  --tier-shine: #d9d0ff57; --tier-shine-t: 6s;
+  animation: l26-vvip-in 1.1s cubic-bezier(.2, .8, .2, 1) both, l26-vvip-glow 3.2s ease-in-out 1.1s infinite;
+}
+.l26-my-pass:is([data-membership-tier="VIP"], [data-membership-tier="VVIP"])::after {
+  content: "";
+  grid-area: 1 / 1 / 4 / -1;
+  z-index: -1;
+  margin-inline: calc(-1 * var(--l26-section, 24px));
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, var(--tier-shine) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 135% 0;
+  animation: l26-tier-shine var(--tier-shine-t) ease-in-out infinite;
+}
+@keyframes l26-tier-shine { 0%, 55% { background-position: 135% 0; } 100% { background-position: -35% 0; } }
+@keyframes l26-vvip-in { from { opacity: 0; transform: translateY(12px) scale(.97); filter: brightness(1.7); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes l26-vvip-glow { 0%, 100% { box-shadow: 0 0 0 1px #e7e5ff2e, 0 6px 22px #ac99f51f; } 50% { box-shadow: 0 0 0 1px #e7e5ff6b, 0 10px 36px #ac99f561; } }
+@media (prefers-reduced-motion: reduce) {
+  .l26-my-pass[data-membership-tier="VVIP"], .l26-my-pass[data-membership-tier]::after { animation: none; }
+}
