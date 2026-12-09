@@ -15365,6 +15365,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       (D.boss ? '<button type="button" class="btn" id="odSet" style="width:auto;flex:none;padding:0 12px">⚙ 설정 · 지난 발주</button>' : '') + '</div>';
     h += odRoomBarH(d);
     if (D.can) h += '<button class="btn btn-hot odnew" type="button" id="odNew">+ 발주 쓰기</button>';
+    if (D.menuEdit) h += '<button class="btn odnew" type="button" id="odMenuEd">✏️ 발주 메뉴 관리 <small>추가·수정·삭제 · 대표·김동기·양진호</small></button>';
     if (ap) h += '<button class="btn odnew" type="button" id="odRecent">📋 완료 내역 <small>최근 45영업일 · 보기만</small></button>';   // 승인권자·대표: 끝난 발주(입금 완료·카드 승인·반려·취소) 읽기 전용 (대표 지시 2026-12-07)
     if (state.odMsg) { h += '<p class="msg ok">' + esc(state.odMsg) + '</p>'; state.odMsg = ''; }
     var sec = function (t, l, empty) { return '<h2 class="sec">' + t + ' <span class="osn">' + l.length + '</span></h2>' + (l.length ? '<div class="odl">' + l.map(odCardH).join('') + '</div>' : empty ? '<p class="empty">' + empty + '</p>' : ''); };
@@ -15384,6 +15385,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if ($('odNew')) $('odNew').addEventListener('click', function () { odFormOpen(null); });
     if ($('odSet')) $('odSet').addEventListener('click', odAdminSheet);
     if ($('odRecent')) $('odRecent').addEventListener('click', function () { odRecentSheet(); });
+    if ($('odMenuEd')) $('odMenuEd').addEventListener('click', function () { odMenuSheet(); });
     area.querySelectorAll('[data-odid]').forEach(function (card) {
       var id = card.dataset.odid, x = L.filter(function (o) { return o.id === id; })[0]; if (!x) return;
       var q = function (s) { return card.querySelector(s); };
@@ -15798,6 +15800,56 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (x.reason && /반려/.test(x.result)) h += '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>';
     if (x.voidReason) h += '<p class="odreason"><b>취소 사유</b>' + esc(x.voidReason) + '</p>';
     return h + '</div>';
+  }
+  // ✏️ 발주 메뉴 관리 (대표 지시 2026-12-10): 대표·김동기·양진호 — 층 고르기 → 분류별 품목 ✏️ 고치기·🗑 지우기 · 맨 아래 추가. 서버 od_menu_edit 가 다시 확인하고 '발주 메뉴 기록' 탭에 남김
+  function odMenuSheet(fl0, msg) {
+    var M = (state.od && state.od.menu) || [], fls = Object.keys(odFlMap()), fl = fl0 && fls.indexOf(fl0) >= 0 ? fl0 : (state.odMenuFl && fls.indexOf(state.odMenuFl) >= 0 ? state.odMenuFl : fls[0]);
+    state.odMenuFl = fl;
+    var items = M.filter(function (x) { return x.fl === fl; }), cats = [];
+    items.forEach(function (x) { if (cats.indexOf(x.c) < 0) cats.push(x.c); });
+    var h = '<h2>✏️ 발주 메뉴 관리</h2><p class="sub">바꾸면 바로 모든 직원의 발주 쓰기에 반영돼요. 이미 올라간 발주는 그때 이름·가격 그대로예요.</p>' +
+      '<div class="odmseg">' + fls.map(function (f) { return '<button type="button" class="chip' + (f === fl ? ' on' : '') + '" data-omfl="' + esc(f) + '">' + esc(odFlMap()[f]) + '</button>'; }).join(' ') + '</div>' +
+      (msg ? '<p class="msg ok">' + esc(msg) + '</p>' : '') + '<p class="msg" id="omMsg"></p>';
+    cats.forEach(function (c) {
+      h += '<h3 class="sec">' + esc(c) + '</h3><div class="odml">' + items.filter(function (x) { return x.c === c; }).map(function (x) {
+        return '<div class="odmi" data-omid="' + esc(x.id) + '" style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#333)">' +
+          '<span><b>' + esc(x.n) + '</b><br><small>' + odWon(x.p) + '</small></span>' +
+          '<button type="button" class="btn" data-omed="1" style="width:auto;padding:0 10px">✏️</button><button type="button" class="btn btn-bad" data-omdel="1" style="width:auto;padding:0 10px">🗑</button></div>';
+      }).join('') + '</div>';
+    });
+    h += '<h3 class="sec">+ 새 품목 (' + esc(odFlMap()[fl]) + ')</h3><label class="lb">분류</label><select id="omCat">' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<label class="lb">이름</label><input id="omName" maxlength="40" placeholder="예) 수목일 · 딥/킹/퀸 2병 + 카마1">' +
+      '<label class="lb">가격(원)</label><input id="omPrice" inputmode="numeric" placeholder="예) 300000">' +
+      '<button type="button" class="btn btn-hot" id="omAdd" style="margin-top:8px">추가</button>';
+    showSheet(h);
+    var go = function (btn, body, ok) {
+      btn.disabled = true;
+      call(Object.assign({ a: 'od_menu_edit', token: state.s.token }, body)).then(function (r) {
+        btn.disabled = false;
+        if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (!r.ok) { $('omMsg').textContent = { forbidden: '대표·김동기·양진호만 바꿀 수 있어요.', dup: '같은 층에 같은 이름이 있어요.', cat: '분류를 다시 골라 주세요.', menu: '이름과 가격(원, 숫자)을 확인해 주세요.', notfound: '그 사이 바뀌었어요. 다시 열어 주세요.', nomenu: '발주 메뉴가 아직 없어요.' }[r.error] || odErr(r); return; }
+        if (state.od) state.od.menu = r.menu;
+        odMenuSheet(fl, ok);
+      }).catch(function () { btn.disabled = false; $('omMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; });
+    };
+    var sh = $('sheet');
+    sh.querySelectorAll('[data-omfl]').forEach(function (b) { b.addEventListener('click', function () { odMenuSheet(b.dataset.omfl); }); });
+    sh.querySelectorAll('[data-omid]').forEach(function (row) {
+      var id = row.dataset.omid, x = items.filter(function (i) { return i.id === id; })[0]; if (!x) return;
+      row.querySelector('[data-omdel]').addEventListener('click', function () { if (!armed(this, '🗑 정말 지우기')) return; go(this, { op: 'del', id: id }, '「' + x.n + '」 지웠어요.'); });
+      row.querySelector('[data-omed]').addEventListener('click', function () {
+        row.innerHTML = '<input data-omn maxlength="40" value="' + esc(x.n) + '"><input data-omp inputmode="numeric" value="' + esc(x.p) + '" style="width:110px"><button type="button" class="btn btn-hot" data-omsave style="width:auto;padding:0 10px">저장</button>';
+        row.querySelector('[data-omsave]').addEventListener('click', function () {
+          var n = row.querySelector('[data-omn]').value.trim(), pv = row.querySelector('[data-omp]').value.replace(/[^\d]/g, '');
+          go(this, { op: 'edit', id: id, n: n, p: +pv }, '「' + n + '」 저장했어요.');
+        });
+      });
+    });
+    $('omAdd').addEventListener('click', function () {
+      var n = $('omName').value.trim(), pv = $('omPrice').value.replace(/[^\d]/g, '');
+      if (!n || !pv) { $('omMsg').textContent = '이름과 가격을 넣어 주세요.'; return; }
+      go(this, { op: 'add', fl: fl, c: $('omCat').value, n: n, p: +pv }, '「' + n + '」 추가했어요.');
+    });
   }
   function odRecentSheet() {
     state.odSheet = true; setTimeout(odGuard, 0);
