@@ -15577,15 +15577,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odVarName(m, v) { return m.n.replace(OD_VAR, v + '$1'); }
   function odPick() { var f = state.odForm, by = {}; odMenuFl(f.fl).forEach(function (m) { by[m.id] = m; }); return Object.keys(f.q).filter(function (k) { return by[k.split('|')[0]] && f.q[k] > 0; }).map(function (k) { var a = k.split('|'); return { m: by[a[0]], q: f.q[k], v: a[1] || '', key: k, svc: !!(f.svc && f.svc[k] && odSvcOk(by[a[0]])) }; }); }
   // 내가 담당으로 앉아 있는 오늘 테이블 (🪑 테이블 현황) — 대표(관리자)는 제한 없음
+  var OD_BLK = ['직텝', '디텝'];   // 발주에서 고를 수 있는 '자리 막기' (서버 OD_BLK 과 같게)
   function odMySeats() {
     var T = state.tb; if (!T || !T.rows) return [];
-    return T.rows.filter(function (r) { return r.cur && r.cur.seat && !r.cur.blk && r.status !== '거절' && r.cur.st === T.me; })
-      .map(function (r) { return { seat: r.cur.seat, g: r.cur.g || '', fl: r.floor, gone: !!r.gone }; });   // 🗺 층·자리는 서버가 지금 도면으로 맞춰 보냄 (없어진 자리 = gone)
+    return T.rows.filter(function (r) { return r.cur && r.cur.seat && r.status !== '거절' && (r.cur.blk ? OD_BLK.indexOf(r.cur.blk) >= 0 : r.cur.st === T.me); })
+      .map(function (r) { return { seat: r.cur.seat, g: r.cur.blk || r.cur.g || '', fl: r.floor, gone: !!r.gone }; });   // 🍸 직텝·디텝 자리도 (서비스 술, 2026-12-09)   // 🗺 층·자리는 서버가 지금 도면으로 맞춰 보냄 (없어진 자리 = gone)
   }
   function odSeatTxt(x, st) { return (tbFls().length > 1 ? flLabel(x.fl) + ' ' : '') + x.seat + (x.gone ? ' (없어진 자리)' : '') + (x.g ? ' · ' + x.g : '') + (st ? ' (' + st + ')' : ''); }   // 두 층에 같은 이름 자리(1·S1)가 있어 층을 붙임
   function odAllSeats() {   // 대표: 오늘 앉은 테이블 전부 (담당 이름 같이)
     var T = state.tb; if (!T || !T.rows) return [];
-    return T.rows.filter(function (r) { return r.cur && r.cur.seat && !r.cur.blk && r.status !== '거절'; }).map(function (r) { return { seat: r.cur.seat, g: r.cur.g || '', st: r.cur.st || '', fl: r.floor, gone: !!r.gone }; });
+    return T.rows.filter(function (r) { return r.cur && r.cur.seat && r.status !== '거절' && (!r.cur.blk || OD_BLK.indexOf(r.cur.blk) >= 0); }).map(function (r) { return { seat: r.cur.seat, g: r.cur.blk || r.cur.g || '', st: r.cur.blk ? '' : r.cur.st || '', fl: r.floor, gone: !!r.gone }; });
   }
   function odLocked(f) { return !f.edit && !String(f.table || '').trim(); }   // 테이블 먼저 (손님 이름은 안 넣어도 돼요)
   function odTotalPaint() {
