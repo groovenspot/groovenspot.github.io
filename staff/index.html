@@ -15567,6 +15567,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odTotalPaint() {
     var p = odPick(), n = p.reduce(function (a, x) { return a + x.q; }, 0), t = p.reduce(function (a, x) { return a + (x.svc ? 0 : x.q * x.m.p); }, 0), sv = p.filter(function (x) { return x.svc; }), svOnly = p.length && sv.length === p.length;
     if ($('odPrev')) $('odPrev').innerHTML = p.length ? '<p class="lb">고른 품목 <small>미리보기</small></p><ul class="odits">' + p.map(function (x) { return '<li><span>' + esc(x.v ? odVarName(x.m, x.v) : x.m.n) + ' ×' + x.q + odSvcB(x) + '</span><b>' + (x.svc ? '0원' : odWon(x.q * x.m.p)) + '</b></li>'; }).join('') + '</ul>' + (svOnly ? '<p class="note" id="odSvcOnly">🎁 서비스만 — 결제 없이 올라가고, 승인하면 바로 끝나요.</p>' : sv.length ? '<p class="note">🎁 서비스 ' + sv.reduce(function (a, x) { return a + x.q; }, 0) + '병은 합계·인센티브에서 빠지고 재고에는 잡혀요.</p>' : '') : '';
+    if ($('odPayBox')) { $('odPayBox').hidden = !!svOnly; $('odPayNone').hidden = !svOnly; }   // 🎁 서비스만 = 결제·카드 영수증 칸 숨김 (긴급 2026-12-09 '서비스 카마만 요청이 안 됨')
     if ($('odCash')) { var cd = Math.floor(+String($('odCard').value || '').replace(/[^\d]/g, '') || 0); $('odCash').value = cd > 0 && t - cd > 0 ? odWon(t - cd) : ''; }
     if ($('odSum')) $('odSum').innerHTML = n ? '<span>' + p.length + '가지 · ' + n + '병/세트</span><b>' + odWon(t) + '</b>' : '<span>아직 고른 술이 없어요</span><b>0원</b>';
   }
@@ -15590,10 +15591,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       '<div class="tbh"><div><h1>발주 쓰기</h1><p class="sub">' + (f.from ? '반려된 발주를 고쳐서 다시 올려요' : '바틀·세트 메뉴만 올릴 수 있어요') + '</p></div><button type="button" class="btn" id="odBack" style="width:auto;flex:none;padding:0 14px">← 목록</button></div>' +
       '<p class="lb">테이블 <small>(필수 · ' + (mySeats ? '내 담당 손님 목록' : '목록에서 고르거나 직접 적어요') + ')</small> · 손님 이름 <small>(선택)</small></p><div class="odrow">' + (mySeats ? '<select id="odTable"><option value="">' + (mySeats.length ? '내 테이블 고르기' : '담당 테이블이 없어요') + '</option>' + mySeats.map(function (x) { return '<option value="' + esc(x.seat) + '" data-fl="' + esc(flCode(x.fl)) + '"' + (x.seat === f.table ? ' selected' : '') + '>' + esc(odSeatTxt(x)) + '</option>'; }).join('') + '</select>' : '<input id="odTable" maxlength="12" placeholder="테이블 (예: 3L7)" value="' + esc(f.table) + '">') + '<input id="odCust" maxlength="20" placeholder="손님 이름 (선택)" value="' + esc(f.cust) + '"></div>' +
       (allSeats ? (allSeats.length ? '<div class="odseats" role="group" aria-label="오늘 테이블 현황">' + allSeats.slice().sort(function (a, b) { return (b.st === state.tb.me) - (a.st === state.tb.me); }).map(function (x) { return '<button type="button" class="odseat' + (x.st === state.tb.me ? ' me' : '') + (x.seat === f.table ? ' on' : '') + '" data-odseat="' + esc(x.seat) + '" data-odg="' + esc(x.g) + '" data-fl="' + esc(flCode(x.fl)) + '">' + esc(odSeatTxt(x, x.st && x.st !== state.tb.me ? x.st : '')) + '</button>'; }).join('') + '</div>' : '<p class="note">오늘 테이블 현황에 앉은 자리가 아직 없어요. 직접 적어도 돼요.</p>') : '') +
-      '<p class="lb">구분 <small>(순번이면 인센티브 10%)</small></p>' + seg('odkind', { normal: '일반', soon: '🔢 순번' }, f.kind || 'normal') + '<p class="lb">층</p>' + seg('odfl', odFlMap(), f.fl) + '<p class="lb">결제</p>' + seg('odpay', (state.od && state.od.pays) || OD_PAY, f.pay) +
+      '<p class="lb">구분 <small>(순번이면 인센티브 10%)</small></p>' + seg('odkind', { normal: '일반', soon: '🔢 순번' }, f.kind || 'normal') + '<p class="lb">층</p>' + seg('odfl', odFlMap(), f.fl) + '<div id="odPayBox"><p class="lb">결제</p>' + seg('odpay', (state.od && state.od.pays) || OD_PAY, f.pay) +
       (f.pay === 'mix' ? '<div class="odsplit"><label>💳 카드 금액<input id="odCard" inputmode="numeric" placeholder="예) 100000" value="' + esc(f.card || '') + '"></label><label>💵 현금 금액 <small>(합계 − 카드)</small><input id="odCash" readonly value=""></label></div><p class="note">카드분은 영수증 사진을 보고 승인하면 확인돼요. 현금분은 승인 뒤 ‘입금 완료’가 끝나야 끝나요.</p>' : '') +
       (f.pay === 'unpaid' ? '<p class="note odwarn">미불은 입금될 때까지 목록에 빨갛게 남아요.</p>' : '') +
-      (rcForm ? '<p class="lb">📷 카드 영수증 <small>(1~2장 · 승인하려면 필요해요 · 지금 안 올려도 돼요)</small></p><div class="odrcadd ephotos" id="odFRc"></div><p class="note">카드는 영수증 사진이 있어야 승인할 수 있어요. 올린 뒤 내 발주의 ‘📷 영수증 올리기’로도 올릴 수 있고, 승인하기 전까지만 바꿀 수 있어요.</p><p class="msg" id="odFRcMsg"></p>' : '') +
+      (rcForm ? '<p class="lb">📷 카드 영수증 <small>(1~2장 · 승인하려면 필요해요 · 지금 안 올려도 돼요)</small></p><div class="odrcadd ephotos" id="odFRc"></div><p class="note">카드는 영수증 사진이 있어야 승인할 수 있어요. 올린 뒤 내 발주의 ‘📷 영수증 올리기’로도 올릴 수 있고, 승인하기 전까지만 바꿀 수 있어요.</p><p class="msg" id="odFRcMsg"></p>' : '') + '</div><p class="note" id="odPayNone" hidden>🎁 서비스만 — 결제·영수증 없이 올라가요.</p>' +
       '<p class="lb">술 고르기 <small>' + esc(odFlMap()[f.fl] || f.fl) + ' 가격</small></p><p class="note odwarn" id="odLockNote"' + (odLocked(f) ? '' : ' hidden') + '>테이블을 먼저 골라 주세요.</p>';
     if (!M.length) h += '<p class="empty">이 층 메뉴가 아직 없어요. 대표님께 알려 주세요.</p>';
     cats.forEach(function (c, ci) {
@@ -15670,15 +15671,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       if (f.edit) return odSend(this, { a: 'od_edit', id: f.edit, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }) }, function () {
         state.odView = 'list'; state.odForm = null; state.odMsg = '술을 수정했어요. 승인권자에게 알림이 가요.';
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
-      var body = { a: 'od_add', fl: f.fl, pay: f.pay, kind: f.kind === 'soon' ? 'soon' : 'normal', items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() };
-      if (rcForm && f.rc.length) body.photos = f.rc.map(function (y) { return { type: y.type, data: y.data }; });
-      if (f.pay === 'mix' && !p.every(function (x) { return x.svc; })) {   // 💳+💵 카드 금액 + 현금 금액 = 합계 (서버가 다시 확인) · 🎁 서비스만이면 결제 없음
+      var svOnly = p.every(function (x) { return x.svc; });   // 🎁 서비스만 = 결제 없음 → 현금(0원)으로 · 영수증 안 보냄 (서버도 같은 규칙)
+      var body = { a: 'od_add', fl: f.fl, pay: svOnly ? 'cash' : f.pay, kind: f.kind === 'soon' ? 'soon' : 'normal', items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() };
+      if (rcForm && !svOnly && f.rc.length) body.photos = f.rc.map(function (y) { return { type: y.type, data: y.data }; });
+      if (f.pay === 'mix' && !svOnly) {   // 💳+💵 카드 금액 + 현금 금액 = 합계 (서버가 다시 확인) · 🎁 서비스만이면 결제 없음
         var tot = p.reduce(function (a, x) { return a + (x.svc ? 0 : x.q * x.m.p); }, 0), cd = Math.floor(+String(f.card || '').replace(/[^\d]/g, '') || 0);
         if (!(cd > 0 && tot - cd > 0)) { $('odMsg').textContent = odErr({ error: 'split' }); return; }
         body.card = cd; body.cash = tot - cd;
       }
       odSend(this, body, function (r) {
-        state.odView = 'list'; state.odForm = null; state.odMsg = rcForm && !f.rc.length ? '발주를 올렸어요. 카드는 영수증 사진을 올려야 승인돼요 — 내 발주의 ‘📷 영수증 올리기’를 눌러 주세요.' : '발주를 올렸어요. 승인되면 알림이 와요.';
+        state.odView = 'list'; state.odForm = null; state.odMsg = svOnly ? '🎁 서비스 발주를 올렸어요. 승인되면 바로 끝나요.' : rcForm && !f.rc.length ? '발주를 올렸어요. 카드는 영수증 사진을 올려야 승인돼요 — 내 발주의 ‘📷 영수증 올리기’를 눌러 주세요.' : '발주를 올렸어요. 승인되면 알림이 와요.';
         if (from) call({ a: 'od_ack', id: from, token: state.s.token }).then(function () { loadOd(); });   // 고쳐서 다시 올리면 반려된 것은 치움
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
     });
