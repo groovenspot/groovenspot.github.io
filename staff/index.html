@@ -5641,7 +5641,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         (x.done ? '<span class="row">완료 ' + esc(x.done.slice(5)) + '</span>' : '') +
         (x.ppl && x.ppl.length && (x.ppl.join(', ') !== String(x.who || '').trim() || x.ppl.some(nickOf)) ? '<span class="row decppl">' + cmIco('user') + x.ppl.map(function (n) { return esc(n) + nickH(n); }).join(', ') + '</span>' : '') + dxH('card', x, d);
       if (x.blk && x.status === '막힘') c += '<p class="dblk">⛔ <b>' + esc(DEC_BLK[x.blk.k] || x.blk.k) + '</b><br>' + esc(x.blk.t) + ' <small>· ' + esc(x.blk.by) + ' ' + esc(String(x.blk.at).slice(11, 16)) + '</small></p>';
-      var boss = !!(d.admin || decAllMe(d));
+      var boss = !!d.admin;   // 완료·확인·반려 = 대표만 (2026-12-11)
       if (x.can && boss && x.status === '확인') c += '<div class="decok" role="group" aria-label="확인"><button type="button" class="btn btn-ok" data-decst="완료">' + cmIco('check') + '확인 (완료)</button><button type="button" class="btn" data-decback="1">↩️ 반려</button></div>';   // ✋ 팀장 확인 (2026-12-11)
       else if (x.can) c += '<div class="decst" role="group" aria-label="상태">' + ['대기', '진행', '막힘', '완료'].map(function (st) { var on = x.status === st || (st === '완료' && x.status === '확인'); return '<button type="button" data-decst="' + st + '" aria-pressed="' + on + '">' + (st === '완료' ? cmIco('check') : st === '진행' ? cmIco('play') : st === '막힘' ? '⛔ ' : '') + (st === '완료' && !boss ? (x.status === '확인' ? '확인 대기' : '확인 요청') : st) + '</button>'; }).join('') + '</div>';
       if (x.cmts.length) c += '<div class="ycc">' + x.cmts.map(function (m) { return '<p' + (/^(상태 → |✏️ 고침|🔥 급함 [켬끔]$|🔒 비공개 [켬끔]$|🙋 .+ 맡음$|☑️ 세부 할 일 다 끝남$|📸 완료 사진 받기 [켬끔]$|🔁 반복 업무$)/.test(m.text) ? ' class="sys"' : '') + '><b>' + esc(m.who) + nickH(m.who) + '</b> ' + esc(m.text) + ' <small>' + esc(m.at) + '</small></p>' + chatMedia(m); }).join('') + '</div>';
@@ -5752,7 +5752,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         var nx = (r.decisions || []).filter(function (x) { return x.id === id; })[0];
         if (was && was !== '완료' && !(nx && nx.status === '확인')) decUndoOn(id, was);
         state.data.decisions = r.decisions; render();
-        if (nx && nx.status === '확인' && body.status === '완료') toast('✋ 팀장에게 확인을 요청했어요. 확인되면 완료돼요.');
+        if (nx && nx.status === '확인' && body.status === '완료') toast('✋ 대표님께 확인을 요청했어요. 확인되면 완료돼요.');
         else if (body.status === '막힘') toast('⛔ 팀장에게 알렸어요.');
       }).catch(function () { if (btn) btn.disabled = false; var m = $('decMsg'); if (m) m.textContent = '연결이 안 돼요. 다시 해 주세요.'; });
     }
