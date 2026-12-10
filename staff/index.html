@@ -320,6 +320,14 @@ input:focus, select:focus { outline: none; border-color: var(--g); }
 .dec.d2.blk { border-color: rgba(255,59,92,.45); } .dblk { margin: 6px 0 8px; padding: 9px 12px; border-radius: 12px; background: rgba(255,59,92,.1); border: 1px solid rgba(255,59,92,.35); font-size: 14px; } .dblk small { color: var(--muted); }
 .decst button[data-decst="막힘"][aria-pressed="true"] { border-color: var(--bad); background: var(--bad); color: #fff; }
 .decok { display: flex; gap: 8px; margin: 8px 0; } .decok .btn { flex: 1; } .dblkopt { display: grid; gap: 8px; margin: 10px 0; } .dblkopt button[aria-pressed="true"] { border-color: var(--bad); background: rgba(255,59,92,.14); color: var(--txt); }
+.d2board { display: grid; gap: 12px; margin: 6px 0 14px; } .d2bt { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; } .d2bt h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; margin: 0 0 10px; } .d2bt h2 small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.d2kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; } .d2kp div { background: var(--card-2); border-radius: 12px; padding: 8px 4px; text-align: center; } .d2kp b { display: block; font-size: 20px; } .d2kp small { font-size: 11.5px; color: var(--muted); } .d2kp .bad b { color: var(--bad); } .d2kp .ask b { color: var(--s); }
+.d2bh { margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: var(--muted); } .d2bi { display: block; width: 100%; text-align: left; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; margin-bottom: 6px; color: var(--txt); } .d2bi b { display: block; font-size: 14.5px; } .d2bi small { font-size: 12.5px; color: var(--muted); }
+.d2load .lr { display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 4px 0; } .d2load .lr span { width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .d2load .bar { flex: 1; height: 8px; background: var(--card-2); border-radius: 5px; overflow: hidden; } .d2load .bar i { display: block; height: 100%; background: var(--s); } .d2load em { font-style: normal; color: var(--muted); font-size: 12.5px; width: 34px; text-align: right; }
+.d2bdb { margin-top: 6px; } .d2bdb[aria-pressed="true"] { border-color: var(--g); }
+.declv { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; } .declv span { flex: 1; font-size: 14px; } .declv button { min-width: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card-2); color: var(--txt); font-weight: 800; } .declv button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #120800; }
+.dbadge.lv { background: var(--card-2); color: var(--muted); } .dbadge.lv상 { color: var(--bad); } .dbadge.lv중 { color: var(--warn); }
+.decpts2 { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; } .decpts2 select { flex: 1; }
 .d2mine { margin: 4px 0 10px; font-size: 14px; color: var(--muted); } .d2mine b { color: var(--txt); } .d2mbar { height: 8px; border-radius: 6px; background: var(--card-2); overflow: hidden; margin-top: 6px; } .d2mbar i { display: block; height: 100%; background: var(--g); }
 /* 게스트 현황 */
 .gh { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
@@ -5584,7 +5592,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (d.decAdd) h += '<details class="decadd"' + (state.decAddOpen ? ' open' : '') + '><summary>' + cmIco('plus') + '업무 추가</summary><form id="decAddF" novalidate>' +
       '<label>할 일<textarea id="decAddW" maxlength="300" rows="2" placeholder="예: 우지랑 12월 파티 조명 견적 받기">' + esc(state.decAddDraft || '') + '</textarea></label>' +
       (d.decAdd === 'all' ? '<label>담당 (이름·닉네임·초성)<input id="decAddP" maxlength="60" autocomplete="off" placeholder="예: 김동기, 우지 · ㄱㄷ 만 써도 돼요"></label><div class="decsug" id="decAddS" hidden></div>' : '') +
-      '<label>마감 (선택)<input id="decAddD" type="date"></label>' + dxH('add', d) +
+      '<label>마감 (선택)<input id="decAddD" type="date"></label>' + '<div class="declv" role="group" aria-label="난이도"><span>난이도 <small>(필수)</small></span>' + ['하', '중', '상'].map(function (v) { return '<button type="button" data-declv="' + v + '" aria-pressed="' + (state.decAddLv === v) + '">' + v + '</button>'; }).join('') + '</div>' + dxH('add', d) +
       '<label class="decaddpic">' + cmIco('cam') + '사진·영상 붙이기 <small>(사진 3장·영상 2개)</small><input type="file" id="decAddFile" accept="image/*,video/*" multiple hidden></label><div class="chatph decph decaddph" id="decAddPh" hidden></div>' +
       '<p class="note" style="margin:0 0 8px">' + (d.decAdd === 'all' ? '할 일·담당에 이름이나 닉네임을 쓰면 그 사람에게 알림이 가요.' : '<b>내 일</b>로 추가돼요. 다른 사람을 태그해서 추가하는 건 ' + permH('decAdd', ['팀장'], ['대표님']) + '만 해요.') + '</p>' +
       '<button class="btn btn-ok" type="submit" style="width:100%">추가하기</button><p class="msg" id="decAddM" role="alert"></p></form></details>';
@@ -5606,6 +5614,31 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<div class="kfil d2f" role="group" aria-label="걸러 보기">' + [['new', '새 업무'], ['blk', '⛔ 막힘'], ['ask', '✋ 확인 대기'], ['late', '마감 지남'], ['', '전체'], ['mine', '내 일'], ['open', '대기·진행'], ['done', '완료']].filter(function (o) { return (o[0] !== 'done' || d.admin) && (['new', 'late', 'blk', 'ask'].indexOf(o[0]) < 0 || cnt[o[0]] || f === o[0]); }).map(function (o) { return '<button type="button" class="d2c-' + (o[0] || 'all') + '" data-decf="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + ' <b>' + cnt[o[0]] + '</b></button>'; }).join('') + '</div>';
     if (teams.length) h += '<div class="kfil dteam" role="group" aria-label="팀">' + [''].concat(teams).map(function (n) { var c = n ? list.filter(function (x) { return (x.teams || []).indexOf(n) >= 0; }).length : list.length; return '<button type="button" data-decteam="' + esc(n) + '" aria-pressed="' + (tm === n) + '">' + esc(n || '전체 팀') + ' <b>' + c + '</b></button>'; }).join('') + '</div>';
     h += perfH + unH;
+    if (d.decBoard) h += '<button type="button" class="d2perf d2bdb" id="decBoardB" aria-pressed="' + !!state.decBoardOn + '">📊<span class="d2pfm"><b>팀별 업무판</b><small>' + (state.decBoardOn ? '목록으로 돌아가기' : (d.decBoard === 'all' ? '모든 팀' : esc(d.decBoard)) + ' · 막힘·확인 대기·밀린 일·팀원별') + '</small></span></button>';
+    if (d.decBoard && state.decBoardOn) {   // 📊 팀별 업무판 (대표 지시 2026-12-11): 대표·김동기·양진호 = 모든 팀 · 팀장 = 자기 팀
+      var bt = d.decBoard === 'all' ? teams : [d.decBoard], nowMs = Date.now();
+      var ago = function (at) { var m = Math.max(0, Math.round((nowMs - Date.parse(String(at).replace(' ', 'T') + '+09:00')) / 60000)); return isFinite(m) ? (m < 60 ? m + '분째' : Math.floor(m / 60) + '시간째') : ''; };
+      h += '<div class="d2board">' + bt.map(function (tn) {
+        var tl2 = list.filter(function (x) { return (x.teams || []).indexOf(tn) >= 0 && x.status !== '완료'; });
+        var blk = tl2.filter(function (x) { return x.status === '막힘'; }), ask = tl2.filter(function (x) { return x.status === '확인'; }), lt = tl2.filter(function (x) { return lateOf(x) && x.status !== '막힘' && x.status !== '확인'; }), todo = tl2.filter(function (x) { return x.status === '대기' || x.status === '진행'; });
+        var load = {}; tl2.forEach(function (x) { if (x.status === '확인') return; (x.ppl || []).forEach(function (n, i) { if ((x.pteam || [])[i] === tn) load[n] = (load[n] || 0) + 1; }); });
+        var mem = Object.keys(load).sort(function (a, b) { return load[b] - load[a]; }), mx = mem.length ? load[mem[0]] : 1;
+        var row = function (x, sub) { return '<button type="button" class="d2bi" data-d2go="' + esc(x.id) + '"><b>' + esc(x.what) + '</b><small>' + esc(x.who || '') + (sub ? ' · ' + sub : '') + '</small></button>'; };
+        return '<section class="d2bt"><h2><span>' + esc(tn) + '</span><small>할 일 ' + todo.length + '</small></h2>' +
+          '<div class="d2kp"><div><b>' + todo.length + '</b><small>할 일</small></div><div class="ask"><b>' + ask.length + '</b><small>확인 대기</small></div><div class="bad"><b>' + blk.length + '</b><small>막힘</small></div><div class="bad"><b>' + lt.length + '</b><small>밀린 일</small></div></div>' +
+          (blk.length ? '<p class="d2bh">⛔ 막힘</p>' + blk.map(function (x) { return row(x, (x.blk ? (DEC_BLK[x.blk.k] || '') + ' · ' + ago(x.blk.at) : '')); }).join('') : '') +
+          (ask.length ? '<p class="d2bh">✋ 확인 대기</p>' + ask.map(function (x) { return row(x, ''); }).join('') : '') +
+          (lt.length ? '<p class="d2bh">⏰ 밀린 일</p>' + lt.map(function (x) { var dn = Math.round((Date.parse(t) - Date.parse(x.due)) / 864e5); return row(x, dn + '일 지남'); }).join('') : '') +
+          (mem.length ? '<p class="d2bh">👥 팀원별 진행 중</p><div class="d2load">' + mem.map(function (n) { return '<div class="lr"><span>' + esc(n) + '</span><div class="bar"><i style="width:' + Math.round(load[n] / mx * 100) + '%"></i></div><em>' + load[n] + '개</em></div>'; }).join('') + '</div>' : '') +
+          (!tl2.length ? '<p class="note">지금 이 팀에 걸린 업무가 없어요.</p>' : '') + '</section>';
+      }).join('') + (bt.length ? '' : '<p class="empty">지금 팀에 걸린 업무가 없어요.</p>') + '</div>';
+      area.innerHTML = h; bindDecAdd(); topBind();
+      $('decBoardB').addEventListener('click', function () { state.decBoardOn = false; render(); });
+      area.querySelectorAll('[data-d2go]').forEach(function (b) { b.addEventListener('click', function () { state.decBoardOn = false; state.decF = ''; state.decTeam = ''; state.decQ = ''; (state.decOpen = state.decOpen || {})[b.dataset.d2go] = true; render(); setTimeout(function () { var c = document.querySelector('.dec[data-decid="' + b.dataset.d2go + '"]'); if (c) c.scrollIntoView({ block: 'center' }); }, 50); }); });
+      area.querySelectorAll('[data-decf]').forEach(function (b) { b.addEventListener('click', function () { state.decBoardOn = false; state.decF = b.dataset.decf; render(); }); });
+      area.querySelectorAll('[data-decteam]').forEach(function (b) { b.addEventListener('click', function () { state.decBoardOn = false; state.decTeam = b.dataset.decteam; render(); }); });
+      return;
+    }
     if (f === 'mine') { var mi = tl.filter(function (x) { return x.mine || x.flagPriv; }), mOpen = mi.filter(function (x) { return x.status === '대기' || x.status === '진행'; }).length, mBlk = mi.filter(function (x) { return x.status === '막힘'; }).length, mAsk = mi.filter(function (x) { return x.status === '확인'; }).length, mAll = mi.length, mDone = mAsk;
       if (mAll) h += '<div class="d2mine" role="status">오늘 내 할 일 <b>' + mAll + '</b>개 · 할 일 <b>' + mOpen + '</b> · 막힘 <b>' + mBlk + '</b> · 확인 기다림 <b>' + mAsk + '</b><div class="d2mbar"><i style="width:' + Math.round(mDone / mAll * 100) + '%"></i></div></div>'; }   // 📋 오늘 내 할 일 (2026-12-11)
     // 묶음 순서 (2026-11-21): 새 업무 → 마감 지남 → 오늘 마감 → 진행 → 대기 → 완료(접힘) · 묶음 안에서는 🔥 급함 → 내 일 → 마감 빠른 순
@@ -5630,7 +5663,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
           : '<h2 class="d2g d2g-' + g + '" data-d2g="' + g + '"><span>' + GL[g] + ' <b>' + gN[g] + '</b></span>' + (g === 'new' && rows.some(isNew) ? '<button type="button" class="btn d2gbtn" id="decSeenAll">모두 확인</button>' : '') + '</h2>'; }
       var ncm = x.cmts.filter(function (m) { return !SYSRX.test(m.text) && (m.text || (m.photos || []).length || (m.videos || []).length); }).length;
       var nph = x.cmts.reduce(function (n, m) { return n + (m.photos || []).length + (m.videos || []).length; }, 0);
-      var bx = (nw ? '<span class="dbadge new">NEW</span>' : '') + (late ? '<span class="dbadge bad">마감 지남</span>' : '') + (x.mine ? '<span class="dbadge mine">내 일</span>' : '') + dxH('badges', x, d);
+      var bx = (nw ? '<span class="dbadge new">NEW</span>' : '') + (late ? '<span class="dbadge bad">마감 지남</span>' : '') + (x.mine ? '<span class="dbadge mine">내 일</span>' : '') + (x.lv ? '<span class="dbadge lv lv' + esc(x.lv) + '">난이도 ' + esc(x.lv) + '</span>' : '') + dxH('badges', x, d);
       var c = gh + '<div class="dec d2' + (x.mine ? ' mine' : '') + (isDone ? ' done' : '') + (late ? ' late' : '') + (x.hot && !isDone ? ' hot' : '') + (x.status === '막힘' ? ' blk' : '') + (nw ? ' d2new' : '') + (open ? ' d2open' : '') + '" data-decid="' + esc(x.id) + '" data-d2grp="' + g + '"' + ((qv ? !decQHit(x, qv) : (isDone && doneShut)) ? ' hidden' : '') + '>' +
         '<button type="button" class="d2sum" data-d2open="1" aria-expanded="' + open + '"><span class="d2main">' + (bx ? '<span class="dbadges">' + bx + '</span>' : '') +
         '<span class="what">' + esc(x.what) + (x.priv ? '<span class="dbadge priv" role="img" aria-label="비공개" title="비공개"></span>' : '') + '</span>' +
@@ -5642,7 +5675,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
         (x.ppl && x.ppl.length && (x.ppl.join(', ') !== String(x.who || '').trim() || x.ppl.some(nickOf)) ? '<span class="row decppl">' + cmIco('user') + x.ppl.map(function (n) { return esc(n) + nickH(n); }).join(', ') + '</span>' : '') + dxH('card', x, d);
       if (x.blk && x.status === '막힘') c += '<p class="dblk">⛔ <b>' + esc(DEC_BLK[x.blk.k] || x.blk.k) + '</b><br>' + esc(x.blk.t) + ' <small>· ' + esc(x.blk.by) + ' ' + esc(String(x.blk.at).slice(11, 16)) + '</small></p>';
       var boss = !!d.admin;   // 완료·확인·반려 = 대표만 (2026-12-11)
-      if (x.can && boss && x.status === '확인') c += '<div class="decok" role="group" aria-label="확인"><button type="button" class="btn btn-ok" data-decst="완료">' + cmIco('check') + '확인 (완료)</button><button type="button" class="btn" data-decback="1">↩️ 반려</button></div>';   // ✋ 팀장 확인 (2026-12-11)
+      if (x.can && boss && x.status === '확인') c += '<label class="sub decpts2">📋 배점 <select data-decpts2="1">' + [1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { var dv = { '하': 2, '중': 4, '상': 8 }[x.lv] || 0; return '<option value="' + n + '"' + (n === dv ? ' selected' : '') + '>' + n + '점</option>'; }).join('') + '<option value=""' + (x.lv ? '' : ' selected') + '>점수 없이</option></select></label><div class="decok" role="group" aria-label="확인"><button type="button" class="btn btn-ok" data-decokp="1">' + cmIco('check') + '확인 (완료)</button><button type="button" class="btn" data-decback="1">↩️ 반려</button></div>';   // 📋 배점 = 완료할 때 대표가 (난이도 하 2·중 4·상 8점이 기본)   // ✋ 팀장 확인 (2026-12-11)
       else if (x.can) c += '<div class="decst" role="group" aria-label="상태">' + ['대기', '진행', '막힘', '완료'].map(function (st) { var on = x.status === st || (st === '완료' && x.status === '확인'); return '<button type="button" data-decst="' + st + '" aria-pressed="' + on + '">' + (st === '완료' ? cmIco('check') : st === '진행' ? cmIco('play') : st === '막힘' ? '⛔ ' : '') + (st === '완료' && !boss ? (x.status === '확인' ? '확인 대기' : '확인 요청') : st) + '</button>'; }).join('') + '</div>';
       if (x.cmts.length) c += '<div class="ycc">' + x.cmts.map(function (m) { return '<p' + (/^(상태 → |✏️ 고침|🔥 급함 [켬끔]$|🔒 비공개 [켬끔]$|🙋 .+ 맡음$|☑️ 세부 할 일 다 끝남$|📸 완료 사진 받기 [켬끔]$|🔁 반복 업무$)/.test(m.text) ? ' class="sys"' : '') + '><b>' + esc(m.who) + nickH(m.who) + '</b> ' + esc(m.text) + ' <small>' + esc(m.at) + '</small></p>' + chatMedia(m); }).join('') + '</div>';
       if (x.can) c += '<form class="yccf" data-deccf="1"><label class="chatpic" aria-label="사진·영상 올리기" title="사진·영상">' + cmIco('cam') + '<input type="file" data-decfile="1" accept="image/*,video/*" multiple hidden></label><input data-deccmt="1" maxlength="200" placeholder="코멘트 (예: 내일까지 견적 받을게요)" autocomplete="off" value="' + esc((state.decTxt || {})[x.id] || '') + '"><button class="btn" type="submit">보내기</button></form><div class="chatph decph" data-decph="1" hidden></div>';
@@ -5656,6 +5689,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<div class="d2more">' + topH + '<details class="d2help"><summary>' + cmIco('users') + '누가 볼 수 있나요 · 정리하는 법</summary><p class="note decnote"><span>모두 볼 수 있어요 · 상태·코멘트는 이름이 나온 사람과 팀장 이상만 · 🔒 비공개는 팀장 이상·관련자만</span></p>' + '<p class="note" style="margin:0 0 10px">' + (d.admin ? '완료된 일은 대표님만 봐요. <b>확인·보관</b>을 누르면 목록에서 빠지고 성과분석에는 남아요.' : '완료한 일은 목록에서 빠지고 대표님만 봐요. 잘못 눌렀으면 10초 안에 <b>되돌리기</b>를 눌러 주세요.') + '</p></details></div>';
     var ae = document.activeElement, qf = ae && ae.id === 'decQ' ? [ae.selectionStart, ae.selectionEnd] : null;   // 🔍 찾는 중에 화면이 다시 그려져도 포커스·커서 그대로
     area.innerHTML = h; bindDecAdd();
+    var bdb = $('decBoardB'); if (bdb) bdb.addEventListener('click', function () { state.decBoardOn = true; render(); });   // 📊 팀별 업무판
     // 한눈에 보기 (2026-11-21): 카드 펼치기·접기(다시 그리지 않음) · NEW 카드는 펼친 뒤 '확인했어요'를 눌러야 서버에 '봄'(dec_seen) — 탭을 떠날 때까지는 '새 업무' 묶음에 그대로 · 모두 확인 · 완료 묶음 펼치기 · 찾기 버튼
     area.querySelectorAll('[data-d2open]').forEach(function (b) { b.addEventListener('click', function () {
       var card = b.closest('.dec'), id = card.dataset.decid, body = card.querySelector('.d2body'), o = state.decOpen = state.decOpen || {};
@@ -5709,12 +5743,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       }
       if (pi && sb) { pi.addEventListener('input', sug); pi.addEventListener('focus', sug); pi.addEventListener('blur', function () { setTimeout(function () { sb.hidden = true; }, 150); }); }
       // 추가할 때 사진·영상 같이 (대표 요청 2026-11-19) — 코멘트 첨부와 같은 방식, 화면이 다시 그려져도 남아 있음
+      f.querySelectorAll('[data-declv]').forEach(function (b) { b.addEventListener('click', function () { state.decAddLv = b.dataset.declv; f.querySelectorAll('[data-declv]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); }); });
       $('decAddFile').addEventListener('change', function () { decPick(DEC_NEW, Array.prototype.slice.call(this.files || [])); this.value = ''; });
       decPaint(DEC_NEW);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var w = $('decAddW').value.trim(), m = $('decAddM'), btn = f.querySelector('button[type="submit"]'), md = decMd(DEC_NEW);
         if (!w) { m.className = 'msg'; m.textContent = '할 일을 써 주세요.'; return; }
+        if (!state.decAddLv) { m.className = 'msg'; m.textContent = '난이도(하·중·상)를 골라 주세요.'; return; }   // 📶 처음 등록한 사람이 고름 (2026-12-11)
         if (btn.disabled) return;
         if (md.vids.some(function (x) { return x.err; })) { m.className = 'msg'; m.textContent = '올리지 못한 영상이 있어요. 영상 칸의 ↻ 다시를 누르거나 ✕로 빼 주세요.'; return; }
         if (md.vids.some(function (x) { return !x.done; })) {   // 영상이 다 올라가면 바로 추가
@@ -5727,16 +5763,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
           return;
         }
         btn.disabled = true;
-        var body = { a: 'dec_add', token: state.s.token, what: w, who: $('decAddP') ? $('decAddP').value.replace(/[,，·\s]+$/, '').trim() : '', due: $('decAddD').value };
+        var body = { a: 'dec_add', token: state.s.token, what: w, who: $('decAddP') ? $('decAddP').value.replace(/[,，·\s]+$/, '').trim() : '', due: $('decAddD').value, lv: state.decAddLv };
         if (md.photos.length) body.photos = md.photos.map(function (p) { return { type: p.type, data: p.data }; });
         if (md.vids.length) body.videos = md.vids.map(function (x) { return x.vid; });
         DX.addData.forEach(function (f) { try { Object.assign(body, f() || {}); } catch (e) {} });
         call(body, { q: 1 }).then(function (r) {
           btn.disabled = false;
           if (r.error === 'auth') return toLogin(AUTH_OUT);
-          if (r.queued) { state.decAddDraft = ''; state.decAddOpen = false; state.dxRep = null; state.decF = null; state.decQ = ''; state.decTeam = ''; state.decAddFl = null; state.decMd[DEC_NEW] = null; render(); alertMsg('📋 업무 추가 ' + OQ_PEND); return; }
+          if (r.queued) { state.decAddDraft = ''; state.decAddLv = ''; state.decAddOpen = false; state.dxRep = null; state.decF = null; state.decQ = ''; state.decTeam = ''; state.decAddFl = null; state.decMd[DEC_NEW] = null; render(); alertMsg('📋 업무 추가 ' + OQ_PEND); return; }
           if (!r.ok) { m.className = 'msg'; m.textContent = Object.assign({ forbidden: '추가할 수 없어요.', text: '< > 는 쓸 수 없어요.', due: '마감 날짜를 다시 골라 주세요.', empty: '할 일을 써 주세요.', busy: '잠시 후 다시 해 주세요.', photo: '사진은 jpg·png 3장까지예요.', video: '영상을 다시 올려 주세요.' }, DX.err)[r.error] || '추가가 안 됐어요. 다시 해 주세요.'; return; }
-          state.decAddDraft = ''; state.decAddOpen = false; state.dxRep = null; state.decF = null; state.decQ = ''; state.decTeam = ''; state.decAddFl = null; state.decMd[DEC_NEW] = null;   // 걸러 보기는 처음 기본값으로 (새 일이 보이게)
+          state.decAddDraft = ''; state.decAddLv = ''; state.decAddOpen = false; state.dxRep = null; state.decF = null; state.decQ = ''; state.decTeam = ''; state.decAddFl = null; state.decMd[DEC_NEW] = null;   // 걸러 보기는 처음 기본값으로 (새 일이 보이게)
           state.data.decisions = r.decisions; saveData(state.data); render();
         }).catch(function () { btn.disabled = false; m.className = 'msg'; m.textContent = '연결이 안 돼요. 다시 해 주세요.'; });
       });
@@ -5759,6 +5795,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     DX.bind.forEach(function (f) { try { f(area, d, send); } catch (e) {} });   // 📋 넓히기 이벤트
     area.querySelectorAll('[data-decid]').forEach(function (card) {
       var id = card.dataset.decid;
+      card.querySelectorAll('[data-decokp]').forEach(function (b) { b.addEventListener('click', function () { var sel = card.querySelector('[data-decpts2]'), o = { status: '완료' }; if (sel && sel.value) o.pts = +sel.value; send(id, o, b); }); });   // ✅ 대표 확인 + 배점
       card.querySelectorAll('[data-decback]').forEach(function (b) { b.addEventListener('click', function () { decWhySheet(id, 'back', send); }); });   // ↩️ 반려 = 사유
       card.querySelectorAll('[data-decst]').forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-pressed') === 'true') return; if (b.dataset.decst === '막힘') { decWhySheet(id, 'blk', send); return; } var pf = b.dataset.decst === '완료' && card.querySelector('[data-dpicf3]'); if (pf) { dx3Msg('📸 완료 사진을 골라 주세요 — 사진과 같이 완료돼요.'); pf.click(); return; }
         send(id, { status: b.dataset.decst }, b); }); });   // 📸 완료 사진이 필요한 일: 사진 고르기 → 사진과 같이 완료 (③)
