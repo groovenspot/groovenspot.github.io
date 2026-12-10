@@ -15390,7 +15390,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function odErr(r) {
     return { forbidden: '권한이 없어요.', nokey: '암호화 열쇠(ORDER_KEY)가 아직 없어요. 대표님이 Cloudflare 에 넣어야 해요.', keychg: '암호화 열쇠가 처음 것과 달라요. 대표님께 알려 주세요.', nomenu: '메뉴가 아직 없어요. 대표님이 홈페이지 메뉴를 가져와야 해요.',
       fl: '층을 골라 주세요.', pay: '카드·현금·미불 중 하나를 골라 주세요.', items: '술을 하나 이상 골라 주세요.', item: '메뉴에 없는 품목이 있어요. 새로 열어 주세요.', qty: '수량은 1~' + ((r.max) || 30) + '개까지예요.', dup: '같은 품목이 두 번 있어요.',
-      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', kind: '구분은 일반·순번 중 하나예요.', variant: '딥·킹·퀸 종류를 골라 주세요.', svc: '🎁 서비스는 카마·오페라 같은 대상 품목만 체크할 수 있어요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
+      many: '한 번에 ' + (r.max || 20) + '가지까지 올릴 수 있어요.', tbcust: '테이블을 먼저 골라 주세요.', kind: '구분은 일반·순번 중 하나예요.', variant: '딥·킹·퀸 종류를 골라 주세요.', svc: '🎁 서비스는 MD 카마·MD 샴페인만 체크할 수 있어요.', svcwhy: '🎁 서비스 사유를 써 주세요.', notmine: '내가 담당인 테이블만 발주할 수 있어요.', long: '글자가 너무 길어요.', busy: '너무 자주 보냈어요. 잠시 뒤 다시 해 주세요.', rate: '너무 자주 눌렀어요. 1분쯤 뒤에 다시 해 주세요.', agree: '먼저 발주 안내에 동의해 주세요.', reason: '반려 사유를 적어 주세요.', self: '내 발주는 다른 승인권자가 승인해요.', state: '이미 처리된 발주예요. 새로 열어 주세요.',
       notfound: '이미 처리됐거나 없는 발주예요.', already: '대표·승인권자는 늘 들어가요.', media: '발주 대화에는 사진·영상을 못 보내요.', room: '값이 틀렸어요.', menu: '홈페이지 메뉴를 읽지 못했어요.', big: '메뉴가 너무 커요.', names: '이름을 다시 확인해 주세요.', keep: '보관 기간은 1~10년이에요.', ids: '지울 기록을 골라 주세요.', toomany: '한 번에 ' + (r.max || 50) + '건까지예요.', same: '바뀐 게 없어요.', seal: '이 발주의 암호를 풀지 못해 수정할 수 없어요. 대표님께 알려 주세요.', edits: '한 발주는 ' + (r.max || 10) + '번까지 고칠 수 있어요.', vreason: '취소 사유를 적어 주세요.', unknown: '발주 기능이 꺼져 있어요.', rcphoto: '영수증 사진은 jpg·png 1~2장만 올릴 수 있어요.', norc: '카드 영수증 사진이 아직 없어요. 올린 사람이 영수증 사진을 올려야 승인할 수 있어요.', split: '카드 금액과 현금 금액을 1원 이상으로, 합이 합계와 같게 적어 주세요.', receipt: '설정 값을 다시 확인해 주세요.', net: '연결이 안 돼요. 다시 해 주세요.' }[r.error] || '안 됐어요. 다시 해 주세요.';
   }
   function loadOd(quiet) {
@@ -15432,6 +15432,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       (unpaid && wait ? '<span class="oddays">미불 ' + x.days + '일째</span>' : x.pay === 'cash' && wait && x.days > 1 ? '<span class="oddays cash">' + x.days + '일째</span>' : '') + '</div>' +
       odItemsH(x) + '<div class="odtot"><span>합계</span><b>' + odv(odWon(x.total)) + '</b></div>';
     var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : ''].filter(String).join(' · ');
+    if (x.svcWhy) h += '<p class="odinfo">' + odv('🎁 서비스 사유: ' + esc(x.svcWhy)) + '</p>';
     if (info || x.memo) h += '<p class="odinfo">' + odv(info + (x.memo ? (info ? '<br>' : '') + '<span>' + esc(x.memo) + '</span>' : '')) + '</p>';
     h += '<p class="odmeta">' + esc(x.by) + nickH(x.by) + ' · ' + esc(String(x.at).slice(5).replace('-', '/')) + (x.judge ? ' · ' + (st === '반려' ? '반려' : '승인') + ' ' + esc(x.judge) : '') + '</p>';
     if (st === '반려' && x.reason) h += '<p class="odreason"><b>반려 사유</b>' + esc(x.reason) + '</p>';
@@ -15630,7 +15631,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     state.odSheet = true; setTimeout(odGuard, 0);
     var rcOk = !!(ok && x.rcPre), noRc = !!(rcOk && (x.rcMissing || !x.rc));
     var k0 = x.kind === 'soon' ? 'soon' : 'normal', kSel = k0;   // 🔢 승인권자: 순번/일반 바꿔 승인 (대표 결정 2026-12-09)
-    showSheet('<h2>' + (ok ? '이 발주를 승인할까요?' : '반려하기') + '</h2>' + (x.kind === 'soon' ? '<p class="odsoonbig" role="note">🔢 순번 발주<small>인센티브 10% · 순번이 아니면 아래 ‘구분’에서 일반으로 바꿔 승인해요</small></p>' : '') + (odSvcN(x) ? '<p class="odsvcbig" role="note" id="odJSvc">🎁 서비스 ' + odSvcN(x) + '병 포함<small>' + esc((x.items || []).filter(function (i) { return i.svc; }).map(function (i) { return i.n + ' ×' + i.q; }).join(' · ')) + ' — 무료 제공 · 금액·인센티브에서 빠져요' + (x.total ? '' : ' · 서비스만이라 승인하면 바로 끝나요') + '</small></p>' : '') + '<div class="sheetc">' + odCardH(Object.assign({}, x, { canJudge: false, canPaid: false, canCancel: false, canAck: false, canEdit: false, canVoid: false, canRc: false, noRcBtn: true, mine: false })) + '</div>' +
+    showSheet('<h2>' + (ok ? '이 발주를 승인할까요?' : '반려하기') + '</h2>' + (x.kind === 'soon' ? '<p class="odsoonbig" role="note">🔢 순번 발주<small>인센티브 10% · 순번이 아니면 아래 ‘구분’에서 일반으로 바꿔 승인해요</small></p>' : '') + (odSvcN(x) ? '<p class="odsvcbig" role="note" id="odJSvc">🎁 서비스 ' + odSvcN(x) + '병 포함<small>' + esc((x.items || []).filter(function (i) { return i.svc; }).map(function (i) { return i.n + ' ×' + i.q; }).join(' · ')) + (x.svcWhy ? ' · 사유: ' + x.svcWhy : '') + ' — 무료 제공 · 금액·인센티브에서 빠져요' + (x.total ? '' : ' · 서비스만이라 승인하면 바로 끝나요') + '</small></p>' : '') + '<div class="sheetc">' + odCardH(Object.assign({}, x, { canJudge: false, canPaid: false, canCancel: false, canAck: false, canEdit: false, canVoid: false, canRc: false, noRcBtn: true, mine: false })) + '</div>' +
       (rcOk ? (noRc ? '<p class="msg">🧾 영수증이 없어요. 올린 사람이 영수증 사진을 올려야 승인할 수 있어요.</p>' : '<p class="lb">🧾 카드 영수증 <small>(보는 기록이 남아요 · 캡처·공유 금지)</small></p><div class="odrcimgs" id="odJRc"><p class="load">불러오는 중…</p></div>') : '') +
       (ok ? '<p class="sub">' + (x.pay === 'mix' ? '카드+현금 — 영수증을 확인하고 승인하면 카드분은 확인된 것으로 보고, 현금분만 ‘입금 대기’로 남아요. 입금되면 ‘입금 완료’를 눌러 주세요.' : x.pay === 'card' && state.od && state.od.rcOn ? '카드 — 영수증을 확인하고 승인하면 바로 끝나고 목록에서 빠져요.' : x.pay === 'card' ? '카드 — 승인하면 바로 끝나고 목록에서 빠져요.' : (x.pay === 'unpaid' ? '미불' : '현금') + ' — 승인하면 ‘입금 대기’로 남아요. 입금되면 ‘입금 완료’를 눌러 주세요.') + '</p>' :
         '<label class="lb" for="odWhy">반려 사유 <small>(꼭 적어 주세요 · 올린 사람에게 보여요)</small></label><textarea id="odWhy" maxlength="100" rows="2" placeholder="예) 3층 가격으로 다시 올려 주세요"></textarea>') +
@@ -15669,7 +15670,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var f = { fl: '3F', pay: 'card', kind: 'normal', q: {}, cust: '', table: '', memo: '', from: '', edit: '' };
     if (!odFlMap()[f.fl]) f.fl = Object.keys(odFlMap())[0] || f.fl;   // 도면에 3F 가 없으면 첫 층
     if (pre) { if (pre.fl) f.fl = pre.fl; f.table = pre.table || ''; f.cust = pre.cust || ''; }
-    if (from) { f.kind = from.kind === 'soon' && !edit ? 'soon' : 'normal'; f.fromKind = from.kind === 'soon' ? 'soon' : 'normal'; f.fl = from.fl; f.pay = from.pay; f.cust = from.cust || ''; f.table = from.table || ''; f.memo = from.memo || ''; if (edit) f.edit = from.id; else f.from = from.id; f.svc = {}; (from.items || []).forEach(function (i) { var k = i.v ? i.id + '|' + i.v : i.id; f.q[k] = (f.q[k] || 0) + i.q; if (i.svc) f.svc[k] = 1; }); }   // 딥·킹·퀸 줄은 id|종류 · 🎁 서비스는 줄마다 f.svc
+    if (from) { f.kind = from.kind === 'soon' && !edit ? 'soon' : 'normal'; f.fromKind = from.kind === 'soon' ? 'soon' : 'normal'; f.fl = from.fl; f.pay = from.pay; f.cust = from.cust || ''; f.table = from.table || ''; f.memo = from.memo || ''; f.svcWhy = from.svcWhy || ''; if (edit) f.edit = from.id; else f.from = from.id; f.svc = {}; (from.items || []).forEach(function (i) { var k = i.v ? i.id + '|' + i.v : i.id; f.q[k] = (f.q[k] || 0) + i.q; if (i.svc) f.svc[k] = 1; }); }   // 딥·킹·퀸 줄은 id|종류 · 🎁 서비스는 줄마다 f.svc
     state.odForm = f; state.odView = 'new'; render(); window.scrollTo(0, 0);
   }
   // 인스타 3F 주대표: 딥·킹·퀸만 증정 수량 포함. 원본 품목키/ID/금액은 그대로 유지.
@@ -15685,7 +15686,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   var OD_VAR = /딥(\d*)\/킹\d*\/퀸\d*/, OD_VS = ['딥', '킹', '퀸'];   // 딥·킹·퀸 중 고르는 품목 (키 = id 또는 id|종류)
   function odIsVar(m) { return OD_VAR.test(m.n); }
-  function odSvcOk(m) { var w = (state.od && state.od.svc) || ['카마', '오페라']; return w.some(function (x) { return x && String(m.n).indexOf(x) >= 0; }); }   // 🎁 서비스 체크 대상 (서버가 다시 확인)
+  function odSvcOk(m) { if (state.od && state.od.svcAll) return true;   // 🎁 대표·김동기·양진호 = 모든 품목 서비스 가능 (2026-12-11)
+    var w = (state.od && state.od.svc) || ['MD 카마', 'MD 샴페인']; return w.some(function (x) { return x && String(m.n).indexOf(x) >= 0; }); }   // 🎁 서비스 체크 대상 (서버가 다시 확인)
   function odSvcT(f, k, m) { return odSvcOk(m) ? '<label class="odsvct"><input type="checkbox" data-odsvc="' + esc(k) + '"' + (f.svc && f.svc[k] ? ' checked' : '') + '>🎁 서비스</label>' : ''; }
   function odVarName(m, v) { return m.n.replace(OD_VAR, v + '$1'); }
   function odPick() { var f = state.odForm, by = {}; odMenuFl(f.fl).forEach(function (m) { by[m.id] = m; }); return Object.keys(f.q).filter(function (k) { return by[k.split('|')[0]] && f.q[k] > 0; }).map(function (k) { var a = k.split('|'); return { m: by[a[0]], q: f.q[k], v: a[1] || '', key: k, svc: !!(f.svc && f.svc[k] && odSvcOk(by[a[0]])) }; }); }
@@ -15703,6 +15705,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   function odLocked(f) { return !f.edit && !String(f.table || '').trim(); }   // 테이블 먼저 (손님 이름은 안 넣어도 돼요)
   function odTotalPaint() {
+    if ($('odSvcWhyW')) $('odSvcWhyW').hidden = !odPick().some(function (x) { return x.svc; });   // 🎁 서비스 줄이 있으면 사유 칸 (대표 지시 2026-12-11)
     var p = odPick(), n = p.reduce(function (a, x) { return a + x.q; }, 0), t = p.reduce(function (a, x) { return a + (x.svc ? 0 : x.q * x.m.p); }, 0), sv = p.filter(function (x) { return x.svc; }), svOnly = p.length && sv.length === p.length;
     if ($('odPrev')) $('odPrev').innerHTML = p.length ? '<p class="lb">고른 품목 <small>미리보기</small></p><ul class="odits">' + p.map(function (x) { return '<li><span>' + esc(x.v ? odVarName(x.m, x.v) : x.m.n) + ' ×' + x.q + odSvcB(x) + '</span><b>' + (x.svc ? '0원' : odWon(x.q * x.m.p)) + '</b></li>'; }).join('') + '</ul>' + (svOnly ? '<p class="note" id="odSvcOnly">🎁 서비스만 — 결제 없이 올라가고, 승인하면 바로 끝나요.</p>' : sv.length ? '<p class="note">🎁 서비스 ' + sv.reduce(function (a, x) { return a + x.q; }, 0) + '병은 합계·인센티브에서 빠지고 재고에는 잡혀요.</p>' : '') : '';
     if ($('odPayBox')) { $('odPayBox').hidden = !!svOnly; $('odPayNone').hidden = !svOnly; }   // 🎁 서비스만 = 결제·카드 영수증 칸 숨김 (긴급 2026-12-09 '서비스 카마만 요청이 안 됨')
@@ -15752,6 +15755,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     });
     h += '<p class="lb">메모 <small>' + (f.edit ? '(그대로)' : '(선택)') + '</small></p>' +
       '<textarea id="odMemo" maxlength="200" rows="2" placeholder="메모 (선택)"' + (f.edit ? ' readonly' : '') + '>' + esc(f.memo) + '</textarea>' +
+      '<div id="odSvcWhyW" hidden><p class="lb">🎁 서비스 사유 <small>필수 — 써야 올라가요</small></p><textarea id="odSvcWhy" maxlength="200" rows="2" placeholder="예: 단골 생일, 대기 사과, VIP 인사">' + esc(f.svcWhy || '') + '</textarea></div>' +
       '<p class="note">🔒 손님 이름·테이블·메모는 암호화해서 저장해요. 금액은 서버가 메뉴 가격으로 다시 계산해요.</p>' + '<div id="odPrev"></div>' +
       '<div class="odfoot"><div class="odsum" id="odSum"></div><button type="button" class="btn btn-hot" id="odGo">' + (f.edit ? '수정 저장' : '발주 올리기') + '</button><p class="msg" id="odMsg"></p></div>';
     area.innerHTML = h; odTotalPaint();
@@ -15769,11 +15773,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       rcPaint();
     }
     var keepTxt = function () {
-      f.table = $('odTable').value; f.cust = $('odCust').value; f.memo = $('odMemo').value;
+      f.table = $('odTable').value; f.cust = $('odCust').value; f.memo = $('odMemo').value; if ($('odSvcWhy')) f.svcWhy = $('odSvcWhy').value;
       var lk = odLocked(f); $('odLockNote').hidden = !lk;
       area.querySelectorAll('[data-odd="1"], [data-ovpick]').forEach(function (b) { b.disabled = lk; });
     };
-    ['odTable', 'odCust', 'odMemo'].forEach(function (k) { $(k).addEventListener('input', keepTxt); });
+    ['odTable', 'odCust', 'odMemo', 'odSvcWhy'].forEach(function (k) { if ($(k)) $(k).addEventListener('input', keepTxt); });
     if ($('odCard')) $('odCard').addEventListener('input', function () { f.card = this.value; odTotalPaint(); });
     area.querySelectorAll('[data-odseat]').forEach(function (b) { b.addEventListener('click', function () {   // 현황 테이블 버튼: 자리·손님 이름 채우기
       $('odTable').value = b.dataset.odseat; if (b.dataset.odg && !$('odCust').value.trim()) $('odCust').value = b.dataset.odg; keepTxt();
@@ -15805,12 +15809,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       keepTxt(); var p = odPick();
       if (odLocked(f)) { $('odMsg').textContent = '테이블을 먼저 골라 주세요.'; $('odTable').focus(); return; }
       if (!p.length) { $('odMsg').textContent = odErr({ error: 'items' }); return; }
+      var svWhy = String(f.svcWhy || '').trim();
+      if (p.some(function (x) { return x.svc; }) && !svWhy) { $('odMsg').textContent = '🎁 서비스 사유를 써 주세요.'; if ($('odSvcWhy')) $('odSvcWhy').focus(); return; }   // 사유 없으면 못 넘어감 (대표 지시 2026-12-11)
       var from = f.from;
-      if (f.edit) return odSend(this, { a: 'od_edit', id: f.edit, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }) }, function () {
+      if (f.edit) return odSend(this, { a: 'od_edit', id: f.edit, svcWhy: svWhy, items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }) }, function () {
         state.odView = 'list'; state.odForm = null; state.odMsg = '술을 수정했어요. 승인권자에게 알림이 가요.';
       }).then(function (r) { if (r && !r.ok && $('odMsg')) $('odMsg').textContent = odErr(r); });
       var svOnly = p.every(function (x) { return x.svc; });   // 🎁 서비스만 = 결제 없음 → 현금(0원)으로 · 영수증 안 보냄 (서버도 같은 규칙)
-      var body = { a: 'od_add', fl: f.fl, pay: svOnly ? 'cash' : f.pay, kind: f.kind === 'soon' ? 'soon' : 'normal', items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim() };
+      var body = { a: 'od_add', fl: f.fl, pay: svOnly ? 'cash' : f.pay, kind: f.kind === 'soon' ? 'soon' : 'normal', items: p.map(function (x) { var o = { id: x.m.id, q: x.q }; if (x.v) o.v = x.v; if (x.svc) o.svc = true; return o; }), table: f.table.trim(), cust: f.cust.trim(), memo: f.memo.trim(), svcWhy: svWhy };
       if (rcForm && !svOnly && f.rc.length) body.photos = f.rc.map(function (y) { return { type: y.type, data: y.data }; });
       if (f.pay === 'mix' && !svOnly) {   // 💳+💵 카드 금액 + 현금 금액 = 합계 (서버가 다시 확인) · 🎁 서비스만이면 결제 없음
         var tot = p.reduce(function (a, x) { return a + (x.svc ? 0 : x.q * x.m.p); }, 0), cd = Math.floor(+String(f.card || '').replace(/[^\d]/g, '') || 0);
@@ -15903,7 +15909,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     var h = '<div class="odc sm' + (OD_RES[x.result] === 'rej' ? ' rej' : '') + (x.dl ? ' oddead' : '') + '">' + (x.dl ? '<p class="oddl"><b>🗑 삭제됨</b>' + esc(x.dl.by || '') + ' · ' + md(x.dl.at) + (x.dl.why ? ' · ' + esc(x.dl.why) : '') + ' <small>(대표님이 지움 · 매출·합계에 안 들어가요)</small></p>' : '') + '<div class="odc-h"><span class="odst ' + (OD_RES[x.result] || '') + '">' + esc(x.result === '반려 확인' ? '반려' : x.result) + '</span>' + odSoonH(x) + '<span class="odpay ' + esc(x.pay) + '">' + esc(OD_PAY[x.pay] || x.pay) + '</span><span class="odfl">' + esc(odFlMap()[x.fl] || x.fl) + '</span>' +
       (x.edited ? '<span class="oddays cash">수정됨</span>' : '') + '<b class="odtotsm">' + odv(odWon(x.total)) + '</b></div>' +
       '<p class="odmeta">' + odv((x.items || []).map(function (i) { return esc(i.n) + ' ×' + i.q + odSvcB(i); }).join(' · ')) + '</p>';
-    var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : '', x.memo ? esc(x.memo) : ''].filter(String).join(' · ');
+    var info = [x.table ? '테이블 ' + esc(x.table) : '', x.cust ? '손님 ' + esc(x.cust) : '', x.memo ? esc(x.memo) : '', x.svcWhy ? '🎁 사유 ' + esc(x.svcWhy) : ''].filter(String).join(' · ');
     if (info) h += '<p class="odinfo">' + odv(info) + '</p>';
     h += '<p class="odmeta">올림 ' + esc(x.by) + nickH(x.by) + ' · ' + md(x.at) + (x.judge ? ' · ' + (/반려/.test(x.result) ? '반려' : '승인') + ' ' + esc(x.judge) + (x.judgeAt ? ' ' + md(x.judgeAt) : '') : '') +
       (x.paidAt ? ' · 입금 완료 ' + md(x.paidAt) : '') + (x.voidBy ? ' · 취소 ' + esc(x.voidBy) : '') + (!x.paidAt && !x.voidBy && x.endAt && x.result !== '반려' ? ' · 끝 ' + md(x.endAt) : '') + '</p>';
