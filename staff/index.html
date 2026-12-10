@@ -3525,6 +3525,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
 .incwho { display: grid; gap: 8px; margin: 0 0 12px; }
 .incwho button { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; color: var(--txt); font: inherit; cursor: pointer; min-height: 56px; }
 .incwho button b { font-size: 16px; } .incwho button strong { font-size: 17px; text-align: right; } .incwho button small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.incwho .incone { position: relative; } .incwho .incone > button[data-incwho] { width: 100%; }
+.incwho button.incpaid { position: absolute; right: 10px; bottom: 9px; display: block; min-height: 34px; padding: 5px 12px; border-radius: 10px; background: rgba(46,204,113,.14); border-color: rgba(46,204,113,.55); color: #4ade80; font-size: 13px; font-weight: 700; } .incwho button.incpaid small { display: inline; color: inherit; font-size: 11px; font-weight: 500; } .incwho button.incpaid.arm { background: #16a34a; color: #fff; }
 .incwarn { border: 1px solid var(--warn); background: rgba(255,176,32,.1); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14px; }
 .incfoot { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 0; }
 @media print { body.odon #listArea, body.odon #sheet { display: none !important; } body.odon::after { content: '발주 화면은 인쇄할 수 없어요'; display: block; padding: 40px; font-size: 20px; } }
@@ -16096,9 +16098,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (boss && !st.who) {
       h += '<div class="inctot"><small>이번 주 전체 인센티브</small><b>' + incWon(r.sum.total) + '</b><small>카드 ' + incWon(r.sum.card) + ' · 현금 ' + incWon(r.sum.cash) + (r.sum.soon ? ' · 순번 ' + incWon(r.sum.soon) : '') + ' · 게스트 ' + r.sum.guest + '팀' + (r.sum.ex ? ' · 인센 제외 품목 ' + incWon(r.sum.ex) : '') + '</small></div>';
       h += r.rows.length ? '<h2 class="sec">직원별 <span class="osn">' + r.rows.length + '</span></h2><div class="incwho">' + r.rows.map(function (x) {
-        return '<button type="button" data-incwho="' + esc(x.name) + '"><b>' + esc(x.name) + (x.team ? ' <small>' + esc(x.team) + '</small>' : '') + '</b><strong>' + incWon(x.total) + '</strong><small>카드 ' + incWon(x.card.sum) + ' · 현금 ' + incWon(x.cash.sum) + (x.soon && x.soon.sum ? ' · 순번 ' + incWon(x.soon.sum) : '') + ' · 게스트 ' + x.guest.teams + '팀' + (x.carryN ? ' · 이월 ' + x.carryN + '건 ' + incWon(x.carrySum) : '') + '</small></button>';
+        var pb = x.payIds && x.payIds.length && r.week.cur && !r.week.frozen ? '<button type="button" class="incpaid" data-incpaid="' + esc(x.name) + '">✅ 지급완료 <small>미불·현금 ' + x.payIds.length + '건 ' + incWon(x.paySum) + '</small></button>' : '';   // 💰 지급완료 (대표 지시 2026-12-10)
+        return '<div class="incone">' + (function () { return '<button type="button" data-incwho="' + esc(x.name) + '"><b>' + esc(x.name) + (x.team ? ' <small>' + esc(x.team) + '</small>' : '') + '</b><strong>' + incWon(x.total) + '</strong><small>카드 ' + incWon(x.card.sum) + ' · 현금 ' + incWon(x.cash.sum) + (x.soon && x.soon.sum ? ' · 순번 ' + incWon(x.soon.sum) : '') + ' · 게스트 ' + x.guest.teams + '팀' + (x.carryN ? ' · 이월 ' + x.carryN + '건 ' + incWon(x.carrySum) : '') + '</small></button>'; })().replace(/^(<button[^>]*)>/, pb ? '$1 style="padding-bottom:50px">' : '$1>') + pb + '</div>';
       }).join('') + '</div>' : '<p class="empty">이 주에는 매출·게스트 기록이 없어요.</p>';
-      h += '<p class="incfoot">직원을 누르면 그 사람 내역이 보여요. 열람은 감사 기록에 남아요.</p>';
+      h += '<p class="incfoot">직원을 누르면 그 사람 내역이 보여요. 열람은 감사 기록에 남아요.' + (r.rows.some(function (x) { return x.payIds && x.payIds.length; }) && r.week.cur ? ' ‘✅ 지급완료’는 그 직원의 입금 대기(미불·현금) 발주를 모두 입금 완료로 바꿔 이번 주 인센에 넣어요.' : '') + '</p>';
       return h;
     }
     h += '<div class="inctot"><small>' + (st.who ? '' : '내 ') + (r.week.cur ? '이번 주' : incMd(r.week.start) + ' 주') + ' 인센티브</small><b>' + incWon(m.total) + '</b><small>카드 ' + incPct(R.card) + '% · 현금 ' + incPct(R.cash) + '%' + (R.soon != null ? ' · 순번 ' + incPct(R.soon) + '%' : '') + ' · 게스트 1팀 ' + incWon(R.guest) + ' (목·일 ' + incWon(R.guestHot) + ')</small></div>';
@@ -16127,6 +16130,16 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       call({ a: 'inc_refreeze', token: session, week: b.dataset.incre }).then(function (r) {
         if (!state.s || state.s.token !== session) return; if (r.error === 'auth') return toLogin(AUTH_OUT);
         if (r.ok) { st.data = r; st.err = ''; } else st.err = incErr(r); incPaint(box, st, opt);
+      }).catch(function () { b.disabled = false; st.err = incErr({ error: 'net' }); incPaint(box, st, opt); });
+    }); });
+    box.querySelectorAll('[data-incpaid]').forEach(function (b) { b.addEventListener('click', function (ev) {   // 💰 지급완료 = 그 직원의 입금 대기 이월 발주 → 입금 완료 (2026-12-10)
+      ev.stopPropagation(); var row = (st.data.rows || []).filter(function (x) { return x.name === b.dataset.incpaid; })[0]; if (!row || !row.payIds) return;
+      if (!armed(b, '지급완료 ' + row.payIds.length + '건')) return; b.disabled = true; var session = state.s.token;
+      call({ a: 'inc_paid', token: session, ids: row.payIds, week: st.week || '' }).then(function (r) {
+        if (!state.s || state.s.token !== session) return; if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (r.ok) { st.data = r; st.err = r.paidFail ? '지급완료 ' + r.paidN + '건 · ' + r.paidFail + '건은 못 했어요(이미 처리됐거나 본인 발주).' : ''; if (!r.paidFail) toast && toast('지급완료 ' + r.paidN + '건 — 이번 주 인센에 넣었어요.'); }
+        else st.err = r.error === 'forbidden' ? '지급완료는 대표·김동기·양진호만 할 수 있어요.' : incErr(r);
+        incPaint(box, st, opt);
       }).catch(function () { b.disabled = false; st.err = incErr({ error: 'net' }); incPaint(box, st, opt); });
     }); });
     box.querySelectorAll('[data-incwho]').forEach(function (b) { b.addEventListener('click', function () { st.who = b.dataset.incwho; incLoad(st, function () { incPaint(box, st, opt); window.scrollTo(0, 0); }); }); });
