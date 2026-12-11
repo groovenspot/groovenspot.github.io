@@ -3530,6 +3530,27 @@
     "flyer": "/assets/timetables/2026-12-13.webp"
   },
   {
+    "date": "2026-12-16",
+    "title": "in BUSAN? It's GROOVE — DOONG2 & CHOPPER",
+    "floor": "2F+3F",
+    "open": "21:30",
+    "flyer": "/assets/flyers/2026-12-16.webp",
+    "more": [
+      "/assets/flyers/2026-12-16-2.webp"
+    ],
+    "desc": {
+      "ko": "스페셜 게스트 DJ DOONG2 · CHOPPER — 서로 다른 두 스타일이 만드는 밤",
+      "en": "Special guest DJs DOONG2 & CHOPPER — two different styles, one night"
+    },
+    "ig": "https://www.instagram.com/p/DgxE8G0k3bE/",
+    "lineup": {
+      "GUEST": [
+        "DOONG2",
+        "CHOPPER"
+      ]
+    }
+  },
+  {
     "date": "2026-12-19",
     "title": "2026 GROOVE & SPOT AWARDS",
     "floor": "2F+3F",
