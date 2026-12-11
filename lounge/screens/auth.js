@@ -689,6 +689,8 @@
       'Sign-up is unavailable. Ask staff for a guest sign-up QR at the club.', 'セルフ登録は現在ご利用いただけません。店内でスタッフに登録用QRをお尋ねください。', '自助注册暂未开放。请在店内向工作人员索取注册二维码。');
     const login = '<a class="shell-link" href="#/login">' + t('login') + '</a>';
     if (params.f) L.friendInvite(params.f);
+    // 직원 가입 링크: 5분은 '링크를 연 시각' 기준 — 열자마자 서버에 알려 두면 그 뒤 30분 안에 가입을 마치면 됨 (대표 결정 2026-12-11)
+    if (params.i && (!L.me || L.me.access?.locked)) L.api('l26_signup_invite_open', { invite: params.i }).catch(() => {});
     if (L.me?.access?.locked && params.i) return unlockScreen(root, { invite: params.i });
     if (L.me) {
       const next = L.me.access?.locked ? 'l26_access' : home();
