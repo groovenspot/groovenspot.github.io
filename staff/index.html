@@ -4121,11 +4121,18 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     showSheet('<h2>🕘 출근 버튼을 먼저 눌러 주세요</h2><p class="sub">출근 전에는 테이블·게스트를 <b>보기만</b> 할 수 있어요. 출근하면 바로 넣을 수 있어요.' + (chatOpenNoPunch() ? ' 💬 대화창에 글 쓰기는 출근 전에도 돼요.' : '') + '</p>' +
       '<button class="btn btn-hot" type="button" id="ppIn" style="width:100%;margin:0 0 10px">🕘 출근하기</button><p class="msg" id="ppMsg" role="alert"></p>', true);
     $('ppIn').addEventListener('click', function () {
-      var b = $('ppIn'); b.disabled = true;
-      call({ a: 'wk_punch', token: state.s.token, kind: 'in' }).then(function (r) {
+      var b = $('ppIn'), geoOn = !!(state.data.work && state.data.work.geo);   // 📍 출근 위치 확인이 켜져 있으면 출근 버튼(bindPunch)과 똑같이 위치를 보냄
+      if (geoOn && !punchGeoSeen()) return punchGeoIntro(function () { punchPrompt(); $('ppIn').click(); });
+      b.disabled = true; if (geoOn) b.textContent = '📍 위치 확인 중…';
+      (geoOn ? punchPos() : Promise.resolve({})).then(function (extra) {
+        var why = extra.geo; delete extra.geo; b.textContent = '🕘 출근하기';
+        return call(Object.assign({ a: 'wk_punch', token: state.s.token, kind: 'in' }, extra)).then(function (r) { r._why = why; return r; });
+      }).then(function (r) {
         if (r.error === 'auth') return toLogin(AUTH_OUT);
+        if (r.error === 'far') { b.disabled = false; $('ppMsg').textContent = '📍 매장 근처에서 눌러 주세요. 출근이 기록되지 않았어요.'; return; }
         if (r.ok || r.error === 'already') {
-          state.data.work = { day: r.day, in: r.in, out: r.out, can: r.can }; state.data.inputLock = false; saveData(state.data);
+          state.data.work = { day: r.day, in: r.in, out: r.out, can: r.can }; if (r.geo) state.data.work.geo = true; state.data.inputLock = false; saveData(state.data);
+          if (r.ok && r.geoRes === 'unknown') setTimeout(function () { alertMsg(r._why === 'denied' ? '출근했어요 · 📍 위치 미확인으로 기록됐어요. 휴대폰 설정 → 이 앱(브라우저) → 위치를 "허용"으로 바꿔 주세요.' : '출근했어요 · 📍 위치를 못 받아 "위치 미확인"으로 기록됐어요. 휴대폰 위치(GPS)가 켜져 있는지 봐 주세요.'); }, 600);
           $('sheet').hidden = true; $('sheet').innerHTML = ''; render(); gateSoon(); alertMsg('🕘 출근했어요 · 이제 넣을 수 있어요'); if (r.ok) openBrief(); wherePunchGuide(); return;
         }
         b.disabled = false; $('ppMsg').textContent = r.error === 'forbidden' ? '대표 계정은 출근 없이 넣을 수 있어요.' : r.error === 'busy' ? '잠시 후 다시 해 주세요.' : '찍지 못했어요. 다시 해 주세요.';
@@ -8463,7 +8470,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     });
     box.appendChild(go); box.appendChild(msg);
     if (pl.voted && ui.edit) { var cb = plEl('button', 'btn', '취소'); cb.type = 'button'; cb.addEventListener('click', function () { ui.edit = false; ui.pick = []; ui.msg = ''; draw(); }); box.appendChild(cb); }
-    if (pl.own && pl.qs[0].c && !pl.voted) { var dt = plEl('details', 'pl-own'); dt.appendChild(plEl('summary', '', '지금 현황 (작성자·대표님만 보여요)')); results(dt); box.appendChild(dt); }
+    // 작성자·대표 현황은 위(📊 지금까지의 현황)에 이미 그림 — 아래에 한 번 더 그리지 않음
   }
   // 글쓰기: 투표 붙이기
   function plNew() { var t = new Date(Date.now() + 864e5), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return { anon: null, reveal: 'boss', close: t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()) + 'T21:00', qs: [{ q: '', o: ['', ''] }] }; }
@@ -16335,7 +16342,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if ((u.unmapped || []).length) h += '<p class="stsub stun">❔ 풀이 규칙 없음: ' + u.unmapped.map(function (x) { return esc(x.n) + ' ' + x.q; }).join(' · ') + ' (대표님이 풀이표에 넣으면 병으로 풀려요)</p>';
     return h;
   }
-  function stkErr(r) { return { date: '날짜를 확인해 주세요.', list: '개수를 하나 이상 넣어 주세요.', item: '병 이름·개수를 확인해 주세요.', qty: '개수를 확인해 주세요.', dup: '같은 병이 두 번 있어요.', notfound: '이미 지웠거나 없는 기록이에요.', nochange: '바뀐 게 없어요.', unpack: '풀이표 모양이 맞지 않아요.', stockLow: '0 이상 숫자로 넣어 주세요.', already: '이미 숨긴 줄이에요.', loop: '되돌아가는 이름이라 바꿀 수 없어요.' }[r && r.error] ||
+  function stkErr(r) { return (r && r.error === 'dup' && r.same ? '' : { date: '날짜를 확인해 주세요.', list: '개수를 하나 이상 넣어 주세요.', item: '병 이름·개수를 확인해 주세요.', qty: '개수를 확인해 주세요.', dup: '같은 병이 두 번 있어요.', notfound: '이미 지웠거나 없는 기록이에요.', nochange: '바뀐 게 없어요.', unpack: '풀이표 모양이 맞지 않아요.', stockLow: '0 이상 숫자로 넣어 주세요.', already: '이미 숨긴 줄이에요.', loop: '되돌아가는 이름이라 바꿀 수 없어요.' }[r && r.error]) ||   // 이름 추가·바꾸기의 dup(same 있음)은 아래 '이미 있는 이름' 문구로
     (r && r.error === 'dup' ? '이미 있는 이름이에요: ' + (r.same || '') + (r.hidden ? ' (숨긴 줄 보기에서 되살려 주세요)' : '') : r && r.error === 'near' ? '띄어쓰기·대소문자만 다른 이름이 이미 있어요: ' + (r.same || '') : r && r.error === 'renamed' ? '이미 \'' + (r.to || '') + '\'(으)로 바뀐 이름이에요.' : stErr(r)); }
   function loadStock() {
     var st = state.settle; if (!st || !state.s || st.skFly) return;
