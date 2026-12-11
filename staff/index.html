@@ -1170,6 +1170,14 @@ html:where([data-theme="light"]) .lvc .lvtt { color: #0b5cad; }
 .tbgr small { font-weight: 600; opacity: .65; margin-left: 2px; }
 .sheet-in button.chip { font: inherit; font-size: 14px; font-weight: 800; padding: 6px 14px; min-height: 38px; background: none; color: var(--txt); cursor: pointer; }
 .sheet-in button.chip.on { background: var(--g); border-color: var(--g); color: #120800; }
+/* 🎆 연출 요청 개선 (2026-12-12): 고정 보내기 · 한 줄 요약 · 더 보기 · 원탭 */
+.sheet-in button.chip[data-ycholo].on, .sheet-in button.chip[data-ycwhen].on, .sheet-in button.chip[data-ycv].on { box-shadow: 0 0 0 2px rgba(255,138,30,.35); font-weight: 800; }
+.ycfoot { position: sticky; bottom: calc(-1 * var(--sheet-pad, 16px)); margin: 12px -16px -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--card, #1b1b1b); border-top: 1px solid var(--line-2, #333); z-index: 3; }
+.ycfoot .btn { width: 100%; min-height: 52px; font-size: 17px; } .ycfoot .msg:empty { display: none; }
+.ycsum { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: var(--txt); } .ycsum .bad { color: #ff5c7a; }
+.ycmore { margin: 10px 0 0; border: 1px solid var(--line-2, #333); border-radius: 12px; padding: 0 12px; } .ycmore > summary { list-style: none; min-height: 46px; display: flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer; } .ycmore > summary::-webkit-details-marker { display: none; } .ycmore > summary small { color: var(--muted); font-weight: 600; } .ycmore[open] { padding-bottom: 10px; }
+.ycsets { margin: 0 0 10px; }
+.ycfadd { display: flex; gap: 8px; width: 100%; margin: 6px 0; } .ycfadd input { flex: 1 1 auto; min-width: 0; width: auto; min-height: 42px; margin: 0; } .sheet-in .ycfadd .btn { flex: none; width: auto; margin: 0; padding: 0 16px; } .sheet-in button.chip.ycfed { border-style: dashed; color: var(--muted); }
 /* 🎆 연출 */
 .ycq { display: grid; gap: 10px; margin: 0 0 12px; }
 .yc { background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; }
@@ -1246,7 +1254,7 @@ html:where([data-theme="light"]) .lvc .lvtt { color: #0b5cad; }
 .ycc .cph .cvid { width: auto; min-height: 36px; padding: 0 12px; font-size: 13px; }
 .ycc .cphv { display: grid; gap: 2px; justify-items: start; }
 .ycc .csavev { font-size: 13px; padding: 4px 2px; }
-.ycg { margin-top: 6px; max-height: 120px; overflow-y: auto; }
+.ycg { margin-top: 6px; max-height: 120px; overflow-y: auto; } .ycg.edit { max-height: none; overflow: visible; }
 /* 🕐 연출 시간: 5분 단위 버튼 (2026-11-20) */
 .yctm { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 0 6px; padding: 2px 2px 4px; }
 .sheet-in .yctm button.chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 2px; min-height: 42px; font-size: 14px; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -15282,6 +15290,9 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     function seatsOf(f) { var z = (y.floors || []).filter(function (q) { return q.id === f; })[0]; return z ? z.seats : []; }
     var h = '<h2>' + (x ? '연출 고치기' : '연출 요청') + '</h2>';
     if (mineSeats.length && !x) h += '<div class="tbsx"><span class="note" style="margin:0 6px 0 0">내 테이블</span>' + mineSeats.map(function (m) { return '<button type="button" class="chip" data-ycms="' + esc(m.fl + '|' + m.seat) + '">' + esc(m.fl + ' ' + m.seat + (m.g ? ' ' + m.g : '')) + '</button>'; }).join('') + '</div>';
+    // ⚡ 원탭 (대표 요청 2026-12-12 '연출요청 개선'): 자주 쓰는 조합 · 내 지난 요청 그대로(자리 빼고)
+    var ycLast = x ? null : y.list.filter(function (q) { return q.mine && q.v; }).slice(-1)[0];
+    if (!x) h += '<div class="tbsx ycsets"><span class="note" style="margin:0 6px 0 0">원탭</span><button type="button" class="chip" data-ycset="bday">🎂 생일 세트</button>' + (ycLast ? '<button type="button" class="chip" data-ycset="last">🔁 지난 요청 그대로</button>' : '') + '</div>';
     h += '<div class="tbfl" style="margin:0 0 10px">' + (y.floors || []).map(function (f) { return '<button type="button" data-ycfl="' + esc(f.id) + '" aria-pressed="' + (f.id === fl) + '">' + esc(f.name) + ' <small>' + esc(f.floor) + '</small></button>'; }).join('') + '</div>';
     // 자리: 고르기 대신 숫자·글자·초성을 치면 뜨는 버튼 (대표 요청 2026-11-19 새벽, 자리표와 같은 방식)
     h += '<label>자리<input id="ycSeat" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="숫자·글자 치면 떠요 (예: 1 · ㅅ1 · 3ㅅ1 · 엘4 · 3-11)"></label><div class="tbsx tbpick" id="ycSeatP"></div>' +
@@ -15290,16 +15301,20 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       '<div id="ycWhenX"></div>';
     h += '<label>영상</label><div class="tbsx">' + (y.teams || []).map(function (t) { return '<button type="button" class="chip" data-ycv="' + esc(t) + '">' + esc(t) + '팀</button>'; }).join('') + '<button type="button" class="chip" data-ycv="">없음</button></div>' +
       '<input id="ycVQ" maxlength="20" autocomplete="off" placeholder="손님 영상 · 킵 손님 이름 찾기 (예: 범야)" value="' + esc(v.video || '') + '"><div class="tbsx ycg" id="ycG"></div>';
-    h += '<label>홀로</label><div class="tbsx">' + ['ㅇ', '따로', '없이'].map(function (t) { return '<button type="button" class="chip" data-ycholo="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+    h += '<label>홀로</label><div class="tbsx">' + [['ㅇ', '같이'], ['따로', '따로'], ['없이', '안 함']].map(function (t) { return '<button type="button" class="chip" data-ycholo="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     h += '<label>피켓<input id="ycPk" maxlength="20" autocomplete="off" placeholder="예: 생일 · 범야" value="' + esc(v.picket || '') + '"></label><div class="tbsx" style="margin-top:-6px"><button type="button" class="chip" data-ycpk="생일">생일</button></div>';
-    h += '<div class="tbtg"><button type="button" class="chip" data-yctg="hammer">🔨 망치</button><button type="button" class="chip" data-yctg="vvip">👑 VVIP 입장</button></div>';
+    var ycOpen = !!(x && (v.hammer || v.vvip || v.songAt || v.note || (x.photos || []).length || (x.videos || []).length));
+    var ycMoreH = '<div class="tbtg"><button type="button" class="chip" data-yctg="hammer">🔨 망치</button><button type="button" class="chip" data-yctg="vvip">👑 VVIP 입장</button></div>';
     h += '<label>전광판 문구<textarea id="ycT" rows="3" maxlength="300" placeholder="예) 엄마보다 더 자주 보는 거 같다&#10;-뱃사공-">' + esc(x ? x.text : '') + '</textarea></label>';
     h += '<label>노래<input id="ycS" maxlength="300" autocomplete="off" inputmode="url" value="' + esc(x ? x.song : '') + '" placeholder="멜론 공유 링크 · 사운드클라우드 링크"></label><p class="note ycsong" id="ycSongOk">멜론 곡 링크 또는 사운드클라우드 곡 링크. 다운로드 없는 싸클 곡은 ⚠️ 미발매로 표시돼요.</p>' +
       '<div class="tbsx" style="margin-top:-6px"><button type="button" class="chip" id="ycSongPick">📁 세팅곡에서 고르기</button></div><div class="gdsong" id="ycSongBox" hidden></div>' +
-      '<label>노래 시작 (선택)<input id="ycSAt" maxlength="20" autocomplete="off" placeholder="예) 1:23부터 · 후렴부터 · 23:40 시작" value="' + esc(v.songAt || '') + '"></label>';
-    h += '<label>메모 (선택)<input id="ycNote" maxlength="100" autocomplete="off" placeholder="예) 케이크 들고 갈게요 · 생일자 빨간 옷" value="' + esc(v.note || '') + '"></label>';
-    h += (x ? '<label>사진 · 영상 (홀로그램)</label>' : '') + '<div class="ephotos" id="ycPh"></div>';
-    h += '<p class="msg" id="ycMsg"></p><button class="btn btn-hot" type="button" id="ycSave">' + (x ? '저장' : '요청 보내기') + '</button>';
+      '';
+    ycMoreH += '<label>노래 시작 (선택)<input id="ycSAt" maxlength="20" autocomplete="off" placeholder="예) 1:23부터 · 후렴부터 · 23:40 시작" value="' + esc(v.songAt || '') + '"></label>';
+    ycMoreH += '<label>메모 (선택)<input id="ycNote" maxlength="100" autocomplete="off" placeholder="예) 케이크 들고 갈게요 · 생일자 빨간 옷" value="' + esc(v.note || '') + '"></label>';
+    ycMoreH += '<label>사진 · 영상 (홀로그램)</label><div class="ephotos" id="ycPh"></div>';
+    h += '<details class="ycmore"' + (ycOpen ? ' open' : '') + '><summary>➕ 더 보기 <small>망치 · VVIP · 노래 시작 · 메모 · 사진</small></summary>' + ycMoreH + '</details>';
+    // 📌 보내기 버튼은 화면 아래 고정 + 지금 고른 내용 한 줄 (대표 요청 2026-12-12)
+    h += '<div class="ycfoot"><p class="ycsum" id="ycSum"></p><p class="msg" id="ycMsg"></p><button class="btn btn-hot" type="button" id="ycSave">' + (x ? '저장' : '요청 보내기') + '</button></div>';
     showSheet(h);
     var s = $('sheet');
     function ycSeatOpts() { var o = seatsOf(fl).slice(); if (x && x.floor === fl && /,/.test(x.seat)) o.unshift(x.seat); return o; }
@@ -15347,11 +15362,35 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       else box.innerHTML = '';
       if ($('ycAfter')) { if (when.indexOf('after:') !== 0) when = 'after:' + $('ycAfter').value; $('ycAfter').addEventListener('change', function () { when = 'after:' + this.value; }); }
     }
+    // 🎬 손님 영상 버튼 = 계정별 '내 목록' (대표 요청 2026-12-12): ✏️ 로 넣고 빼기 · 안 정하면 예전처럼 자동(많이 고른 이름 → 내 킵 손님)
+    var favEdit = false;
+    function favSave(list, reset) {
+      call({ a: 'yc_fav', token: state.s.token, list: list, reset: !!reset }).then(function (r) { if (r && r.ok) { y.fav = r.fav; paintV(); } else toast('내 목록을 저장하지 못했어요.'); }).catch(function () { toast('연결이 안 돼요. 다시 해 주세요.'); });
+    }
     function paintV() {
-      var q = key($('ycVQ').value), list = (y.guests || []).filter(function (n) { return !q || key(n).indexOf(q) >= 0; }).slice(0, q ? 20 : Math.max(8, Math.min(12, y.mineGuests || 0)));
-      $('ycG').innerHTML = list.map(function (n) { return '<button type="button" class="chip' + (n === v.video ? ' on' : '') + '" data-ycg="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + (q && !list.length ? '<span class="note" style="margin:0">킵 장부에 없는 이름이에요 · 그대로 저장돼요</span>' : '');
+      var q = key($('ycVQ').value), auto = (y.guests || []).slice(0, Math.max(8, Math.min(12, y.mineGuests || 0)));
+      var list = q ? (y.guests || []).filter(function (n) { return key(n).indexOf(q) >= 0; }).slice(0, 20) : Array.isArray(y.fav) ? y.fav : auto;
+      if (favEdit) {
+        var fv = Array.isArray(y.fav) ? y.fav : auto;
+        $('ycG').classList.add('edit');
+        $('ycG').innerHTML = '<p class="note" style="margin:0 0 6px;width:100%">✏️ 내 목록 고치기 · 누르면 빠져요 · 이 계정에만 저장돼요</p>' + fv.map(function (n) { return '<button type="button" class="chip" data-ycfdel="' + esc(n) + '">' + esc(n) + ' ✕</button>'; }).join('') +
+          '<div class="ycfadd"><input id="ycFavIn" maxlength="20" autocomplete="off" placeholder="넣을 손님 이름"><button type="button" class="btn" id="ycFavAdd">+ 넣기</button></div>' +
+          '<button type="button" class="chip on" id="ycFavDone">완료</button>' + (Array.isArray(y.fav) ? '<button type="button" class="chip" id="ycFavReset">자동으로 되돌리기</button>' : '');
+        var cur = function () { return (Array.isArray(y.fav) ? y.fav : auto).slice(); };
+        $('ycG').querySelectorAll('[data-ycfdel]').forEach(function (b) { b.addEventListener('click', function () { favSave(cur().filter(function (n) { return n !== b.dataset.ycfdel; })); }); });
+        var add = function () { var t = $('ycFavIn').value.trim(); if (!t) return; var c = cur(); if (c.some(function (n) { return key(n) === key(t); })) { toast('이미 있어요.'); return; } favSave(c.concat([t])); };
+        $('ycFavAdd').addEventListener('click', add); $('ycFavIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+        $('ycFavDone').addEventListener('click', function () { favEdit = false; if (!Array.isArray(y.fav)) favSave(cur()); else paintV(); });
+        if ($('ycFavReset')) $('ycFavReset').addEventListener('click', function () { favEdit = false; favSave([], true); });
+      } else {
+        $('ycG').classList.remove('edit');
+        $('ycG').innerHTML = list.map(function (n) { return '<button type="button" class="chip' + (n === v.video ? ' on' : '') + '" data-ycg="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') +
+          (q && !list.length ? '<span class="note" style="margin:0">킵 장부에 없는 이름이에요 · 그대로 저장돼요</span>' : '') +
+          (q ? '' : '<button type="button" class="chip ycfed" id="ycFavEd">✏️ 내 목록</button>');
+        $('ycG').querySelectorAll('[data-ycg]').forEach(function (b) { b.addEventListener('click', function () { v.video = b.dataset.ycg; $('ycVQ').value = v.video; paintV(); }); });
+        if ($('ycFavEd')) $('ycFavEd').addEventListener('click', function () { favEdit = true; paintV(); });
+      }
       s.querySelectorAll('[data-ycv]').forEach(function (b) { b.classList.toggle('on', b.dataset.ycv === (v.video || '') && (b.dataset.ycv !== '' || !v.video)); });
-      $('ycG').querySelectorAll('[data-ycg]').forEach(function (b) { b.addEventListener('click', function () { v.video = b.dataset.ycg; $('ycVQ').value = v.video; paintV(); }); });
     }
     function paintTg() {
       s.querySelectorAll('[data-ycholo]').forEach(function (b) { b.classList.toggle('on', b.dataset.ycholo === v.holo); });
@@ -15415,6 +15454,21 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var box = $('ycSongBox'); box.hidden = !box.hidden; if (box.hidden) return;
       gdSongBox(box, function (f) { $('ycS').value = 'https://drive.google.com/file/d/' + f.id + '/view'; box.hidden = true; songCheck(); });
     });
+    function ycSum() {
+      var el = $('ycSum'); if (!el) return;
+      var fn = ((y.floors || []).filter(function (q) { return q.id === fl; })[0] || {}).name || fl;
+      var wl = when === 'now' ? '바로' : when === 'ready' ? '준비되는 대로' : /^\d{2}:\d{2}$/.test(when) ? when : String(when || '').indexOf('after:') === 0 ? (when.slice(6) ? when.slice(6) + ' 다음' : '○○ 다음') : '';
+      var sv = ($('ycVQ').value || '').trim(), pk = ($('ycPk').value || '').trim(), hl = { 'ㅇ': '홀로 같이', '따로': '홀로 따로', '없이': '홀로 안 함' }[v.holo] || '';
+      var parts = [sv ? sv + (y.teams && y.teams.indexOf(sv) >= 0 ? '팀' : '') + ' 영상' : '', hl, pk ? '피켓 ' + pk : '', v.hammer ? '🔨' : '', v.vvip ? '👑' : '', ($('ycT').value || '').trim() ? '문구 ✓' : '', ($('ycS').value || '').trim() ? '노래 ✓' : ''].filter(String);
+      var st = seat === '전광만' ? '📺 전광만' : seat ? seat : '';
+      el.innerHTML = '<b>' + esc(fn) + ' ' + (st ? esc(st) : '<span class="bad">자리 ?</span>') + '</b> · ' + esc(wl || '순서 ?') + (parts.length ? ' · ' + esc(parts.join(' · ')) : '');
+    }
+    s.addEventListener('click', function () { setTimeout(ycSum, 0); }); s.addEventListener('input', function () { setTimeout(ycSum, 0); }); ycSum();
+    s.querySelectorAll('[data-ycset]').forEach(function (b) { b.addEventListener('click', function () {
+      if (b.dataset.ycset === 'bday') { $('ycPk').value = '생일'; v.holo = 'ㅇ'; paintTg(); if (!$('ycT').value.trim()) $('ycT').focus(); }
+      else if (ycLast) { var lv = ycLast.v || {}; ['video', 'holo', 'picket', 'hammer', 'vvip'].forEach(function (k) { v[k] = lv[k]; }); $('ycVQ').value = lv.video || ''; $('ycPk').value = lv.picket || ''; if (ycLast.text) $('ycT').value = ycLast.text; if (ycLast.song) { $('ycS').value = ycLast.song; $('ycS').dispatchEvent(new Event('input')); } paintV(); paintTg(); if (lv.hammer || lv.vvip) s.querySelector('.ycmore').open = true; $('ycSeat').focus(); }
+      b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 600);
+    }); });
     $('ycSave').addEventListener('click', function () {
       var b = this, m = $('ycMsg');
       v.picket = $('ycPk').value.trim(); v.video = $('ycVQ').value.trim(); v.note = $('ycNote').value.trim(); v.songAt = $('ycSAt').value.trim();
