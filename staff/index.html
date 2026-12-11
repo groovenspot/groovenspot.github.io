@@ -3506,6 +3506,14 @@ body.odon #listArea input, body.odon #listArea textarea, body.odon #sheet input,
 .odrc .odout { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .odrc .odout em { flex: 1; font-style: normal; font-size: 14px; font-weight: 800; color: #3ddc97; } .odrc .odout em.no { color: var(--muted); font-weight: 700; }
 .odrc .odoutb { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #ffb547; background: rgba(255,181,71,.15); color: #ffb547; font-size: 15px; font-weight: 800; } .odrc .odoutb.undo { border-color: var(--line-2); background: none; color: var(--muted); font-size: 13px; } .odrc .odoutb:disabled { opacity: .5; }
 .odrc.gone { border-color: rgba(61,220,151,.25); }
+/* 🍾 술 나간 발주는 날짜 아래 '펼치기' 묶음으로 쏙 (대표 요청 2026-12-12) */
+.odgone { align-self: stretch; margin: 2px 0 8px; border: 1.5px solid rgba(61,220,151,.45); border-radius: 14px; background: rgba(61,220,151,.07); }
+.odgone > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; font-size: 15px; font-weight: 800; color: #3ddc97; cursor: pointer; }
+.odgone > summary::-webkit-details-marker { display: none; }
+.odgone > summary span { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
+.odgone[open] > summary span::after { content: ''; } .odgone > .odgl { padding: 0 8px 4px; }
+.odgone.bump { animation: odbump .55s ease; } @keyframes odbump { 0% { transform: scale(1); } 35% { transform: scale(1.04); background: rgba(61,220,151,.22); } 100% { transform: scale(1); } }
+.odrc.suck { transition: transform .32s ease-in, opacity .32s ease-in; transform: translateY(-40px) scale(.55); opacity: 0; pointer-events: none; }
 .odrc { margin: 8px 0; border-color: rgba(54,211,153,.45); } .odrc .odc-h b { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 700; } .odrc.off { opacity: .6; } .odrc .odinfo { margin: 6px 0 0; }
 .odroom { background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; } .odroom h2 { margin: 0 0 4px; font-size: 16px; } .odroom p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .odc { touch-action: pan-y; } .odc.peek, .odsum.peek { outline: 2px solid var(--g); }
@@ -15613,7 +15621,11 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     L.querySelectorAll('[data-odout]').forEach(function (b) { b.addEventListener('click', function () {
       var id = b.dataset.odout, on = b.dataset.on === '1'; b.disabled = true;
       call({ a: 'od_out', token: state.s.token, id: id, on: on }).then(function (x) {
-        if (x && x.ok && state.chat && state.chat.room === 'order') { (state.chat.orders || []).forEach(function (o) { if (o.id === x.id) { if (x.out) o.out = x.out; else delete o.out; o.outN = x.outN; } }); chatPaint(state.chat, false, true); return; }
+        if (x && x.ok && state.chat && state.chat.room === 'order') { (state.chat.orders || []).forEach(function (o) { if (o.id === x.id) { if (x.out) o.out = x.out; else delete o.out; o.outN = x.outN; } });
+          var card = b.closest('.odrc'), keep = L.scrollTop;
+          var paint = function () { if (x.out) state.odGoneBump = 1; chatPaint(state.chat, false, true); L.scrollTop = keep; };
+          if (card && x.out && !card.closest('.odgone')) { card.classList.add('suck'); setTimeout(paint, 330); } else paint();   // 🍾 위 '펼치기' 묶음으로 쏙 들어가기
+          return; }
         b.disabled = false; if (x && (x.error === 'same' || x.error === 'notfound' || x.error === 'state')) { toast(x.error === 'same' ? '다른 사람이 먼저 눌렀어요. 새로 불러와요.' : x.error === 'state' ? '취소된 발주예요.' : '이미 없는 발주예요.'); chatLoad(); }
         else if (x && x.error) toast(odErr(x));
       }).catch(function () { b.disabled = false; });
@@ -17333,8 +17345,8 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     chatPin(r.room === 'table' ? r.pin || [] : []); chatNotePaint(r);
     if (same && !toEnd) return;
     var near = L.scrollHeight - L.scrollTop - L.clientHeight < 80, day = '', h = '', ro = false;
-    var odq = (r.orders || []).slice(), odOut = function (until) { while (odq.length && (until == null || String(odq[0].okAt).slice(0, 16) <= String(until).slice(0, 16))) h += odRoomCardH(odq.shift()); };   // 💬 발주 대화: 승인 카드를 승인 시각 자리에 끼워 넣기
-    if (odq.length && !r.list.length) h += '<p class="cday">' + esc(tbDayLabel(r.today)) + '</p>';
+    var odGone = (r.orders || []).filter(function (x) { return !!x.out; }), odq = (r.orders || []).filter(function (x) { return !x.out; }), odOut = function (until) { while (odq.length && (until == null || String(odq[0].okAt).slice(0, 16) <= String(until).slice(0, 16))) h += odRoomCardH(odq.shift()); };   // 🍾 술 나간 카드는 아래 '펼치기' 묶음으로   // 💬 발주 대화: 승인 카드를 승인 시각 자리에 끼워 넣기
+    if ((r.orders || []).length && !r.list.length) h += '<p class="cday">' + esc(tbDayLabel(r.today)) + '</p>';
     r.list.forEach(function (m, mi) {
       if (m.day !== day) { day = m.day; h += '<p class="cday">' + esc(tbDayLabel(m.day)) + '</p>'; }
       odOut(m.at);
@@ -17343,8 +17355,14 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       h += '<div class="cm' + (m.mine ? ' me' : '') + (m.me ? ' hit' : '') + (m.req === '🆘긴급모집' && m.ops && m.ops.status === '대기' ? ' urg' : '') + (m.acked ? ' acked' : '') + '" data-cmid="' + esc(m.id) + '">' + (m.mine ? '' : '<i>' + esc(m.who) + nickH(m.who) + (m.org ? '<span class="org">' + esc(m.org) + '</span>' : '') + '</i>') + (m.mine ? (tailT ? '<small>' + (m.seen ? '읽음 ' + m.seen + ' · ' : '') + esc(m.hm) + '</small>' : '') + (ro ? '' : '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>') : '') + (m.text || m.reply ? '<p>' + (m.reply ? '<span class="crep" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.who) + '에게 답장</b><span>' + esc(m.reply.text) + '</span></span>' : '') + chatText(m) + '</p>' : '') + chatMedia(m) + (m.req ? m.req.split('\n').map(function (l) { return '<em class="creq' + (/^⚠️/.test(l) ? ' bad' : '') + '">' + ceIco(esc(l)) + '</em>'; }).join('') : '') + (m.sos ? ceIco('<em class="csos' + (m.sos.status === '해결' ? ' ok' : '') + '">🚨 경호 호출 · ' + (m.sos.status === '호출' ? '출동 대기' : m.sos.status === '출동' ? '🏃 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : m.sos.status === '해결' ? '✅ 해결 ' + esc(m.sos.doneBy) + (m.sos.go.length ? ' · 출동 ' + esc(m.sos.go.map(function (k) { return k.who; }).join(', ')) : '') : '취소됨') + '</em>') : '') + (m.ops ? ceIco('<em class="cops' + (m.ops.status === '확정' ? ' ok' : '') + '">🛎 운영 요청 · ' + esc(m.ops.kind) + ' · ' + (m.ops.status === '확정' ? '✅ 담당 ' + esc(m.ops.took.map(function (k) { return k.who; }).join(', ')) : m.ops.status === '취소' ? '취소됨' : '운영팀 확인 대기' + (m.ops.need > 1 ? ' (' + m.ops.took.length + '/' + m.ops.need + ')' : '')) + '</em>' + (m.ops.status === '대기' && !m.ops.me && opsCrewMe() && !(state.data && state.data.guard) ? '<button type="button" class="copsb" data-copst="' + esc(m.ops.id) + '">✅ 내가 할게요</button>' : '')) : '') + (m.where ? chatWhere(m, r) : '') + (m.ack && m.ack.length ? '<em class="cack">' + ceSvg('check') + ' 확인 · 담당 ' + esc(m.ack[0].who) + ' ' + esc(m.ack[0].hm) + (m.ack.length > 1 ? ' · ' + m.ack.slice(1).map(function (k) { return esc(k.who) + nickH(k.who); }).join(', ') : '') + '</em>' : '') + (m.mine || !tailT ? '' : '<small>' + esc(m.hm) + '</small>') + (!m.mine && r.admin ? '<button type="button" data-chdel="' + esc(m.id) + '" aria-label="지우기">✕</button>' : '') + '</div>';
     });
     odOut(null);
+    if (odGone.length) {   // 첫 날짜 줄 바로 아래에 '✅ 술 나간 발주 N건 · 펼치기'
+      var gH = '<details class="odgone" id="odGone"' + (state.odGoneOpen ? ' open' : '') + '><summary>✅ 술 나간 발주 ' + odGone.length + '건<span>' + (state.odGoneOpen ? '접기 ▲' : '펼치기 ▼') + '</span></summary><div class="odgl">' + odGone.map(odRoomCardH).join('') + '</div></details>';
+      var di = h.indexOf('<p class="cday">'), de = di < 0 ? -1 : h.indexOf('</p>', di);
+      h = de < 0 ? gH + h : h.slice(0, de + 4) + gH + h.slice(de + 4);
+    }
     L.innerHTML = h ? (ro ? '' : '<p class="chint">' + ceIco('두 번 누르면 ✅ 확인 · 꾹 누르면 ↩️ 답장') + '</p>') + h : '<p class="cempty">아직 대화가 없어요.' + (ro ? '' : ' 첫 메시지를 남겨 보세요.') + '</p>';
     oqPaintChat(); chatVoPaint(); odOutBarPaint(r); if (r.room === 'order') odOutBind(L);
+    var odG = $('odGone'); if (odG) { odG.addEventListener('toggle', function () { state.odGoneOpen = odG.open; var sp = odG.querySelector('summary span'); if (sp) sp.textContent = odG.open ? '접기 ▲' : '펼치기 ▼'; }); if (state.odGoneBump) { state.odGoneBump = 0; odG.classList.add('bump'); } }
     // 사진·영상이 늦게 뜨면 길이가 늘어나 맨 아래에서 밀려남 → 방금 맨 아래로 보낸 뒤 8초 동안은 다 뜰 때마다 다시 맨 아래로 (손으로 올리면 멈춤)
     L.querySelectorAll('img, video').forEach(function (el) { var st = function () { if (Date.now() - (state.chatStick || 0) < 8000) L.scrollTop = L.scrollHeight; }; el.addEventListener('load', st); el.addEventListener('loadedmetadata', st); });
     hydrateImgs(L);
