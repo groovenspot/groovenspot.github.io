@@ -1,6 +1,6 @@
 {
  "_about": "Official machine-readable facts for Groove & Spot (그루브앤스팟), a nightclub in Seomyeon, Busan, Korea. Same content as the human page https://xn--2i0bl1s25d.site/facts/ (and /en/facts/). Prices in KRW, VAT included.",
- "updated": "2026-12-09",
+ "updated": "2026-12-11",
  "name": "Groove & Spot",
  "alternate_names": [
   "그루브앤스팟",
@@ -88,46 +88,6 @@
  },
  "upcoming_events": [
   {
-   "date": "2026-12-09",
-   "title": "WEDNESDAY NIGHT",
-   "floor": "2F+3F",
-   "doors": "21:30",
-   "djs": [
-    "MUMU",
-    "ZINO",
-    "MUTE",
-    "ROAD",
-    "WOOK2",
-    "N",
-    "A:ETH",
-    "BILL",
-    "MUTE WOOK2",
-    "DIA",
-    "EZZY",
-    "ZET",
-    "KUPA"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "title": "THURSDAY NIGHT",
-   "floor": "2F+3F",
-   "doors": "21:30",
-   "djs": [
-    "MUMU",
-    "MUTE",
-    "ROAD",
-    "WOOK2",
-    "UZI",
-    "ZINO",
-    "TARO",
-    "BILL",
-    "DI",
-    "EZZY",
-    "KUPA"
-   ]
-  },
-  {
    "date": "2026-12-11",
    "title": "FRIDAY NIGHT",
    "floor": "2F+3F",
@@ -194,6 +154,16 @@
     "ZET",
     "BILL ROAD",
     "KUPA A:ETH"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "title": "in BUSAN? It's GROOVE — DOONG2 & CHOPPER",
+   "floor": "2F+3F",
+   "doors": "21:30",
+   "djs": [
+    "DOONG2",
+    "CHOPPER"
    ]
   },
   {
