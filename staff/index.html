@@ -2789,6 +2789,12 @@ html:where([data-theme="light"]) .dj-ls li.mine b::after, html:where([data-theme
 .msa-l summary::-webkit-details-marker { display: none; }
 .msa-l summary i { font-style: normal; font-weight: 900; color: var(--muted); } .msa-l summary small { color: var(--muted); font-weight: 700; margin-left: 4px; }
 .msa-l details[open] { padding-bottom: 12px; }
+.bq-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.bq-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.bq-list li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.bq-list li.bq-off { opacity: .65; } .bq-list small { color: var(--muted); }
+.bq-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; } .bq-act .btn { min-height: 44px; }
+.eq small { display: block; color: var(--muted); font-weight: 400; }
 .msa-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .msa-log li { padding: 8px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; } .msa-log small { color: var(--muted); }
 .msu label { display: block; font-weight: 800; font-size: 14px; margin: 12px 0 4px; }
@@ -8387,6 +8393,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function renderBoard(area, d) {
     if (state.bview === 'post' && state.bpost) return renderPost(area, d);
     if (state.bview === 'edit' && state.comp) return renderCompose(area, d);
+    if (state.bview === 'queue' && d.admin) return renderQueue(area, d);
     state.bview = 'list';
     var b = d.board || { teams: [], posts: {}, write: [] }, teams = b.teams;
     if (teams.indexOf(state.bteam) < 0) state.bteam = (teams.indexOf(d.team) >= 0 ? d.team : teams[0]) || '';
@@ -8396,7 +8403,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       return '<button type="button" data-bt="' + esc(x) + '" aria-pressed="' + (x === t) + '">' + esc(cmNoEmo(bName(x))) + (n ? ' <span class="n">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     h += '<div class="bhead"><div><h1>' + esc(cmNoEmo(bName(t))) + '</h1><p class="sub">' + esc(bDesc(t, d)) + '</p></div>' +
-      ((b.write || []).indexOf(t) >= 0 ? '<button class="btn btn-hot" id="bNew" type="button">' + cmIco('pen') + '글쓰기</button>' : '') + '</div>';
+      '<div class="bq-btns">' + (d.admin ? '<button class="btn" id="bQueue" type="button">⏰ 예약 글</button>' : '') + ((b.write || []).indexOf(t) >= 0 ? '<button class="btn btn-hot" id="bNew" type="button">' + cmIco('pen') + '글쓰기</button>' : '') + '</div></div>';
     h += '<div class="btags cmseg" role="group" aria-label="말머리">' + [''].concat(TAGS).map(function (g) {
       return '<button type="button" data-tag="' + esc(g) + '" aria-pressed="' + (g === state.btag) + '">' + (g ? esc(g) : '전체') + '</button>';
     }).join('') + '</div>';
@@ -8420,6 +8427,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     area.querySelectorAll('[data-tag]').forEach(function (x) { x.addEventListener('click', function () { state.btag = x.dataset.tag; render(); }); });
     area.querySelectorAll('[data-pid]').forEach(function (x) { x.addEventListener('click', function () { openPost(x.dataset.pid); }); });
     if ($('bRetry')) $('bRetry').addEventListener('click', function () { state.bview = 'edit'; render(); if ($('eMsg')) $('eMsg').textContent = state.sendErr; });
+    if ($('bQueue')) $('bQueue').addEventListener('click', function () { state.bview = 'queue'; state.bq = null; render(); });
     if ($('bNew')) $('bNew').addEventListener('click', function () {
       state.comp = { team: t, tag: t === '전체' ? '공지' : '자유', title: '', text: '', pin: false, must: false, keep: [], add: [], editId: '', pollOn: false, poll: null };
       state.bview = 'edit'; render(); window.scrollTo(0, 0);
@@ -8768,6 +8776,34 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       im.src = url;
     });
   }
+  // ⏰ 예약 글 (대표만): 예약 목록 · 수정 · 취소
+  function bqErr(r) { return ({ when: '예약 게시 시각을 확인해 주세요. (지금보다 뒤, 60일 안)', state: '이미 올라갔거나 취소된 글이에요.', many: '예약 글이 너무 많아요. (30개까지)', notfound: '예약 글을 못 찾았어요.', forbidden: '대표님만 쓸 수 있어요.', poll_close: '투표 마감을 확인해 주세요. (예약 게시 시각보다 뒤, 30일 안)', photo: '예약 글에는 사진을 못 붙여요.' })[r.error] || bErr(r); }
+  function renderQueue(area, d) {
+    var L = state.bq, h = '<button class="btn back" id="qBack" type="button">← 게시판</button><h1>⏰ 예약 글</h1><p class="sub">정한 시각에 대표님 이름으로 자동으로 올라가요. 그전까지 직원에게는 안 보여요.</p>';
+    if (!L) h += '<p class="note" id="qLoad">불러오는 중…</p>';
+    else if (!L.length) h += '<p class="note" id="qNone">예약한 글이 없어요. 글쓰기에서 ⏰ 예약 게시 시각을 넣으면 여기에 쌓여요.</p>';
+    else h += '<ul class="bq-list" id="qList">' + L.map(function (x) {
+      var st = x.state === '예약' ? '⏰ ' + x.at + ' 게시 예정' : x.state === '게시됨' ? '✅ ' + x.at + ' 올라감' : x.state === '취소' ? '🚫 취소됨 (' + x.at + ')' : '⚠️ 못 올라감 (' + x.at + ') — ' + bqErr({ error: x.why });
+      return '<li class="bq-' + (x.state === '예약' ? 'on' : 'off') + '"><b>' + esc(st) + '</b><span>[' + esc(x.tag) + '] ' + esc(x.title || (x.text || '').split('\n')[0].slice(0, 40)) + (x.poll ? ' · 🗳 투표 (마감 ' + esc(x.poll.close) + ')' : '') + '</span><small>' + esc(bName(x.team)) + (x.must ? ' · 필독' : '') + (x.pin ? ' · 고정' : '') + (x.edited ? ' · 고침 ' + esc(x.edited) : '') + '</small>' +
+        (x.state === '예약' ? '<div class="bq-act"><button type="button" class="btn" data-bqe="' + esc(x.id) + '">고치기</button><button type="button" class="btn" data-bqd="' + esc(x.id) + '">예약 취소</button></div>' : x.state === '게시됨' && x.post ? '<div class="bq-act"><button type="button" class="btn" data-bqo="' + esc(x.post) + '">올라간 글 보기</button></div>' : '') + '</li>';
+    }).join('') + '</ul>';
+    h += '<p class="msg" id="qMsg" role="alert"></p>';
+    area.innerHTML = h;
+    $('qBack').addEventListener('click', function () { state.bview = 'list'; render(); });
+    if (!L) call({ a: 'bq_list', token: state.s.token }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); state.bq = r.ok ? r.list : []; if (!r.ok && $('qMsg')) return void ($('qLoad').textContent = bqErr(r)); if (state.tab === 'board' && state.bview === 'queue') render(); }).catch(function () { if ($('qLoad')) $('qLoad').textContent = '연결이 안 돼요. 다시 열어 주세요.'; });
+    area.querySelectorAll('[data-bqe]').forEach(function (btn) { btn.addEventListener('click', function () {
+      var x = (state.bq || []).filter(function (y) { return y.id === btn.dataset.bqe; })[0]; if (!x) return;
+      state.comp = { team: x.team, tag: x.tag, title: x.title, text: x.text, pin: x.pin, must: x.must, keep: [], add: [], editId: '', queueId: x.id, when: x.at.replace(' ', 'T'), pollOn: !!x.poll,
+        poll: x.poll ? { anon: x.poll.anon, reveal: x.poll.reveal, close: String(x.poll.close).replace(' ', 'T'), qs: x.poll.qs.map(function (q) { return { q: q.q, o: q.o.slice() }; }) } : null };
+      state.bview = 'edit'; render(); window.scrollTo(0, 0);
+    }); });
+    area.querySelectorAll('[data-bqd]').forEach(function (btn) { btn.addEventListener('click', function () {
+      if (!armed(btn, '예약 취소')) return;
+      btn.disabled = true;
+      call({ a: 'bq_del', token: state.s.token, id: btn.dataset.bqd }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); if (!r.ok) { $('qMsg').textContent = bqErr(r); btn.disabled = false; return; } state.bq = r.list; render(); toast('예약을 취소했어요'); }).catch(function () { $('qMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; btn.disabled = false; });
+    }); });
+    area.querySelectorAll('[data-bqo]').forEach(function (btn) { btn.addEventListener('click', function () { openPost(btn.dataset.bqo); }); });
+  }
   function renderCompose(area, d) {
     var c = state.comp, b = d.board || { write: [], mod: [] }, isNew = !c.editId, mod = (b.mod || []).indexOf(c.team) >= 0;
     var h = '<button class="btn back" id="eBack" type="button">← 취소</button><h1>' + (isNew ? '글쓰기' : '글 고치기') + '</h1>';
@@ -8782,9 +8818,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       c.add.map(function (x, i) { return '<span class="ph"><img class="pv-local" src="' + esc(x.url) + '" alt=""><button type="button" data-ra="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') +
       (c.keep.length + c.add.length < 3 ? '<label class="addph">📷 사진<input type="file" id="eFile" accept="image/*" multiple hidden></label>' : '') + '</div>';
     if (isNew && mod) h += '<div class="echk"><label><input type="checkbox" id="ePin"' + (c.pin ? ' checked' : '') + '> 📌 맨 위 고정</label><label><input type="checkbox" id="eMust"' + (c.must ? ' checked' : '') + '> 필독 (읽음 확인)</label></div>';
+    if (isNew && d.admin) h += '<label class="eq">⏰ 예약 게시 <small>비우면 바로 올라가요 · 정한 시각까지 직원에게 안 보여요 · 사진은 못 붙여요</small><input type="datetime-local" id="eWhen" value="' + esc(c.when || '') + '"></label>';
     var pollOk = isNew && mod && d.poll === true && c.tag === '공지';   // 🗳 투표 붙이기: 서버 스위치가 켜져 있고 공지 글(팀장·대표)일 때만
     if (pollOk) h += plComposeH(c);
-    h += '<button class="btn btn-hot" id="eBtn" type="submit">' + (isNew ? '올리기' : '저장') + '</button><p class="msg" id="eMsg" role="alert"></p></form>';
+    h += '<button class="btn btn-hot" id="eBtn" type="submit">' + (c.queueId ? '예약 고치기' : isNew ? '올리기' : '저장') + '</button><p class="msg" id="eMsg" role="alert"></p></form>';
     area.innerHTML = h;
     hydrateImgs(area);
     var ta = $('eText'); ta.value = c.text;
@@ -8792,6 +8829,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       c.title = $('eTitle').value; c.text = ta.value; c.tag = $('eTag').value;
       if ($('eTeam')) c.team = $('eTeam').value;
       if ($('ePin')) c.pin = $('ePin').checked;
+      if ($('eWhen')) { if (c.when !== $('eWhen').value && $('eMsg')) $('eMsg').textContent = ''; c.when = $('eWhen').value; if ($('eBtn')) $('eBtn').textContent = c.queueId ? '예약 고치기' : c.when ? '예약하기' : '올리기'; }
       if ($('eMust')) c.must = $('eMust').checked;
       if ($('ePl')) { c.pollOn = $('ePl').checked; if (c.pollOn && !c.poll) c.poll = plNew(); plSync(c); }
       $('eCnt').textContent = ta.value.length + ' / 2000';
@@ -8808,7 +8846,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       area.querySelectorAll('[data-pqd]').forEach(function (x) { x.addEventListener('click', function () { sync(); if (c.poll.qs.length > 1) c.poll.qs.splice(+x.dataset.pqd, 1); render(); }); });
       if ($('plAddQ')) $('plAddQ').addEventListener('click', function () { sync(); if (c.poll.qs.length < 5) c.poll.qs.push({ q: '', o: ['', ''] }); render(); });
     }
-    $('eBack').addEventListener('click', function () { state.comp = null; state.bview = c.editId ? 'post' : 'list'; render(); });
+    $('eBack').addEventListener('click', function () { state.comp = null; state.bview = c.queueId ? 'queue' : c.editId ? 'post' : 'list'; render(); });
     area.querySelectorAll('[data-rk]').forEach(function (x) { x.addEventListener('click', function () { c.keep = c.keep.filter(function (id) { return id !== x.dataset.rk; }); render(); }); });
     area.querySelectorAll('[data-ra]').forEach(function (x) { x.addEventListener('click', function () { c.add.splice(+x.dataset.ra, 1); render(); }); });
     if ($('eFile')) $('eFile').addEventListener('change', function () {
@@ -8822,6 +8860,21 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var msg = $('eMsg');
       if (!c.text.trim()) { msg.textContent = '내용을 넣어 주세요.'; return ta.focus(); }
       var pb = null; if (pollOk && c.pollOn && c.poll) { pb = plBody(c); if (pb.err) { msg.textContent = pb.err; return; } }
+      if (isNew && (c.when || c.queueId)) {   // ⏰ 예약 게시 (대표만): 게시판이 아니라 예약 목록에 저장 → 그 시각에 서버가 올림
+        var wm = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(c.when || '');
+        if (!wm) { msg.textContent = '예약 게시 시각을 넣어 주세요.'; return; }
+        if (new Date(c.when).getTime() <= Date.now()) { msg.textContent = '예약 게시 시각이 이미 지났어요.'; return; }
+        if (c.add.length) { msg.textContent = '예약 글에는 사진을 못 붙여요. 사진을 빼 주세요.'; return; }
+        if (pb && pb.poll && pb.poll.close <= wm[1] + ' ' + wm[2]) { msg.textContent = '투표 마감은 예약 게시 시각보다 뒤여야 해요.'; return; }
+        var qb = { a: c.queueId ? 'bq_edit' : 'bq_add', token: state.s.token, at: wm[1] + ' ' + wm[2], team: c.team, tag: c.tag, title: c.title, text: c.text, pin: !!c.pin, must: !!c.must };
+        if (c.queueId) qb.id = c.queueId; if (pb && pb.poll) qb.poll = pb.poll;
+        $('eBtn').disabled = true; msg.textContent = '';
+        return call(qb).then(function (r) {
+          if (r.error === 'auth') return toLogin(AUTH_OUT);
+          if (!r.ok) { msg.textContent = bqErr(r); $('eBtn').disabled = false; return; }
+          state.bq = r.list; state.comp = null; state.bview = 'queue'; render(); toast('⏰ ' + qb.at + ' 에 올라가요');
+        }).catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; $('eBtn').disabled = false; });
+      }
       $('eBtn').disabled = true; msg.textContent = c.add.length ? '사진 올리는 중…' : '';
       var photos = c.add.map(function (x) { return { type: x.type, data: x.data }; });
       var body = isNew ? { a: 'post', team: c.team, tag: c.tag, title: c.title, text: c.text, pin: !!c.pin, must: !!c.must, photos: photos }
