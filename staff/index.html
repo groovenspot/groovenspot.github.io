@@ -6750,7 +6750,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     return h;
   }
   // 📐 채점 기준 (2026-12-12): 자동 집계 주의 배점을 대표가 주마다 바꿈(score_rule) — 바꾸면 그 주부터 새 기준으로 다시 계산 · 버전 기록
-  var MS_RULE_F = [['운영', 'ops', '운영 요청 처리'], ['운영', 'call', '콜 응답'], ['영업', 'guest', '게스트 유치'], ['영업', 'call', '콜 응답'], ['영업', 'ops', '지원'], ['DJ', 'blind', '블라인드 평가'], ['DJ', 'due', '업무 마감']];
+  var MS_RULE_F = [['운영', 'ops', '운영 요청 처리'], ['운영', 'call', '콜 응답'], ['영업', 'guest', '게스트 유치'], ['영업', 'call', '콜 응답'], ['영업', 'ops', '지원'], ['DJ', 'blind', '블라인드 평가'], ['DJ', 'due', '업무 마감'], ['DJ', 'hype', '하입 (라운지 앱 출시 후)']];
   function msRuleH(r) {
     var R = r.rule; if (!R || !R.w) return '';
     var h = '<h2 class="sec">📐 채점 기준 <small class="secs">' + (R.v ? '버전 ' + esc(R.v) + ' · ' + esc(R.by) + ' · ' + esc(R.at) : '기본값') + '</small></h2>';
@@ -6758,7 +6758,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<div class="msr">' + ['운영', '영업', 'DJ'].map(function (pt) {
       return '<fieldset><legend>' + pt + '</legend>' + MS_RULE_F.filter(function (f) { return f[0] === pt; }).map(function (f) {
         return '<label>' + esc(f[2]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="' + f[0] + '|' + f[1] + '" value="' + esc((R.w[pt] || {})[f[1]]) + '"></label>';
-      }).join('') + (pt === 'DJ' ? '<small>블라인드 평가는 아래 🎧 DJ 블라인드 점수에 넣은 값으로 계산해요</small>' : '') + '</fieldset>';
+      }).join('') + (pt === 'DJ' ? '<small>블라인드 평가는 아래 🎧 DJ 블라인드 점수에 넣은 값으로 계산해요 · 하입은 앱 출시 전이라 집계 준비 중(배점만 미리 적어 둘 수 있어요)</small>' : '') + '</fieldset>';
     }).join('') + '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 마지막에 파트 평균 맞춤</label>' +
       '<p class="note" style="margin:0">배점 0 = 그 항목 끔 · 업무 배점은 그대로 더해져요 · 바꾸면 ' + esc(msRange(r.week)) + ' 주부터 새 기준으로 다시 계산돼요.</p>' +
       '<button type="button" class="btn btn-hot" id="msrSave" data-week="' + esc(r.week) + '">이 기준으로 다시 계산</button></div>';
