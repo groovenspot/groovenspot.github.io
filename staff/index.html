@@ -6759,10 +6759,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       return '<fieldset><legend>' + pt + '</legend>' + MS_RULE_F.filter(function (f) { return f[0] === pt; }).map(function (f) {
         return '<label>' + esc(f[2]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="' + f[0] + '|' + f[1] + '" value="' + esc((R.w[pt] || {})[f[1]]) + '"></label>';
       }).join('') + (pt === 'DJ' ? '<small>블라인드 평가는 아래 🎧 DJ 블라인드 점수에 넣은 값으로 계산해요 · 하입은 앱 출시 전이라 집계 준비 중(배점만 미리 적어 둘 수 있어요)</small>' : '') + '</fieldset>';
-    }).join('') + '<fieldset><legend>점수 폭</legend>' + [['base', '기본 점수 (모두 같음)'], ['span', '본업 만점 (파트 공통)'], ['tpCap', '업무 배점 한 주 상한']].map(function (f) {
+    }).join('') + '<fieldset><legend>점수 폭</legend>' + [['base', '기본 점수 (모두 같음)'], ['span', '본업 만점 (파트 1등 점수)'], ['tpCap', '업무 배점 한 주 상한']].map(function (f) {
         return '<label>' + esc(f[1]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="_|' + f[0] + '" value="' + esc(R.w[f[0]]) + '"></label>';
-      }).join('') + '<small>총점 = 기본 점수 + 본업(파트 배점을 본업 만점으로 환산) + 업무 배점(상한까지) ± 파트 평균 맞춤 ± 대표 보정</small></fieldset>' +
-      '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 마지막에 파트 평균 맞춤</label>' +
+      }).join('') + '<small>총점 = 기본 점수 + 본업(같은 파트 안 등수 — 어느 파트든 1등이 본업 만점) + 업무 배점(상한까지) ± 대표 보정 · 위 파트별 배점은 본업 합계(등수를 정하는 값)에 쓰여요</small></fieldset>' +
+      '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 마지막에 파트 평균 맞춤 (본업을 등수로 매겨서 보통 꺼 둬요)</label>' +
       '<p class="note" style="margin:0">배점 0 = 그 항목 끔 · 업무 배점은 그대로 더해져요 · 바꾸면 ' + esc(msRange(r.week)) + ' 주부터 새 기준으로 다시 계산돼요.</p>' +
       '<button type="button" class="btn btn-hot" id="msrSave" data-week="' + esc(r.week) + '">이 기준으로 다시 계산</button></div>';
     if (r.ruleAuto) {
