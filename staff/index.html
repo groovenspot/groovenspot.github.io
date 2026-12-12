@@ -2780,6 +2780,7 @@ html:where([data-theme="light"]) .dj-ls li.mine b::after, html:where([data-theme
 .sa-r { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; } .sa-r .sap-in { flex: 1 1 180px; min-width: 0; } .sa-r .btn { flex: none; width: auto; }
 .kfil.msk { flex-wrap: wrap; overflow-x: visible; }
 .msa-up { width: 100%; min-height: 48px; margin: 12px 0 0; }
+.msr { display: grid; gap: 10px; } .msr fieldset { border: 1px solid var(--line, rgba(255,255,255,.14)); border-radius: 12px; padding: 8px 10px; margin: 0; display: grid; gap: 6px; } .msr legend { font-weight: 700; padding: 0 6px; } .msr label { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .msr input[type=number] { width: 84px; flex: none; text-align: right; } .msr .msr-fit { justify-content: flex-start; } .msr .msr-fit input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; } .msr small { opacity: .7; } .msr > label select, .msj select, .msj input[type=text] { flex: 1 1 auto; min-width: 0; max-width: 62%; }
 .msa-w { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
 .msa-w select { flex: 1 1 160px; min-width: 0; } .msa-w .btn { flex: none; width: auto; }
 .msa-l { display: grid; gap: 6px; }
@@ -2788,6 +2789,12 @@ html:where([data-theme="light"]) .dj-ls li.mine b::after, html:where([data-theme
 .msa-l summary::-webkit-details-marker { display: none; }
 .msa-l summary i { font-style: normal; font-weight: 900; color: var(--muted); } .msa-l summary small { color: var(--muted); font-weight: 700; margin-left: 4px; }
 .msa-l details[open] { padding-bottom: 12px; }
+.bq-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.bq-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.bq-list li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.bq-list li.bq-off { opacity: .65; } .bq-list small { color: var(--muted); }
+.bq-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; } .bq-act .btn { min-height: 44px; }
+.eq small { display: block; color: var(--muted); font-weight: 400; }
 .msa-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .msa-log li { padding: 8px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; } .msa-log small { color: var(--muted); }
 .msu label { display: block; font-weight: 800; font-size: 14px; margin: 12px 0 4px; }
@@ -6640,10 +6647,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     if (!r) return h + (q.busy ? '<p class="load" role="status">불러오는 중…</p>' : '<p class="msnone" role="status">점수를 불러오지 못했어요. <button type="button" class="link" id="msRetry">다시 불러오기</button></p>') + '</section>';
     if (!r.week) return h + '<p class="msnone">아직 올라온 점수표가 없어요.<br>매주 점수표가 올라오면 여기에서 볼 수 있어요.</p></section>';
     var m = r.mine, now = r.week === r.latest;
-    if (m) h += '<div class="msc-big"><div><small>총점</small><b>' + esc(msN(m.total)) + '<i>점</i></b></div><div><small>내 순위</small><b>' + esc(msN(m.rank)) + '<i>위 / ' + esc(msN(r.of)) + '명 중</i></b></div></div>' +
+    if (m) h += '<div class="msc-big"><div><small>총점</small><b>' + esc(msN(m.total)) + '<i>점</i></b></div><div><small>내 순위</small><b>' + (m.nr ? '–<i>본업 기록이 없어 순위에서 빠졌어요</i>' : esc(msN(m.rank)) + '<i>위 / ' + (r.scope ? esc(r.scope) + ' ' : '') + esc(msN(r.of)) + '명 중</i>') + '</b></div></div>' +
       (m.items && m.items.length ? '<h3>항목별 점수와 근거</h3>' + (m.items.some(msHasX) ? '<p class="msx-hint" id="msHint">항목을 누르면 상세 내역이 열려요</p>' : '') + msItemsH(m.items, 'me|' + r.week) : '');
     else h += '<p class="msnone" id="msNone">' + (now ? '이번 주 점수 대상이 아니에요.' : '이 주는 점수 대상이 아니었어요.') + '</p>';
-    if (r.top && r.top.length) h += '<h3>🏅 상위 ' + r.top.length + '명</h3>' + msTopH(r.top, m);
+    if (r.top && r.top.length) h += '<h3>🏅 ' + (r.scope ? esc(r.scope) + ' ' : '') + '상위 ' + r.top.length + '명</h3>' + msTopH(r.top, m);
     if (r.past && r.past.length) h += '<h3>지난 주 <small>최근 ' + r.past.length + '주</small></h3><div class="msp">' + r.past.map(function (p) {
       return '<button type="button" data-msw="' + esc(p.week) + '" aria-pressed="' + (p.week === r.week) + '"><small>' + esc(msRange(p.week, p.to)) + '</small><b>' + (p.none ? '대상 아님' : esc(msN(p.total)) + '점 · ' + esc(msN(p.rank)) + '위/' + esc(msN(p.of)) + '명') + '</b></button>';
     }).join('') + '</div>';
@@ -6736,16 +6743,62 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     h += '<h2 class="sec">올린 점수표</h2>';
     if (!r.weeks.length) h += '<p class="empty">아직 올린 점수표가 없어요.</p>';
     else {
-      h += '<div class="msa-w"><select id="msaWeek" aria-label="주 고르기">' + r.weeks.map(function (w) { return '<option value="' + esc(w.week) + '"' + (w.week === r.week ? ' selected' : '') + '>' + esc(msRange(w.week, w.to)) + ' · ' + w.n + '명</option>'; }).join('') + '</select>' +
+      h += '<div class="msa-w"><select id="msaWeek" aria-label="주 고르기">' + r.weeks.map(function (w) { return '<option value="' + esc(w.week) + '"' + (w.week === r.week ? ' selected' : '') + '>' + esc(msRange(w.week, w.to)) + ' · ' + w.n + '명' + (w.auto ? ' · 자동 집계' : '') + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="btn btn-bad" id="msaDel" data-week="' + esc(r.week) + '">이 주 지우기</button></div>' +
         '<div class="msa-l">' + r.rows.map(function (x) {
-          return '<details><summary><i>' + esc(msN(x.rank)) + '위</i><b>' + esc(x.name) + '<small>' + esc(x.part) + (x.key ? '' : ' · ⚠️ 계정 없음') + '</small></b><span>' + esc(msN(x.total)) + '점</span></summary>' + (x.items.length ? msItemsH(x.items, 'adm|' + r.week + '|' + x.name) : '<p class="note" style="margin:0">항목이 없어요.</p>') + '</details>';
+          return '<details><summary><i>' + (x.nr ? '–' : esc(msN(x.rank)) + '위') + '</i><b>' + esc(x.name) + '<small>' + esc(x.grp || x.part) + (x.nr ? ' · 본업 기록 없음(순위 제외)' : '') + (x.key ? '' : ' · ⚠️ 계정 없음') + '</small></b><span>' + esc(msN(x.total)) + '점</span></summary>' + (x.items.length ? msItemsH(x.items, 'adm|' + r.week + '|' + x.name) : '<p class="note" style="margin:0">항목이 없어요.</p>') + '</details>';
         }).join('') + '</div>';
+      h += msRuleH(r);
     }
     h += '<h2 class="sec">올린 이력</h2>' + (r.log.length ? '<ul class="msa-log">' + r.log.map(function (l) {
       return '<li><b>' + esc(msRange(l.week)) + '</b> · ' + (l.kind === 'del' ? '지움 ' : '올림 ') + l.n + '명' + (l.warn ? ' · ⚠️ 경고 ' + l.warn : '') + '<br><small>' + esc(l.by) + ' · ' + esc(l.at) + '</small></li>';
     }).join('') + '</ul>' : '<p class="empty">아직 이력이 없어요.</p>');
     return h;
+  }
+  // 📐 채점 기준 (2026-12-12): 자동 집계 주의 배점을 대표가 주마다 바꿈(score_rule) — 바꾸면 그 주부터 새 기준으로 다시 계산 · 버전 기록
+  var MS_RULE_F = [['운영', 'ops', '요청·연출 처리 (일별 점수 합)'], ['운영', 'serve', '손님 응대 (콜 받음 + 위치 3분 답)'], ['운영', 'gr', '게스트·단골'], ['영업', 'guest', '게스트 유치'], ['영업', 'sold', '판매 갯수 (금액은 안 봄)'], ['영업', 'call', '콜 응답률'], ['영업', 'ops', '지원 (요청·연출 처리)'], ['영업', 'reg', '단골 재방문'], ['영업', 'where', '손님 위치 3분 답'], ['DJ', 'blind', '블라인드 평가'], ['DJ', 'jg', '연출 준비 (전광)'], ['DJ', 'duty', '조명 당번 (타임표)'], ['DJ', 'task', 'DJ 업무 처리 (업무사항)'], ['DJ', 'hype', '하입 (앱 출시 후)']];
+  function msRuleH(r) {
+    var R = r.rule; if (!R || !R.w) return '';
+    var h = '<h2 class="sec">📐 채점 기준 <small class="secs">' + (R.v ? '버전 ' + esc(R.v) + ' · ' + esc(R.by) + ' · ' + esc(R.at) : '기본값') + '</small></h2>';
+    if (!r.ruleAuto) h += '<p class="note" style="margin:0 0 8px">이 주는 직접 올린 점수표라 아래 배점이 쓰이지 않아요. 자동 집계 주에만 쓰여요.</p>';
+    h += '<div class="msr">' + ['운영', '영업', 'DJ'].map(function (pt) {
+      return '<fieldset><legend>' + pt + '</legend>' + MS_RULE_F.filter(function (f) { return f[0] === pt; }).map(function (f) {
+        return '<label>' + esc(f[2]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="' + f[0] + '|' + f[1] + '" value="' + esc((R.w[pt] || {})[f[1]]) + '"></label>';
+      }).join('') + (pt === 'DJ' ? '<small>블라인드 평가는 아래 🎧 DJ 블라인드 점수에 넣은 값으로 계산해요 · 하입은 앱 출시 전이라 아직 점수에 안 들어가요</small>' : pt === '영업' ? '<small>영업은 세 팀을 같은 잣대로 채점하고 순위만 팀별로 매겨요</small>' : '') + '</fieldset>';
+    }).join('') + '<fieldset><legend>점수 폭</legend>' + [['base', '기본 점수 (모두 같음)'], ['span', '본업 1등 점수'], ['low', '본업 꼴찌 점수 (기록 있는 사람)'], ['att', '근태 만점'], ['grace', '지각 봐주는 시간(분)'], ['due', '업무 마감 만점'], ['tpCap', '업무 마감 + 업무 배점 상한']].map(function (f) {
+        return '<label>' + esc(f[1]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="_|' + f[0] + '" value="' + esc(R.w[f[0]]) + '"></label>';
+      }).join('') + '<small>총점 = 기본 + 본업(같은 역할 안 등수 — 1등 ~ 기록 있는 꼴찌) + 근태 + 업무 마감·업무 배점(합쳐 상한까지) ± 대표 보정 · 위 역할별 배점은 본업 합계(등수를 정하는 값)에 쓰이고, 기회가 없던 항목은 빼고 계산해요 · 그 주 본업 기록이 없는 사람은 순위에서 빠져요</small></fieldset>' +
+      '<label>순위 보기<select id="msrRank"><option value="part"' + (R.w.rankBy !== 'all' ? ' selected' : '') + '>묶음별 (운영 · 클로버 · 아룬 · 고트 · DJ 따로)</option><option value="all"' + (R.w.rankBy === 'all' ? ' selected' : '') + '>전체 한 줄</option></select></label>' +
+      '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 파트 평균 맞춤 (직접 올린 점수표 주에만 쓰여요)</label>' +
+      '<p class="note" style="margin:0">배점 0 = 그 항목 끔 · 업무 배점은 그대로 더해져요 · 바꾸면 ' + esc(msRange(r.week)) + ' 주부터 새 기준으로 다시 계산돼요.</p>' +
+      '<button type="button" class="btn btn-hot" id="msrSave" data-week="' + esc(r.week) + '">이 기준으로 다시 계산</button></div>';
+    if (r.ruleAuto) {
+      var J = r.adj || [];
+      h += '<h2 class="sec">✏️ 대표 보정 <small class="secs">' + (J.length ? J.length + '명' : '없음') + '</small></h2>' +
+        '<p class="note" style="margin:0 0 8px">이 주 점수에서 한 사람을 −20~+20점 보정해요. 사유는 그 직원의 내 점수에 그대로 보여요. 0점으로 저장하면 보정이 없어져요.</p>' +
+        '<div class="msr msj"><label>직원<select id="msjName">' + r.rows.map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + ' · ' + esc(x.part) + ' · ' + esc(msN(x.total)) + '점</option>'; }).join('') + '</select></label>' +
+        '<label>보정 점수<input type="number" inputmode="decimal" min="-20" max="20" step="0.5" id="msjPts" placeholder="예: -3"></label>' +
+        '<label>사유<input type="text" id="msjWhy" maxlength="100" placeholder="직원에게 보여요"></label>' +
+        '<button type="button" class="btn" id="msjSave" data-week="' + esc(r.week) + '">보정 저장</button></div>' +
+        (J.filter(function (a) { return a.pts; }).length ? '<ul class="msa-log">' + J.filter(function (a) { return a.pts; }).map(function (a) { return '<li><b>' + esc(a.name) + '</b> · ' + (a.pts > 0 ? '+' : '') + esc(a.pts) + '점 · ' + esc(a.why) + '<br><small>' + esc(a.by) + ' · ' + esc(a.at) + '</small></li>'; }).join('') + '</ul>' : '');
+      var LD = r.rows.filter(function (x) { return msLeadIt(x); });
+      if (LD.length) h += '<h2 class="sec">👔 운영 팀장 평가 <small class="secs">' + LD.length + '명</small></h2>' +
+        '<p class="note" style="margin:0 0 8px">운영 팀장은 앱에 남는 본업 기록이 없어서 대표님이 본업 점수(0~' + esc(R.w.span) + ')를 직접 넣어요. 비우고 저장하면 지워져요.</p>' +
+        LD.map(function (x) { var it = msLeadIt(x); return '<div class="msr msj msl"><label>' + esc(x.name) + '<input type="number" inputmode="decimal" min="0" max="' + esc(R.w.span) + '" step="0.5" data-mslead="' + esc(x.name) + '" value="' + (it.score == null ? '' : esc(it.score)) + '" placeholder="평가 전"></label><button type="button" class="btn" data-msleadsave="' + esc(x.name) + '" data-week="' + esc(r.week) + '">저장</button></div>'; }).join('');
+    }
+    var B = r.blind || [];
+    h += '<h2 class="sec">🎧 DJ 블라인드 점수 <small class="secs">' + (B.length ? B.length + '명 · 마지막 ' + esc(B.reduce(function (m, x) { return x.at > m ? x.at : m; }, '')) : '아직 없음') + '</small></h2>' +
+      '<p class="note" style="margin:0 0 8px">한 줄에 한 명씩 <b>이름 점수</b>(0~100)로 적거나 붙여넣어 주세요. 다음 블라인드 결과를 넣을 때까지 매주 이 값이 DJ 본업 점수로 쓰여요. 적지 않은 사람은 예전 값 그대로예요.</p>' +
+      '<textarea id="msbText" rows="' + Math.max(4, Math.min(14, B.length + 1)) + '" spellcheck="false" aria-label="DJ 블라인드 점수">' + esc(B.map(function (x) { return x.name + ' ' + x.score; }).join('\n')) + '</textarea>' +
+      '<button type="button" class="btn" id="msbSave" data-week="' + esc(r.week) + '">블라인드 점수 저장</button>';
+    if ((r.ruleLog || []).length) h += '<ul class="msa-log">' + r.ruleLog.map(function (l) { return '<li><b>버전 ' + esc(l.v) + '</b> · ' + esc(msRange(l.week)) + ' 주부터<br><small>' + esc(l.by) + ' · ' + esc(l.at) + '</small></li>'; }).join('') + '</ul>';
+    return h;
+  }
+  function msLeadIt(x) { return (x.items || []).filter(function (i) { return i.lead; })[0] || null; }
+  function msRuleRead(area) {
+    var w = { '운영': {}, '영업': {}, 'DJ': {}, fit: !!($('msrFit') && $('msrFit').checked), rankBy: $('msrRank') && $('msrRank').value === 'all' ? 'all' : 'part' }, bad = false;
+    area.querySelectorAll('[data-msr]').forEach(function (el) { var k = el.dataset.msr.split('|'), n = el.value === '' ? NaN : +el.value; if (!isFinite(n) || n < 0 || n > 100) bad = true; if (k[0] === '_') w[k[1]] = n; else w[k[0]][k[1]] = n; });
+    return bad ? null : w;
   }
   function msAdminBind(area) {
     var say = function (t) { if ($('msaMsg')) $('msaMsg').textContent = t; };
@@ -6762,6 +6815,28 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     msXBind(area.querySelector('.msa-l'));
     if ($('msSw')) $('msSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'score_set', on: on }, function () { refresh(true); }); });
     if ($('msUpBtn')) $('msUpBtn').addEventListener('click', msUploadSheet);
+    area.querySelectorAll('[data-msleadsave]').forEach(function (btn) { btn.addEventListener('click', function () {
+      var nm = btn.dataset.msleadsave, inp = Array.prototype.filter.call(area.querySelectorAll('[data-mslead]'), function (el) { return el.dataset.mslead === nm; })[0], v = inp ? inp.value.trim() : '';
+      if (v !== '' && (!isFinite(+v) || +v < 0)) return say('점수는 0 이상 숫자로 적어 주세요.');
+      if (armed(btn, '저장')) send(btn, { a: 'score_adj', week: btn.dataset.week, name: nm, kind: 'core', pts: v === '' ? '' : +v, why: '' }, function () { toast(nm + ' 팀장 본업 점수를 ' + (v === '' ? '지웠어요' : v + '점으로 저장했어요')); });
+    }); });
+    if ($('msjSave')) $('msjSave').addEventListener('click', function () {
+      var pts = $('msjPts').value === '' ? NaN : +$('msjPts').value, why = $('msjWhy').value.trim(), name = $('msjName').value;
+      if (!isFinite(pts) || pts < -20 || pts > 20) return say('보정 점수는 −20~+20 사이로 적어 주세요.');
+      if (pts && !why) return say('보정 사유를 적어 주세요. 직원에게 보여요.');
+      if (armed(this, '보정 저장')) send(this, { a: 'score_adj', week: this.dataset.week, name: name, pts: pts, why: why }, function () { toast(pts ? name + ' 님 점수를 보정했어요' : name + ' 님 보정을 없앴어요'); });
+    });
+    if ($('msbSave')) $('msbSave').addEventListener('click', function () {
+      var rows = [], bad = '';
+      $('msbText').value.split('\n').forEach(function (l) { l = l.trim(); if (!l) return; var m = /^(.+?)[\s,:\t]+(\d+(?:\.\d+)?)\s*점?$/.exec(l); if (!m || +m[2] > 100) { bad = bad || l; return; } rows.push({ name: m[1].trim(), score: +m[2] }); });
+      if (bad) return say('이 줄을 읽지 못했어요: ' + bad.slice(0, 30) + ' (이름 점수, 0~100)');
+      if (!rows.length) return say('블라인드 점수를 한 줄 이상 적어 주세요.');
+      if (armed(this, '블라인드 점수 저장')) send(this, { a: 'score_blind', week: this.dataset.week, rows: rows }, function () { toast('블라인드 점수를 저장했어요 · ' + rows.length + '명'); });
+    });
+    if ($('msrSave')) $('msrSave').addEventListener('click', function () {
+      var w = msRuleRead(area); if (!w) return say('배점은 0~100 사이 숫자로 적어 주세요.');
+      if (armed(this, '이 기준으로 다시 계산')) send(this, { a: 'score_rule', week: this.dataset.week, rule: w }, function () { toast('채점 기준을 바꿨어요'); });
+    });
     if ($('msaWeek')) $('msaWeek').addEventListener('change', function () { msAdminLoad(this.value); });
     if ($('msaDel')) $('msaDel').addEventListener('click', function () { if (armed(this, '지우기')) send(this, { a: 'score_del', week: this.dataset.week }, function () { toast('그 주 점수표를 지웠어요.'); }); });
   }
@@ -8318,6 +8393,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   function renderBoard(area, d) {
     if (state.bview === 'post' && state.bpost) return renderPost(area, d);
     if (state.bview === 'edit' && state.comp) return renderCompose(area, d);
+    if (state.bview === 'queue' && d.admin) return renderQueue(area, d);
     state.bview = 'list';
     var b = d.board || { teams: [], posts: {}, write: [] }, teams = b.teams;
     if (teams.indexOf(state.bteam) < 0) state.bteam = (teams.indexOf(d.team) >= 0 ? d.team : teams[0]) || '';
@@ -8327,7 +8403,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       return '<button type="button" data-bt="' + esc(x) + '" aria-pressed="' + (x === t) + '">' + esc(cmNoEmo(bName(x))) + (n ? ' <span class="n">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     h += '<div class="bhead"><div><h1>' + esc(cmNoEmo(bName(t))) + '</h1><p class="sub">' + esc(bDesc(t, d)) + '</p></div>' +
-      ((b.write || []).indexOf(t) >= 0 ? '<button class="btn btn-hot" id="bNew" type="button">' + cmIco('pen') + '글쓰기</button>' : '') + '</div>';
+      '<div class="bq-btns">' + (d.admin ? '<button class="btn" id="bQueue" type="button">⏰ 예약 글</button>' : '') + ((b.write || []).indexOf(t) >= 0 ? '<button class="btn btn-hot" id="bNew" type="button">' + cmIco('pen') + '글쓰기</button>' : '') + '</div></div>';
     h += '<div class="btags cmseg" role="group" aria-label="말머리">' + [''].concat(TAGS).map(function (g) {
       return '<button type="button" data-tag="' + esc(g) + '" aria-pressed="' + (g === state.btag) + '">' + (g ? esc(g) : '전체') + '</button>';
     }).join('') + '</div>';
@@ -8351,6 +8427,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     area.querySelectorAll('[data-tag]').forEach(function (x) { x.addEventListener('click', function () { state.btag = x.dataset.tag; render(); }); });
     area.querySelectorAll('[data-pid]').forEach(function (x) { x.addEventListener('click', function () { openPost(x.dataset.pid); }); });
     if ($('bRetry')) $('bRetry').addEventListener('click', function () { state.bview = 'edit'; render(); if ($('eMsg')) $('eMsg').textContent = state.sendErr; });
+    if ($('bQueue')) $('bQueue').addEventListener('click', function () { state.bview = 'queue'; state.bq = null; render(); });
     if ($('bNew')) $('bNew').addEventListener('click', function () {
       state.comp = { team: t, tag: t === '전체' ? '공지' : '자유', title: '', text: '', pin: false, must: false, keep: [], add: [], editId: '', pollOn: false, poll: null };
       state.bview = 'edit'; render(); window.scrollTo(0, 0);
@@ -8699,6 +8776,34 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       im.src = url;
     });
   }
+  // ⏰ 예약 글 (대표만): 예약 목록 · 수정 · 취소
+  function bqErr(r) { return ({ when: '예약 게시 시각을 확인해 주세요. (지금보다 뒤, 60일 안)', state: '이미 올라갔거나 취소된 글이에요.', many: '예약 글이 너무 많아요. (30개까지)', notfound: '예약 글을 못 찾았어요.', forbidden: '대표님만 쓸 수 있어요.', poll_close: '투표 마감을 확인해 주세요. (예약 게시 시각보다 뒤, 30일 안)', photo: '예약 글에는 사진을 못 붙여요.' })[r.error] || bErr(r); }
+  function renderQueue(area, d) {
+    var L = state.bq, h = '<button class="btn back" id="qBack" type="button">← 게시판</button><h1>⏰ 예약 글</h1><p class="sub">정한 시각에 대표님 이름으로 자동으로 올라가요. 그전까지 직원에게는 안 보여요.</p>';
+    if (!L) h += '<p class="note" id="qLoad">불러오는 중…</p>';
+    else if (!L.length) h += '<p class="note" id="qNone">예약한 글이 없어요. 글쓰기에서 ⏰ 예약 게시 시각을 넣으면 여기에 쌓여요.</p>';
+    else h += '<ul class="bq-list" id="qList">' + L.map(function (x) {
+      var st = x.state === '예약' ? '⏰ ' + x.at + ' 게시 예정' : x.state === '게시됨' ? '✅ ' + x.at + ' 올라감' : x.state === '취소' ? '🚫 취소됨 (' + x.at + ')' : '⚠️ 못 올라감 (' + x.at + ') — ' + bqErr({ error: x.why });
+      return '<li class="bq-' + (x.state === '예약' ? 'on' : 'off') + '"><b>' + esc(st) + '</b><span>[' + esc(x.tag) + '] ' + esc(x.title || (x.text || '').split('\n')[0].slice(0, 40)) + (x.poll ? ' · 🗳 투표 (마감 ' + esc(x.poll.close) + ')' : '') + '</span><small>' + esc(bName(x.team)) + (x.must ? ' · 필독' : '') + (x.pin ? ' · 고정' : '') + (x.edited ? ' · 고침 ' + esc(x.edited) : '') + '</small>' +
+        (x.state === '예약' ? '<div class="bq-act"><button type="button" class="btn" data-bqe="' + esc(x.id) + '">고치기</button><button type="button" class="btn" data-bqd="' + esc(x.id) + '">예약 취소</button></div>' : x.state === '게시됨' && x.post ? '<div class="bq-act"><button type="button" class="btn" data-bqo="' + esc(x.post) + '">올라간 글 보기</button></div>' : '') + '</li>';
+    }).join('') + '</ul>';
+    h += '<p class="msg" id="qMsg" role="alert"></p>';
+    area.innerHTML = h;
+    $('qBack').addEventListener('click', function () { state.bview = 'list'; render(); });
+    if (!L) call({ a: 'bq_list', token: state.s.token }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); state.bq = r.ok ? r.list : []; if (!r.ok && $('qMsg')) return void ($('qLoad').textContent = bqErr(r)); if (state.tab === 'board' && state.bview === 'queue') render(); }).catch(function () { if ($('qLoad')) $('qLoad').textContent = '연결이 안 돼요. 다시 열어 주세요.'; });
+    area.querySelectorAll('[data-bqe]').forEach(function (btn) { btn.addEventListener('click', function () {
+      var x = (state.bq || []).filter(function (y) { return y.id === btn.dataset.bqe; })[0]; if (!x) return;
+      state.comp = { team: x.team, tag: x.tag, title: x.title, text: x.text, pin: x.pin, must: x.must, keep: [], add: [], editId: '', queueId: x.id, when: x.at.replace(' ', 'T'), pollOn: !!x.poll,
+        poll: x.poll ? { anon: x.poll.anon, reveal: x.poll.reveal, close: String(x.poll.close).replace(' ', 'T'), qs: x.poll.qs.map(function (q) { return { q: q.q, o: q.o.slice() }; }) } : null };
+      state.bview = 'edit'; render(); window.scrollTo(0, 0);
+    }); });
+    area.querySelectorAll('[data-bqd]').forEach(function (btn) { btn.addEventListener('click', function () {
+      if (!armed(btn, '예약 취소')) return;
+      btn.disabled = true;
+      call({ a: 'bq_del', token: state.s.token, id: btn.dataset.bqd }).then(function (r) { if (r.error === 'auth') return toLogin(AUTH_OUT); if (!r.ok) { $('qMsg').textContent = bqErr(r); btn.disabled = false; return; } state.bq = r.list; render(); toast('예약을 취소했어요'); }).catch(function () { $('qMsg').textContent = '연결이 안 돼요. 다시 해 주세요.'; btn.disabled = false; });
+    }); });
+    area.querySelectorAll('[data-bqo]').forEach(function (btn) { btn.addEventListener('click', function () { openPost(btn.dataset.bqo); }); });
+  }
   function renderCompose(area, d) {
     var c = state.comp, b = d.board || { write: [], mod: [] }, isNew = !c.editId, mod = (b.mod || []).indexOf(c.team) >= 0;
     var h = '<button class="btn back" id="eBack" type="button">← 취소</button><h1>' + (isNew ? '글쓰기' : '글 고치기') + '</h1>';
@@ -8713,9 +8818,10 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       c.add.map(function (x, i) { return '<span class="ph"><img class="pv-local" src="' + esc(x.url) + '" alt=""><button type="button" data-ra="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') +
       (c.keep.length + c.add.length < 3 ? '<label class="addph">📷 사진<input type="file" id="eFile" accept="image/*" multiple hidden></label>' : '') + '</div>';
     if (isNew && mod) h += '<div class="echk"><label><input type="checkbox" id="ePin"' + (c.pin ? ' checked' : '') + '> 📌 맨 위 고정</label><label><input type="checkbox" id="eMust"' + (c.must ? ' checked' : '') + '> 필독 (읽음 확인)</label></div>';
+    if (isNew && d.admin) h += '<label class="eq">⏰ 예약 게시 <small>비우면 바로 올라가요 · 정한 시각까지 직원에게 안 보여요 · 사진은 못 붙여요</small><input type="datetime-local" id="eWhen" value="' + esc(c.when || '') + '"></label>';
     var pollOk = isNew && mod && d.poll === true && c.tag === '공지';   // 🗳 투표 붙이기: 서버 스위치가 켜져 있고 공지 글(팀장·대표)일 때만
     if (pollOk) h += plComposeH(c);
-    h += '<button class="btn btn-hot" id="eBtn" type="submit">' + (isNew ? '올리기' : '저장') + '</button><p class="msg" id="eMsg" role="alert"></p></form>';
+    h += '<button class="btn btn-hot" id="eBtn" type="submit">' + (c.queueId ? '예약 고치기' : isNew ? '올리기' : '저장') + '</button><p class="msg" id="eMsg" role="alert"></p></form>';
     area.innerHTML = h;
     hydrateImgs(area);
     var ta = $('eText'); ta.value = c.text;
@@ -8723,6 +8829,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       c.title = $('eTitle').value; c.text = ta.value; c.tag = $('eTag').value;
       if ($('eTeam')) c.team = $('eTeam').value;
       if ($('ePin')) c.pin = $('ePin').checked;
+      if ($('eWhen')) { if (c.when !== $('eWhen').value && $('eMsg')) $('eMsg').textContent = ''; c.when = $('eWhen').value; if ($('eBtn')) $('eBtn').textContent = c.queueId ? '예약 고치기' : c.when ? '예약하기' : '올리기'; }
       if ($('eMust')) c.must = $('eMust').checked;
       if ($('ePl')) { c.pollOn = $('ePl').checked; if (c.pollOn && !c.poll) c.poll = plNew(); plSync(c); }
       $('eCnt').textContent = ta.value.length + ' / 2000';
@@ -8739,7 +8846,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       area.querySelectorAll('[data-pqd]').forEach(function (x) { x.addEventListener('click', function () { sync(); if (c.poll.qs.length > 1) c.poll.qs.splice(+x.dataset.pqd, 1); render(); }); });
       if ($('plAddQ')) $('plAddQ').addEventListener('click', function () { sync(); if (c.poll.qs.length < 5) c.poll.qs.push({ q: '', o: ['', ''] }); render(); });
     }
-    $('eBack').addEventListener('click', function () { state.comp = null; state.bview = c.editId ? 'post' : 'list'; render(); });
+    $('eBack').addEventListener('click', function () { state.comp = null; state.bview = c.queueId ? 'queue' : c.editId ? 'post' : 'list'; render(); });
     area.querySelectorAll('[data-rk]').forEach(function (x) { x.addEventListener('click', function () { c.keep = c.keep.filter(function (id) { return id !== x.dataset.rk; }); render(); }); });
     area.querySelectorAll('[data-ra]').forEach(function (x) { x.addEventListener('click', function () { c.add.splice(+x.dataset.ra, 1); render(); }); });
     if ($('eFile')) $('eFile').addEventListener('change', function () {
@@ -8753,6 +8860,21 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       var msg = $('eMsg');
       if (!c.text.trim()) { msg.textContent = '내용을 넣어 주세요.'; return ta.focus(); }
       var pb = null; if (pollOk && c.pollOn && c.poll) { pb = plBody(c); if (pb.err) { msg.textContent = pb.err; return; } }
+      if (isNew && (c.when || c.queueId)) {   // ⏰ 예약 게시 (대표만): 게시판이 아니라 예약 목록에 저장 → 그 시각에 서버가 올림
+        var wm = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(c.when || '');
+        if (!wm) { msg.textContent = '예약 게시 시각을 넣어 주세요.'; return; }
+        if (new Date(c.when).getTime() <= Date.now()) { msg.textContent = '예약 게시 시각이 이미 지났어요.'; return; }
+        if (c.add.length) { msg.textContent = '예약 글에는 사진을 못 붙여요. 사진을 빼 주세요.'; return; }
+        if (pb && pb.poll && pb.poll.close <= wm[1] + ' ' + wm[2]) { msg.textContent = '투표 마감은 예약 게시 시각보다 뒤여야 해요.'; return; }
+        var qb = { a: c.queueId ? 'bq_edit' : 'bq_add', token: state.s.token, at: wm[1] + ' ' + wm[2], team: c.team, tag: c.tag, title: c.title, text: c.text, pin: !!c.pin, must: !!c.must };
+        if (c.queueId) qb.id = c.queueId; if (pb && pb.poll) qb.poll = pb.poll;
+        $('eBtn').disabled = true; msg.textContent = '';
+        return call(qb).then(function (r) {
+          if (r.error === 'auth') return toLogin(AUTH_OUT);
+          if (!r.ok) { msg.textContent = bqErr(r); $('eBtn').disabled = false; return; }
+          state.bq = r.list; state.comp = null; state.bview = 'queue'; render(); toast('⏰ ' + qb.at + ' 에 올라가요');
+        }).catch(function () { msg.textContent = '연결이 안 돼요. 다시 해 주세요.'; $('eBtn').disabled = false; });
+      }
       $('eBtn').disabled = true; msg.textContent = c.add.length ? '사진 올리는 중…' : '';
       var photos = c.add.map(function (x) { return { type: x.type, data: x.data }; });
       var body = isNew ? { a: 'post', team: c.team, tag: c.tag, title: c.title, text: c.text, pin: !!c.pin, must: !!c.must, photos: photos }
