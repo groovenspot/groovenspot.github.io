@@ -2780,7 +2780,7 @@ html:where([data-theme="light"]) .dj-ls li.mine b::after, html:where([data-theme
 .sa-r { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; } .sa-r .sap-in { flex: 1 1 180px; min-width: 0; } .sa-r .btn { flex: none; width: auto; }
 .kfil.msk { flex-wrap: wrap; overflow-x: visible; }
 .msa-up { width: 100%; min-height: 48px; margin: 12px 0 0; }
-.msr { display: grid; gap: 10px; } .msr fieldset { border: 1px solid var(--line, rgba(255,255,255,.14)); border-radius: 12px; padding: 8px 10px; margin: 0; display: grid; gap: 6px; } .msr legend { font-weight: 700; padding: 0 6px; } .msr label { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .msr input[type=number] { width: 84px; flex: none; text-align: right; } .msr .msr-fit { justify-content: flex-start; } .msr .msr-fit input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; } .msr small { opacity: .7; }
+.msr { display: grid; gap: 10px; } .msr fieldset { border: 1px solid var(--line, rgba(255,255,255,.14)); border-radius: 12px; padding: 8px 10px; margin: 0; display: grid; gap: 6px; } .msr legend { font-weight: 700; padding: 0 6px; } .msr label { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .msr input[type=number] { width: 84px; flex: none; text-align: right; } .msr .msr-fit { justify-content: flex-start; } .msr .msr-fit input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; } .msr small { opacity: .7; } .msj select, .msj input[type=text] { flex: 1 1 auto; min-width: 0; max-width: 62%; }
 .msa-w { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
 .msa-w select { flex: 1 1 160px; min-width: 0; } .msa-w .btn { flex: none; width: auto; }
 .msa-l { display: grid; gap: 6px; }
@@ -6759,9 +6759,22 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
       return '<fieldset><legend>' + pt + '</legend>' + MS_RULE_F.filter(function (f) { return f[0] === pt; }).map(function (f) {
         return '<label>' + esc(f[2]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="' + f[0] + '|' + f[1] + '" value="' + esc((R.w[pt] || {})[f[1]]) + '"></label>';
       }).join('') + (pt === 'DJ' ? '<small>블라인드 평가는 아래 🎧 DJ 블라인드 점수에 넣은 값으로 계산해요 · 하입은 앱 출시 전이라 집계 준비 중(배점만 미리 적어 둘 수 있어요)</small>' : '') + '</fieldset>';
-    }).join('') + '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 마지막에 파트 평균 맞춤</label>' +
+    }).join('') + '<fieldset><legend>점수 폭</legend>' + [['base', '기본 점수 (모두 같음)'], ['span', '본업 만점 (파트 공통)'], ['tpCap', '업무 배점 한 주 상한']].map(function (f) {
+        return '<label>' + esc(f[1]) + '<input type="number" inputmode="decimal" min="0" max="100" step="1" data-msr="_|' + f[0] + '" value="' + esc(R.w[f[0]]) + '"></label>';
+      }).join('') + '<small>총점 = 기본 점수 + 본업(파트 배점을 본업 만점으로 환산) + 업무 배점(상한까지) ± 파트 평균 맞춤 ± 대표 보정</small></fieldset>' +
+      '<label class="msr-fit"><input type="checkbox" id="msrFit"' + (R.w.fit !== false ? ' checked' : '') + '> ⚖️ 마지막에 파트 평균 맞춤</label>' +
       '<p class="note" style="margin:0">배점 0 = 그 항목 끔 · 업무 배점은 그대로 더해져요 · 바꾸면 ' + esc(msRange(r.week)) + ' 주부터 새 기준으로 다시 계산돼요.</p>' +
       '<button type="button" class="btn btn-hot" id="msrSave" data-week="' + esc(r.week) + '">이 기준으로 다시 계산</button></div>';
+    if (r.ruleAuto) {
+      var J = r.adj || [];
+      h += '<h2 class="sec">✏️ 대표 보정 <small class="secs">' + (J.length ? J.length + '명' : '없음') + '</small></h2>' +
+        '<p class="note" style="margin:0 0 8px">이 주 점수에서 한 사람을 −20~+20점 보정해요. 사유는 그 직원의 내 점수에 그대로 보여요. 0점으로 저장하면 보정이 없어져요.</p>' +
+        '<div class="msr msj"><label>직원<select id="msjName">' + r.rows.map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + ' · ' + esc(x.part) + ' · ' + esc(msN(x.total)) + '점</option>'; }).join('') + '</select></label>' +
+        '<label>보정 점수<input type="number" inputmode="decimal" min="-20" max="20" step="0.5" id="msjPts" placeholder="예: -3"></label>' +
+        '<label>사유<input type="text" id="msjWhy" maxlength="100" placeholder="직원에게 보여요"></label>' +
+        '<button type="button" class="btn" id="msjSave" data-week="' + esc(r.week) + '">보정 저장</button></div>' +
+        (J.length ? '<ul class="msa-log">' + J.map(function (a) { return '<li><b>' + esc(a.name) + '</b> · ' + (a.pts > 0 ? '+' : '') + esc(a.pts) + '점 · ' + esc(a.why) + '<br><small>' + esc(a.by) + ' · ' + esc(a.at) + '</small></li>'; }).join('') + '</ul>' : '');
+    }
     var B = r.blind || [];
     h += '<h2 class="sec">🎧 DJ 블라인드 점수 <small class="secs">' + (B.length ? B.length + '명 · 마지막 ' + esc(B.reduce(function (m, x) { return x.at > m ? x.at : m; }, '')) : '아직 없음') + '</small></h2>' +
       '<p class="note" style="margin:0 0 8px">한 줄에 한 명씩 <b>이름 점수</b>(0~100)로 적거나 붙여넣어 주세요. 다음 블라인드 결과를 넣을 때까지 매주 이 값이 DJ 본업 점수로 쓰여요. 적지 않은 사람은 예전 값 그대로예요.</p>' +
@@ -6772,7 +6785,7 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
   }
   function msRuleRead(area) {
     var w = { '운영': {}, '영업': {}, 'DJ': {}, fit: !!($('msrFit') && $('msrFit').checked) }, bad = false;
-    area.querySelectorAll('[data-msr]').forEach(function (el) { var k = el.dataset.msr.split('|'), n = el.value === '' ? NaN : +el.value; if (!isFinite(n) || n < 0 || n > 100) bad = true; w[k[0]][k[1]] = n; });
+    area.querySelectorAll('[data-msr]').forEach(function (el) { var k = el.dataset.msr.split('|'), n = el.value === '' ? NaN : +el.value; if (!isFinite(n) || n < 0 || n > 100) bad = true; if (k[0] === '_') w[k[1]] = n; else w[k[0]][k[1]] = n; });
     return bad ? null : w;
   }
   function msAdminBind(area) {
@@ -6790,6 +6803,12 @@ body.odon.odblur::before { content: '🧾 발주 화면을 가렸어요'; positi
     msXBind(area.querySelector('.msa-l'));
     if ($('msSw')) $('msSw').addEventListener('click', function () { var on = this.dataset.on === '1'; if (armed(this, on ? '켜기' : '끄기')) send(this, { a: 'score_set', on: on }, function () { refresh(true); }); });
     if ($('msUpBtn')) $('msUpBtn').addEventListener('click', msUploadSheet);
+    if ($('msjSave')) $('msjSave').addEventListener('click', function () {
+      var pts = $('msjPts').value === '' ? NaN : +$('msjPts').value, why = $('msjWhy').value.trim(), name = $('msjName').value;
+      if (!isFinite(pts) || pts < -20 || pts > 20) return say('보정 점수는 −20~+20 사이로 적어 주세요.');
+      if (pts && !why) return say('보정 사유를 적어 주세요. 직원에게 보여요.');
+      if (armed(this, '보정 저장')) send(this, { a: 'score_adj', week: this.dataset.week, name: name, pts: pts, why: why }, function () { toast(pts ? name + ' 님 점수를 보정했어요' : name + ' 님 보정을 없앴어요'); });
+    });
     if ($('msbSave')) $('msbSave').addEventListener('click', function () {
       var rows = [], bad = '';
       $('msbText').value.split('\n').forEach(function (l) { l = l.trim(); if (!l) return; var m = /^(.+?)[\s,:\t]+(\d+(?:\.\d+)?)\s*점?$/.exec(l); if (!m || +m[2] > 100) { bad = bad || l; return; } rows.push({ name: m[1].trim(), score: +m[2] }); });
